@@ -189,3 +189,19 @@ print(json.dumps(msg))  # o transporte (JSON-RPC por stdio, no app final) leva i
 - O protótipo usa uma fonte `simulada`, que segue exatamente este contrato. Para trocar por MT5 ou Binance, registre a nova fonte e aponte o gráfico para o `id` dela (campo `fonte` de cada gráfico).
 - No console do navegador, `Hidra.mesa.processar({...})` aceita as mensagens acima, e `Hidra.grafico` é o próprio `HidraGrafico`.
 - **Boleta.** No topo do gráfico ampliado, você pode abrir a sua própria operação simulada: quantidade, stop loss e stop gain (opcionais) e **Comprar** / **Vender**, a mercado no último preço. Ela entra na mesa como `{"tipo":"abrir", "agente":"voce", ...}`, aparece com a inicial **V** na entrada e se mexe pelo gráfico como qualquer outra. Fica guardada neste navegador e volta ao recarregar. Com uma posição sua aberta no ativo, os botões ficam bloqueados até você encerrá-la.
+
+## 8. Indicadores e ferramentas de desenho (SDK 1.2)
+
+Dois arquivos novos, independentes do app, para quem quiser usar em outro gráfico:
+
+- **`sdk/hidra-indicadores.js` → `HidraIndicadores`.** 29 indicadores em 4 grupos (Tendência, Volatilidade, Momento, Volume): MMS, MME, MMP, Hull, VWAP, Envelope, Ichimoku, SAR parabólico, SuperTrend, Bollinger, Keltner, Donchian, ATR, Desvio padrão, IFR (RSI), MACD, Estocástico, Estocástico do IFR, CCI, Williams %R, Momentum, ROC, ADX/DMI, Aroon, Volume, OBV, MFI, Acumulação/Distribuição e Chaikin Money Flow.
+  ```js
+  const r = HidraIndicadores.calcular('macd', candles, { r: 12, l: 26, s: 9 });
+  // r.linhas[k].dados alinhado aos candles (null = sem valor); r.niveis; r.escala; r.nuvens
+  HidraIndicadores.desenhar(ctx, r, { x: i => px, y: v => px, ini, fim, larg });
+  ```
+  `onde: 'preco'` desenha sobre os candles; `onde: 'painel'` ganha um painel próprio abaixo.
+- **`sdk/hidra-desenhos.js` → `HidraDesenhos`.** 35 ferramentas em 6 grupos: Linhas (tendência, raio, estendida, informação, ângulo, horizontal, raio horizontal, vertical, cruzada, canal paralelo, canal de regressão, garfo de Andrews), Fibonacci e Gann (retração, extensão, zonas de tempo, leque de Fibonacci, leque de Gann), Formas (retângulo, elipse, triângulo, seta, pincel), Padrões (XABCD, ombro-cabeça-ombro, impulso de Elliott, correção ABC), Previsão e medição (posição comprada/vendida, faixa de preço, de datas, de datas e preço) e Anotações (texto, rótulo de preço, marcadores de alta e de baixa).
+  Um desenho é `{ id, tipo, pts: [{ t, p }], txt? }`: guardado por **tempo e preço**, vale em qualquer tempo gráfico. `HidraDesenhos.controlar(canvas, {...})` cuida dos cliques: escolher a ferramenta, clicar os pontos, selecionar, arrastar um ponto ou o desenho inteiro, Delete apaga, duplo clique edita o texto, Esc cancela. Ímã, travar e ocultar ficam nas utilidades.
+
+No app, os botões ficam no centro da linha de cima do gráfico ampliado: **caixa de ferramentas** (desenhos) e **π** (indicadores). Indicadores escolhidos valem para todos os gráficos; desenhos ficam por ativo. Tudo é guardado neste navegador. Referências usadas: [ferramentas de desenho do TradingView](https://www.tradingview.com/support/solutions/43000703396-drawing-tools/), [indicadores embutidos do TradingView](https://www.tradingview.com/support/folders/43000587405-built-in-indicators/).
