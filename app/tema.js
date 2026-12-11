@@ -1,3 +1,4 @@
+/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 /* Tema de cores da Hidra: duas cores (principal e destaque) que pintam a interface e o ambiente 3D.
    Carregado no <head> de cada tela para aplicar o tema salvo antes do primeiro desenho.
    Quem precisa reagir (palco 3D, habitats) ouve o evento 'hidra:tema' na própria janela. */

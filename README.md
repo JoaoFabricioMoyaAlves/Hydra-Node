@@ -25,6 +25,24 @@ Abra http://localhost:8766. Para carregar um personagem automaticamente no teste
 
 Os arquivos `.vrm` não vão para o repositório: cada um usa os próprios personagens.
 
+## Programa para Windows (instalador)
+
+O programa é feito com Electron e embute as bibliotecas 3D, então funciona sem internet.
+
+```powershell
+npm install
+npm start          # abre o programa a partir do código
+npm run build      # gera dist\Hidra-Setup-<versão>.exe
+```
+
+Atualização automática: o programa instalado procura versões novas nos Releases do GitHub deste repositório. Para publicar uma versão, aumente `version` no `package.json` e rode `npm run release` com a variável `GH_TOKEN` definida.
+
+Personagens `.vrm` podem ficar na pasta aberta por **Ajuda > Abrir pasta de personagens**.
+
+## Autoria
+
+Criado por João Fabrício Moya Alves, em Pacaembu, SP, Brasil, em 2026. Veja [AUTORIA.md](AUTORIA.md).
+
 ## Regras de segurança do projeto
 
 - A chave da LLM fica num único lugar e nunca é entregue aos agentes.
