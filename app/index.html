@@ -646,7 +646,7 @@ addEventListener('hidra:retrato',e=>{const {k,url}=e.detail;let o={};try{o=JSON.
 
 /* ===== indicadores (menu π) e ferramentas de desenho (caixa de ferramentas) · SDK: sdk/hidra-indicadores.js e sdk/hidra-desenhos.js ===== */
 const HI=window.HidraIndicadores,HD=window.HidraDesenhos,LS_IND='hidra-indicadores',LS_DES='hidra-desenhos',LS_DOPC='hidra-desenho-opcoes';
-let IND=(()=>{try{const v=JSON.parse(localStorage.getItem(LS_IND));if(Array.isArray(v))return v.filter(d=>HI.porId(d.id));}catch(e){}return [{u:'i0',id:'ema',p:{n:20},cor:'#8d96a3'}];})();
+let IND=(()=>{try{const v=JSON.parse(localStorage.getItem(LS_IND));if(Array.isArray(v)){const vistos=new Set();return v.filter(d=>HI.porId(d.id)&&!vistos.has(d.id)&&vistos.add(d.id));}/* um de cada: versões antigas deixavam repetir */}catch(e){}return [{u:'i0',id:'ema',p:{n:20},cor:'#8d96a3'}];})();
 const DOPC=Object.assign({ima:false,travado:false,oculto:false},(()=>{try{return JSON.parse(localStorage.getItem(LS_DOPC))||{};}catch(e){return {};}})());
 let DES=[],DCTRL=null;/* desenhos do ativo aberto */
 function salvarInd(){try{localStorage.setItem(LS_IND,JSON.stringify(IND));}catch(e){}montarLegenda();redesDet();}
@@ -711,10 +711,10 @@ function montarMenus(){const mk=(id,ph,render)=>{const m=$('#'+id),i=el('input',
   lista.append(el('p','dica-menu','Selecione um desenho para arrastar os pontos ou movê-lo inteiro · Delete apaga · duplo clique edita texto · Esc cancela'));});
  mk('menuInd','Buscar indicador',(lista,q)=>{lista.replaceChildren();const nq=normTxt(q);
   HI.GRUPOS.forEach(gr=>{const ds=HI.CATALOGO.filter(d=>d.grupo===gr&&normTxt(d.nome+' '+d.sigla+' '+gr).includes(nq));if(!ds.length)return;lista.append(el('h4',null,gr));
-   ds.forEach(d=>{const n=IND.filter(z=>z.id===d.id).length,b=el('button','it');b.type='button';b.title=d.desc;b.setAttribute('aria-pressed',String(n>0));
-    b.append(el('span','chk',n?(n>1?n+'×':'✓'):''),el('span',null,d.nome),el('small',null,d.sigla+(d.onde==='painel'?' · painel':'')));
-    b.onclick=()=>{IND.push({u:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),id:d.id,p:HI.padrao(d.id)});salvarInd();$('#menuInd')._r();};lista.append(b);});});
-  lista.append(el('p','dica-menu','Clique para adicionar (pode repetir com outros períodos) · na legenda do gráfico: ⚙ configura, × remove'));});}
+   ds.forEach(d=>{const on=IND.some(z=>z.id===d.id),b=el('button','it');b.type='button';b.title=d.desc+(on?' · clique para desligar':' · clique para ligar');b.setAttribute('aria-pressed',String(on));
+    b.append(el('span','chk',on?'✓':''),el('span',null,d.nome),el('small',null,d.sigla+(d.onde==='painel'?' · painel':'')));
+    b.onclick=()=>{if(IND.some(z=>z.id===d.id))IND=IND.filter(z=>z.id!==d.id);else IND.push({u:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),id:d.id,p:HI.padrao(d.id)});salvarInd();$('#menuInd')._r();};lista.append(b);});});
+  lista.append(el('p','dica-menu','Um clique liga, outro desliga · na legenda do gráfico: ⚙ muda o período e a cor, × desliga'));});}
 function atualizarMenus(){['menuFerr','menuInd'].forEach(id=>{const m=$('#'+id);if(m&&!m.hidden&&m._r)m._r();});}
 function fecharMenus(){['menuFerr','menuInd'].forEach(id=>{const m=$('#'+id);if(m)m.hidden=true;});$('#bFerr').setAttribute('aria-expanded','false');$('#bInd').setAttribute('aria-expanded','false');}
 function alternarMenu(id,bt){const m=$('#'+id),abrir=m.hidden;fecharMenus();if(!abrir)return;m.hidden=false;bt.setAttribute('aria-expanded','true');m._i.value='';m._r();
