@@ -159,6 +159,9 @@ body.det[data-tela=graf] #t-graf>.cab{display:none}
 .menu-graf .it:hover,.menu-graf .it:focus-visible{background:rgba(var(--hid-rgb),.1);outline:none}.menu-graf .it[aria-pressed=true]{background:rgba(var(--hid-rgb),.15)}.menu-graf .it:disabled{opacity:.4;cursor:default}
 .menu-graf .it svg{width:18px;height:18px;flex:none;color:var(--hid)}.menu-graf .it small{margin-left:auto;padding-left:8px;color:#7f8a99;font-size:11px;white-space:nowrap}
 .menu-graf .chk{width:18px;flex:none;text-align:center;color:var(--hid);font-weight:800;font-size:11.5px}.menu-graf .perigo{color:#ff9aa4}.menu-graf .perigo .chk{color:var(--mal)}
+.menu-graf .sw{display:flex;gap:3px;flex:none;width:18px;justify-content:center}.menu-graf .sw i{width:7px;height:16px;border-radius:2px}
+.menu-graf .cores-c{display:flex;gap:16px;padding:8px 8px 2px}.menu-graf .cores-c label{display:flex;align-items:center;gap:8px;font:600 13px Manrope,sans-serif;cursor:pointer}
+.menu-graf .cores-c input{width:36px;height:26px;padding:2px;border:1px solid rgba(255,255,255,.16);border-radius:6px;background:none;cursor:pointer}
 .menu-graf .dica-menu{margin:10px 6px 2px;font-size:11px;line-height:1.45;color:#7f8a99}
 .leg-ind{position:absolute;inset:0;z-index:2;pointer-events:none}
 .leg-ind .li{position:absolute;left:14px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 120px);padding:1px 4px;border-radius:6px;font-size:11.5px;color:#aab5c4;text-shadow:0 1px 6px #000;pointer-events:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -340,7 +343,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   <div id="grade" class="grade"></div>
   <div id="det" class="det" hidden>
     <canvas id="cvDet" aria-label="Gráfico de candles"></canvas>
-    <div class="det-topo"><button class="voltar" id="bVolta" aria-label="Voltar para todos os gráficos">←</button><div class="tfs" id="tfs" role="group" aria-label="Tempo gráfico"></div><span class="tit" id="detNome"></span><span class="ag" id="detAg"></span><div class="ferr"><button type="button" class="bico" id="bFerr" aria-label="Ferramentas de desenho" title="Ferramentas de desenho" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M8 9V6.5A1.5 1.5 0 0 1 9.5 5h5A1.5 1.5 0 0 1 16 6.5V9"/><path d="M3 13.5h7M14 13.5h7M10 12h4v3h-4z"/></svg></button><button type="button" class="bico" id="bInd" aria-label="Indicadores" title="Indicadores" aria-expanded="false"><span class="pi" aria-hidden="true">π</span></button><div class="menu-graf" id="menuFerr" role="menu" aria-label="Ferramentas de desenho" hidden></div><div class="menu-graf" id="menuInd" role="menu" aria-label="Indicadores" hidden></div></div><form class="boleta" id="boleta" aria-label="Fazer uma operação por conta própria (simulada)"><label>Qtd <input class="qtd" id="bQtd" inputmode="decimal" autocomplete="off"></label><label class="sl">Stop loss <input id="bSL" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><label class="sg">Stop gain <input id="bSG" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><button type="button" class="compra" id="bCompra">Comprar</button><button type="button" class="venda" id="bVenda">Vender</button><small id="bInfo">simulada</small></form></div>
+    <div class="det-topo"><button class="voltar" id="bVolta" aria-label="Voltar para todos os gráficos">←</button><div class="tfs" id="tfs" role="group" aria-label="Tempo gráfico"></div><span class="tit" id="detNome"></span><span class="ag" id="detAg"></span><div class="ferr"><button type="button" class="bico" id="bCand" aria-label="Tipo de gráfico e cores dos candles" title="Tipo de gráfico e cores dos candles" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3M8 16v5M16 5v4M16 18v3"/><rect x="5.5" y="6" width="5" height="10" rx="1"/><rect x="13.5" y="9" width="5" height="9" rx="1"/></svg></button><button type="button" class="bico" id="bFerr" aria-label="Ferramentas de desenho" title="Ferramentas de desenho" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M8 9V6.5A1.5 1.5 0 0 1 9.5 5h5A1.5 1.5 0 0 1 16 6.5V9"/><path d="M3 13.5h7M14 13.5h7M10 12h4v3h-4z"/></svg></button><button type="button" class="bico" id="bInd" aria-label="Indicadores" title="Indicadores" aria-expanded="false"><span class="pi" aria-hidden="true">π</span></button><div class="menu-graf" id="menuFerr" role="menu" aria-label="Ferramentas de desenho" hidden></div><div class="menu-graf" id="menuInd" role="menu" aria-label="Indicadores" hidden></div><div class="menu-graf" id="menuCand" role="menu" aria-label="Tipo de gráfico e cores dos candles" hidden></div></div><form class="boleta" id="boleta" aria-label="Fazer uma operação por conta própria (simulada)"><label>Qtd <input class="qtd" id="bQtd" inputmode="decimal" autocomplete="off"></label><label class="sl">Stop loss <input id="bSL" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><label class="sg">Stop gain <input id="bSG" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><button type="button" class="compra" id="bCompra">Comprar</button><button type="button" class="venda" id="bVenda">Vender</button><small id="bInfo">simulada</small></form></div>
     <div class="ohlc" id="ohlc" aria-live="off"></div>
     <div class="det-info" id="detInfo"></div>
     <div class="leg-ind" id="legInd"></div>
@@ -575,7 +578,28 @@ const ESPEC=Object.fromEntries([
  {simbolo:'SOLUSDT',tick:.01,valorTick:.01,moeda:'USDT',unidade:'SOL',passoQtd:.001},
  {simbolo:'DI1F27',tick:.001,valorTick:.9,moeda:'BRL',unidade:'contratos'}].map(a=>[a.simbolo,HG.definirAtivo(a)]));
 const TFS=['1m','5m','10m','15m','30m','1h','5h','1D','1M','3M','1A'];
-const SOBE='#22b9ff',DESCE='#d94fe6';
+/* aparência dos candles (botão de candle na linha de cima do gráfico): tipo de gráfico e cores de alta e baixa, iguais em todos os gráficos */
+const LS_CAND='hidra-candles';
+const TIPOS_G=[['candles','Candles','M8 3v3M8 15v6M16 6v3M16 18v3M5.5 6h5v9h-5zM13.5 9h5v9h-5z'],['ocas','Velas ocas','M8 3v3M8 15v6M5.5 6h5v9h-5zM16 5v15M14 8h4v8h-4z'],['barras','Barras (OHLC)','M8 4v16M5 8h3M8 15h3M16 6v14M13 16h3M16 10h3'],
+ ['heikin','Heikin Ashi','M7 3v18M4.5 7h5v9h-5zM17 3v18M14.5 9h5v6h-5z'],['linha','Linha','M3 17l5-6 4 3 4-7 5 4'],['area','Área','M3 17l5-6 4 3 4-7 5 4V20H3z']];
+const PALETAS_G=[['Hidra','#12b97d','#e3241f'],['Azul e magenta','#22b9ff','#d94fe6'],['Clássico','#26a69a','#ef5350'],['Verde e vermelho','#22c55e','#ef4444'],['Azul e laranja','#3b82f6','#f59e0b'],['Preto e branco','#e8ecf2','#6b7280']];
+let CAND=(()=>{try{const v=JSON.parse(localStorage.getItem(LS_CAND)||'null');if(v&&TIPOS_G.some(t=>t[0]===v.tipo)&&/^#[0-9a-f]{6}$/i.test(v.sobe)&&/^#[0-9a-f]{6}$/i.test(v.desce))return {tipo:v.tipo,sobe:v.sobe.toLowerCase(),desce:v.desce.toLowerCase()};}catch(e){}return {tipo:'candles',sobe:'#12b97d',desce:'#e3241f'};})();
+let SOBE=CAND.sobe,DESCE=CAND.desce;
+function salvarCand(){SOBE=CAND.sobe;DESCE=CAND.desce;try{localStorage.setItem(LS_CAND,JSON.stringify(CAND));}catch(e){}agendarRedesenho();}
+const corA=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';};
+/* Heikin Ashi: velas médias calculadas sobre a série inteira (guardadas até a última vela mudar) */
+function velasDe(s){if(CAND.tipo!=='heikin')return s.cs;const cs=s.cs,u=cs[cs.length-1],k=s._ha;if(k&&k.n===cs.length&&k.c===u.c&&k.h===u.h&&k.l===u.l)return k.v;
+ const v=[];let po=0,pc=0;cs.forEach((c,i)=>{const hc=(c.o+c.h+c.l+c.c)/4,ho=i?(po+pc)/2:(c.o+c.c)/2;v.push({t:c.t,o:ho,h:Math.max(c.h,ho,hc),l:Math.min(c.l,ho,hc),c:hc,v:c.v});po=ho;pc=hc;});
+ s._ha={n:cs.length,c:u.c,h:u.h,l:u.l,v};return v;}
+function desenharVelas(x,vis,o){const {X,Y,cw}=o,t=CAND.tipo;if(!vis.length)return;
+ if(t==='linha'||t==='area'){const traco=()=>{x.beginPath();vis.forEach((c,i)=>i?x.lineTo(X(i),Y(c.c)):x.moveTo(X(i),Y(c.c)));};
+  if(t==='area'){traco();x.lineTo(X(vis.length-1),o.base);x.lineTo(X(0),o.base);x.closePath();const g=x.createLinearGradient(0,o.topo,0,o.base);g.addColorStop(0,corA(SOBE,.32));g.addColorStop(1,corA(SOBE,0));x.fillStyle=g;x.fill();}
+  traco();x.strokeStyle=SOBE;x.lineWidth=o.mini?1.3:1.8;x.lineJoin='round';x.stroke();x.lineWidth=1;return;}
+ vis.forEach((c,i)=>{const cor=c.c>=c.o?SOBE:DESCE,cx=X(i),px=Math.round(cx)+.5;x.strokeStyle=cor;x.fillStyle=cor;
+  if(t==='barras'){const tk=Math.max(2,cw*.35),yo=Math.round(Y(c.o))+.5,yc=Math.round(Y(c.c))+.5;x.lineWidth=Math.max(1,Math.min(2,cw*.12));x.beginPath();x.moveTo(px,Y(c.h));x.lineTo(px,Y(c.l));x.moveTo(px-tk,yo);x.lineTo(px,yo);x.moveTo(px,yc);x.lineTo(px+tk,yc);x.stroke();x.lineWidth=1;return;}
+  const bw=Math.max(1,cw*.66),y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c)),hb=Math.max(1,y2-y1);
+  if(t==='ocas'&&c.c>=c.o&&bw>=3){x.beginPath();x.moveTo(px,Y(c.h));x.lineTo(px,y1);x.moveTo(px,y1+hb);x.lineTo(px,Y(c.l));x.stroke();x.strokeRect(Math.round(cx-bw/2)+.5,Math.round(y1)+.5,Math.max(1,Math.round(bw)-1),Math.max(1,Math.round(hb)-1));return;}
+  x.beginPath();x.moveTo(px,Y(c.h));x.lineTo(px,Y(c.l));x.stroke();x.fillRect(cx-bw/2,y1,bw,hb);});}
 function rng(s){let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const gauss=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());
 const fmtP=(p,g)=>HG.formatarPreco(p,ESPEC[g.ativo]);
@@ -736,13 +760,26 @@ function montarMenus(){const mk=(id,ph,render)=>{const m=$('#'+id),i=el('input',
     b.append(el('span','chk',on?'✓':''),el('span',null,d.nome),el('small',null,d.sigla+(d.onde==='painel'?' · painel':'')));
     b.onclick=()=>{if(IND.some(z=>z.id===d.id))IND=IND.filter(z=>z.id!==d.id);else IND.push({u:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),id:d.id,p:HI.padrao(d.id)});salvarInd();$('#menuInd')._r();};lista.append(b);});});
   lista.append(el('p','dica-menu','Um clique liga, outro desliga · na legenda do gráfico: ⚙ muda o período e a cor, × desliga'));});}
-function atualizarMenus(){['menuFerr','menuInd'].forEach(id=>{const m=$('#'+id);if(m&&!m.hidden&&m._r)m._r();});}
-function fecharMenus(){['menuFerr','menuInd'].forEach(id=>{const m=$('#'+id);if(m)m.hidden=true;});$('#bFerr').setAttribute('aria-expanded','false');$('#bInd').setAttribute('aria-expanded','false');}
+function atualizarMenus(){['menuFerr','menuInd','menuCand'].forEach(id=>{const m=$('#'+id);if(m&&!m.hidden&&m._r)m._r();});}
+function fecharMenus(){['menuFerr','menuInd','menuCand'].forEach(id=>{const m=$('#'+id);if(m)m.hidden=true;});$('#bCand').setAttribute('aria-expanded','false');$('#bFerr').setAttribute('aria-expanded','false');$('#bInd').setAttribute('aria-expanded','false');}
 function alternarMenu(id,bt){const m=$('#'+id),abrir=m.hidden;fecharMenus();if(!abrir)return;m.hidden=false;bt.setAttribute('aria-expanded','true');m._i.value='';m._r();
  /* centralizado sob os botões, sem sair da área do gráfico */m.style.left='50%';const r=m.getBoundingClientRect(),d=$('#det').getBoundingClientRect(),dx=Math.min(0,d.right-8-r.right)+Math.max(0,d.left+8-r.left);m.style.left='calc(50% + '+dx+'px)';m._i.focus();}
 montarMenus();
 $('#bFerr').onclick=ev=>{ev.stopPropagation();alternarMenu('menuFerr',$('#bFerr'));};
 $('#bInd').onclick=ev=>{ev.stopPropagation();alternarMenu('menuInd',$('#bInd'));};
+/* menu do botão de candle: tipo de gráfico, paletas prontas e as duas cores à mão */
+{const m=$('#menuCand'),lista=el('div','lista');m.replaceChildren(lista);
+ m._i={value:'',focus:()=>{const b=m.querySelector('.it[aria-pressed=true]')||m.querySelector('.it');if(b)b.focus();}};
+ m._r=()=>{lista.replaceChildren(el('h4',null,'Tipo de gráfico'));
+  TIPOS_G.forEach(([id,nome,ic])=>{const b=el('button','it');b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ic+'"/></svg>';
+   b.append(el('span',null,nome));b.setAttribute('aria-pressed',String(CAND.tipo===id));b.onclick=()=>{CAND.tipo=id;salvarCand();m._r();};lista.append(b);});
+  lista.append(el('h4',null,'Cores'));
+  PALETAS_G.forEach(([nome,a,b0])=>{const b=el('button','it'),sw=el('span','sw'),i1=el('i'),i2=el('i');b.type='button';i1.style.background=a;i2.style.background=b0;sw.append(i1,i2);
+   b.append(sw,el('span',null,nome));b.setAttribute('aria-pressed',String(CAND.sobe===a&&CAND.desce===b0));b.onclick=()=>{CAND.sobe=a;CAND.desce=b0;salvarCand();m._r();};lista.append(b);});
+  const linha=el('div','cores-c'),cor=(rot,k)=>{const l=el('label',null,''),i=el('input');i.type='color';i.value=CAND[k];i.oninput=()=>{CAND[k]=i.value.toLowerCase();salvarCand();};i.onchange=()=>m._r();l.append(i,rot);return l;};
+  linha.append(cor('Alta','sobe'),cor('Baixa','desce'));lista.append(linha);
+  lista.append(el('p','dica-menu','Vale para todos os gráficos · Linha e Área usam a cor de alta · Heikin Ashi mostra velas médias; o preço atual continua o real'));};}
+$('#bCand').onclick=ev=>{ev.stopPropagation();alternarMenu('menuCand',$('#bCand'));};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.ferr')&&!e.target.closest('#indCfg')){fecharMenus();if(!e.target.closest('#legInd'))$('#indCfg').hidden=true;}});
 addEventListener('keydown',e=>{if(e.key==='Escape'){fecharMenus();$('#indCfg').hidden=true;}});
 /* texto de um desenho "Texto": campo no próprio gráfico */
@@ -755,7 +792,7 @@ function rotTempo(c,tf){const d=new Date(c.t),p=n=>String(n).padStart(2,'0'),m=H
 function desenhar(cv,s,v,g){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const mini=v.mini,pr=mini?0:70,pb=mini?0:62,pt=mini?6:TOPO.h+48;/* embaixo: rodapé com a nota e o botão do personagem */
  const PAN=mini?[]:IND.filter(d=>HI.porId(d.id)&&HI.porId(d.id).onde==='painel'),ph=PAN.length?Math.min(120,(H-pt-pb)*(PAN.length>2?.6:.45)/PAN.length):0,pbP=pb+PAN.length*ph;/* painéis de indicadores (IFR, MACD…) abaixo dos preços */
- const ini=Math.max(0,Math.min(v.ini,s.cs.length-2)),vis=s.cs.slice(ini,ini+v.n);let lo=Infinity,hi=-Infinity;vis.forEach(c=>{lo=Math.min(lo,c.l);hi=Math.max(hi,c.h);});
+ const ini=Math.max(0,Math.min(v.ini,s.cs.length-2)),vis=velasDe(s).slice(ini,ini+v.n);let lo=Infinity,hi=-Infinity;vis.forEach(c=>{lo=Math.min(lo,c.l);hi=Math.max(hi,c.h);});
  const P=mini?null:posDe(g);if(P)(P.saida?[P.entrada.preco,P.saida.preco]:[P.entrada.preco,P.stopLoss,P.stopGain]).forEach(p=>{if(p!=null){lo=Math.min(lo,p);hi=Math.max(hi,p);}});
  const m=(hi-lo)*.06||Math.abs(hi)*.01||1;lo-=m;hi+=m;
  if(!mini&&v.dy){const d=v.dy*(hi-lo);lo+=d;hi+=d;}/* Ctrl + roda: sobe e desce o gráfico (fração da altura) */
@@ -765,7 +802,7 @@ function desenhar(cv,s,v,g){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clien
   x.textAlign='center';x.fillStyle='#8792a2';const passo=Math.max(1,Math.round(100/cw));for(let i=passo;i<vis.length;i+=passo){x.fillText(rotTempo(vis[i],s.tf),X(i),H-pb+18);}}
  s.zonas.forEach(z=>{const y1=Math.max(pt,Y(z.ate)),y2=Math.min(H-pbP,Y(z.de));if(y2<=y1)return;x.fillStyle='rgba('+z.cor+','+(mini?.12:.06)+')';x.fillRect(0,y1,W-pr,y2-y1);
   if(!mini){x.fillStyle='rgba('+z.cor+',.7)';x.textAlign='left';x.fillText(z.rot+' · '+AG[g.k].nome,10,y1-5);}});
- vis.forEach((c,i)=>{const sobe=c.c>=c.o,cor=sobe?SOBE:DESCE,cx=X(i);x.strokeStyle=cor;x.fillStyle=cor;x.beginPath();x.moveTo(Math.round(cx)+.5,Y(c.h));x.lineTo(Math.round(cx)+.5,Y(c.l));x.stroke();const bw=Math.max(1,cw*.66),y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));x.fillRect(cx-bw/2,y1,bw,Math.max(1,y2-y1));});
+ desenharVelas(x,vis,{X,Y,cw,mini,topo:pt,base:H-pbP});
  if(mini){x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1.2;x.beginPath();s.ema.slice(ini,ini+v.n).forEach((e,i)=>i?x.lineTo(X(i),Y(e)):x.moveTo(X(i),Y(e)));x.stroke();x.lineWidth=1;}
  else desenharIndicadores(x,s,{ini,n:vis.length,cw,X,Y,W,H,pr,pt,pb,pbP,ph,PAN,lo,hi},g);
  const ultc=s.cs[s.cs.length-1];

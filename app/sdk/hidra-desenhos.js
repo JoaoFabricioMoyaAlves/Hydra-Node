@@ -87,6 +87,18 @@
     ctx.fillStyle = cor || COR.texto; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x0 + 5, y0 + h / 2 + .5);
     return [x0, y0, x0 + w, y0 + h]; }
   const ret = (r) => [[r[0], r[1], r[2], r[1]], [r[2], r[1], r[2], r[3]], [r[2], r[3], r[0], r[3]], [r[0], r[3], r[0], r[1]]];
+  /* marcadores de alta e baixa têm um ponto só (o preço); o tamanho fica em d.tam (1 = normal, de 0,6 a 10)
+     e o giro em d.ang (radianos, em volta do ponto; 0 = de pé) */
+  const MARCADORES = { setaCima: 1, setaBaixo: -1 };
+  const tamMarcador = d => Math.max(.6, Math.min(10, +d.tam || 1));
+  /** Ponto (x, y) do desenho do marcador, em px relativos ao ponto a, já girado por d.ang. */
+  const giroPt = (d, a, x, y) => { const th = +d.ang || 0, c = Math.cos(th), s = Math.sin(th); return { x: a.x + x * c - y * s, y: a.y + x * s + y * c }; };
+  /** Canto da diagonal do marcador, onde fica a alça de tamanho. a = ponto do marcador em px. */
+  const alcaTam = (d, a) => { const k = tamMarcador(d); return giroPt(d, a, 8 * k, MARCADORES[d.tipo] * 28 * k); };
+  /** Alça redonda de girar, um pouco além do fim da seta. */
+  const alcaGiro = (d, a) => { const k = tamMarcador(d); return giroPt(d, a, 0, MARCADORES[d.tipo] * (28 * k + 20)); };
+  /** Cursor de redimensionar que acompanha a direção da alça (o marcador pode estar girado). */
+  const cursorDir = (vx, vy) => { const g = ((Math.atan2(vy, vx) * 180 / Math.PI) % 180 + 180) % 180; return g < 22.5 || g >= 157.5 ? 'ew-resize' : g < 67.5 ? 'nwse-resize' : g < 112.5 ? 'ns-resize' : 'nesw-resize'; };
 
   /** Desenha um desenho; devolve os segmentos (px) usados para saber se o mouse está sobre ele. */
   function desenharUm(ctx, d, eixo, opc) {
@@ -167,9 +179,13 @@
         ret(r).forEach(s => seg.push(s)); caixaTexto(ctx, partes.join(' · '), mx, (up ? r[1] : r[3]) + (up ? -12 : 12), '#e8ecf2', 'rgba(6,10,16,.9)', 'centro'); } break;
       case 'texto': { const r = caixaTexto(ctx, d.txt || 'Texto', a.x, a.y, d.cor || COR.texto, 'rgba(6,10,16,.6)'); ret(r).forEach(s => seg.push(s)); seg.push([r[0], (r[1] + r[3]) / 2, r[2], (r[1] + r[3]) / 2]); break; }
       case 'rotuloPreco': { L(a, { x: a.x + 10, y: a.y - 14 }, cor, 1); const r = caixaTexto(ctx, e.fmt(a.p), a.x + 10, a.y - 14, '#00131c', cor); ret(r).forEach(s => seg.push(s)); break; }
-      case 'setaCima': case 'setaBaixo': { const s = d.tipo === 'setaCima' ? 1 : -1, cl = s > 0 ? COR.ganho : COR.perda, y = a.y + s * 6; ctx.fillStyle = cl; ctx.beginPath();
-        ctx.moveTo(a.x, y); ctx.lineTo(a.x - 8, y + s * 12); ctx.lineTo(a.x - 3, y + s * 12); ctx.lineTo(a.x - 3, y + s * 22); ctx.lineTo(a.x + 3, y + s * 22); ctx.lineTo(a.x + 3, y + s * 12); ctx.lineTo(a.x + 8, y + s * 12); ctx.closePath(); ctx.fill();
-        ret([a.x - 8, Math.min(y, y + s * 22), a.x + 8, Math.max(y, y + s * 22)]).forEach(q => seg.push(q)); break; }
+      case 'setaCima': case 'setaBaixo': { const s = MARCADORES[d.tipo], k = tamMarcador(d), cl = s > 0 ? COR.ganho : COR.perda, R = (x, y) => giroPt(d, a, x * k, s * y * k);
+        ctx.fillStyle = cl; ctx.beginPath(); [[0, 6], [-8, 18], [-3, 18], [-3, 28], [3, 28], [3, 18], [8, 18]].forEach(([x, y], i) => { const p = R(x, y); if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }); ctx.closePath(); ctx.fill();
+        const bb = [R(-8, 6), R(8, 6), R(8, 28), R(-8, 28)], t0 = R(0, 6), t1 = R(0, 28); bb.forEach((p, i) => { const q = bb[(i + 1) % 4]; seg.push([p.x, p.y, q.x, q.y]); }); seg.push([t0.x, t0.y, t1.x, t1.y]);
+        /* selecionado: alça quadrada no canto da diagonal (tamanho) e alça redonda depois do fim da seta (girar) */
+        if (opc.selecionado) { const h = alcaTam(d, a), g = alcaGiro(d, a); ctx.strokeStyle = COR.linha; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(t1.x, t1.y); ctx.lineTo(g.x, g.y); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#04070b'; ctx.lineWidth = 1.5; ctx.fillRect(h.x - 4, h.y - 4, 8, 8); ctx.strokeRect(h.x - 4, h.y - 4, 8, 8);
+          ctx.fillStyle = COR.linha; ctx.beginPath(); ctx.arc(g.x, g.y, 6, 0, 7); ctx.fill(); ctx.strokeStyle = '#04070b'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(g.x, g.y, 2.8, .5, 5.3); ctx.stroke(); } break; }
     }
     if (opc.selecionado) P.forEach(q => { ctx.fillStyle = '#04070b'; ctx.strokeStyle = COR.linha; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q.x, q.y, 4.5, 0, 7); ctx.fill(); ctx.stroke(); });
     ctx.restore();
@@ -187,7 +203,10 @@
     const ptEm = (q, exato) => { const e = o.eixo(); let i = e.i(q.x), p = e.p(q.y); if (!exato) { i = Math.round(i); if (o.ima && o.ima()) { const m = o.imantar(i, p, q.y); i = m.i; p = m.p; } } return { t: e.t(i), p }; };
     const dentro = q => { const e = o.eixo(); return e && q.x >= e.esquerda && q.x <= e.direita && q.y >= e.topo && q.y <= e.base; };
     function sobre(q) { if (o.oculto && o.oculto()) return null; const ls = o.lista();
-      if (sel) { const d = ls.find(x => x.id === sel), e = o.eixo(); if (d && e) for (let k = 0; k < d.pts.length; k++) { const x = e.x(e.idx(d.pts[k].t)), y = e.y(d.pts[k].p); if (Math.hypot(q.x - x, q.y - y) <= 7) return { d, ponto: k }; } }
+      if (sel) { const d = ls.find(x => x.id === sel), e = o.eixo();
+        if (d && e && MARCADORES[d.tipo] && !(o.oculto && o.oculto())) { const a = { x: e.x(e.idx(d.pts[0].t)), y: e.y(d.pts[0].p) }, h = alcaTam(d, a), g = alcaGiro(d, a);
+          if (Math.hypot(q.x - g.x, q.y - g.y) <= 8) return { d, ponto: 'giro' }; if (Math.abs(q.x - h.x) <= 7 && Math.abs(q.y - h.y) <= 7) return { d, ponto: 'tam', a }; }
+        if (d && e) for (let k = 0; k < d.pts.length; k++) { const x = e.x(e.idx(d.pts[k].t)), y = e.y(d.pts[k].p); if (Math.hypot(q.x - x, q.y - y) <= 7) return { d, ponto: k }; } }
       for (let k = ls.length - 1; k >= 0; k--) { const s = segs.get(ls[k].id) || []; if (s.some(sg => distSeg(q.x, q.y, sg) <= 6)) return { d: ls[k], ponto: -1 }; } return null; }
     function escolher(id) { ferramenta = id && POR_ID[id] ? id : null; novo = null; canvas.style.cursor = ferramenta ? 'crosshair' : ''; if (o.aoMudarFerramenta) o.aoMudarFerramenta(ferramenta); o.redesenhar(); }
     function terminar() { const d = novo; novo = null; const ls = o.lista().slice(); ls.push(d); o.salvar(ls); sel = d.id;
@@ -206,12 +225,16 @@
       if (arr && arr.pincel && novo) { novo.pts.push(ptEm(q, true)); o.redesenhar(); return; }
       if (novo) { novo.pts[novo.pts.length - 1] = ptEm(q, false); o.redesenhar(); return; }
       if (arr && arr.d) { const e2 = o.eixo(); if (!e2) return;
-        if (arr.ponto >= 0) { arr.d.pts[arr.ponto] = ptEm(q, false); }
+        if (arr.ponto === 'giro') { const a = { x: e2.x(e2.idx(arr.d.pts[0].t)), y: e2.y(arr.d.pts[0].p) }; let ang = Math.atan2(q.y - a.y, q.x - a.x) - MARCADORES[arr.d.tipo] * Math.PI / 2;
+          if (e.shiftKey) ang = Math.round(ang / (Math.PI / 12)) * (Math.PI / 12);/* Shift: de 15 em 15 graus */
+          ang = Math.atan2(Math.sin(ang), Math.cos(ang)); arr.d.ang = Math.abs(ang) < 1e-3 ? 0 : Math.round(ang * 1000) / 1000; }
+        else if (arr.ponto === 'tam') { const a = { x: e2.x(e2.idx(arr.d.pts[0].t)), y: e2.y(arr.d.pts[0].p) }; arr.d.tam = Math.round(Math.max(.6, Math.min(10, Math.hypot(q.x - a.x, q.y - a.y) / Math.hypot(8, 28))) * 100) / 100; }
+        else if (arr.ponto >= 0) { arr.d.pts[arr.ponto] = ptEm(q, false); }
         else { const ag = ptEm(q, true), di = e2.idx(ag.t) - e2.idx(arr.de.t), dp = ag.p - arr.de.p, inteiro = Math.round(di);
           arr.d.pts = arr.orig.map(p => ({ t: e2.t(e2.idx(p.t) + inteiro), p: p.p + dp })); }
         o.redesenhar(); return; }
       if (ferramenta) { canvas.style.cursor = 'crosshair'; return; }
-      const s = dentro(q) ? sobre(q) : null; if (s) canvas.style.cursor = s.ponto >= 0 ? 'grab' : 'move'; };
+      const s = dentro(q) ? sobre(q) : null; if (s) canvas.style.cursor = s.ponto === 'giro' ? 'grab' : s.ponto === 'tam' ? (() => { const h = alcaTam(s.d, s.a); return cursorDir(h.x - s.a.x, h.y - s.a.y); })() : s.ponto >= 0 ? 'grab' : 'move'; };
     const soltar = () => { if (arr && arr.pincel && novo) { arr = null; if (novo.pts.length > 1) terminar(); else { novo = null; escolher(null); } return; }
       if (arr && arr.d) { arr = null; o.salvar(o.lista().slice()); } arr = null; };
     const duplo = e => { const q = pos(e), s = sobre(q); if (s && s.d.tipo === 'texto' && !(o.travado && o.travado())) { e.stopImmediatePropagation(); o.pedirTexto(s.d, () => { o.salvar(o.lista().slice()); }); } };
