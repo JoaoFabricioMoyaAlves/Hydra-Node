@@ -146,6 +146,7 @@ body.det[data-tela=graf] #t-graf>.cab{display:none}
 .det-info{position:absolute;top:56px;right:84px;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 14px;max-width:calc(100% - 480px);font-size:12.5px;color:#aab5c4;text-shadow:0 1px 6px #000;pointer-events:none;font-variant-numeric:tabular-nums}
 .det-info b{color:#e8ecf2;font-weight:700}.det-info .quem{color:var(--c);font-weight:800}
 @media(max-width:900px){.det-info{display:none}}
+.det-aviso{position:absolute;left:50%;top:118px;transform:translateX(-50%);z-index:3;margin:0;max-width:min(560px,80%);padding:8px 14px;border-radius:10px;background:rgba(8,12,18,.92);border:1px solid var(--lin);font-size:13px;font-weight:600;color:var(--ink);text-align:center;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .det-nota{position:absolute;left:24px;bottom:6px;z-index:2;margin:0;font-size:12px;color:#7f8a99;pointer-events:none;text-shadow:0 1px 6px #000}
 .det-vrm{pointer-events:auto;display:inline-block;margin-left:6px;padding:3px 10px;border:1px solid rgba(95,214,255,.45);border-radius:999px;color:var(--hid);cursor:pointer;text-shadow:none;background:rgba(6,12,20,.7)}
 .det-vrm:hover,.det-vrm:focus-within{background:rgba(95,214,255,.14)}
@@ -301,6 +302,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
     <div class="ohlc" id="ohlc" aria-live="off"></div>
     <div class="det-info" id="detInfo"></div>
     <p class="det-nota" id="detNota"></p>
+    <p class="det-aviso" id="detAviso" role="status" hidden></p>
   </div>
 </section>
 <section id="t-agentes" class="tela pag" hidden>
@@ -600,6 +602,7 @@ function desenhar(cv,s,v,g){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clien
  const ini=Math.max(0,Math.min(v.ini,s.cs.length-2)),vis=s.cs.slice(ini,ini+v.n);let lo=Infinity,hi=-Infinity;vis.forEach(c=>{lo=Math.min(lo,c.l);hi=Math.max(hi,c.h);});
  const P=mini?null:posDe(g);if(P)[P.entrada.preco,P.stopLoss,P.stopGain].forEach(p=>{if(p!=null){lo=Math.min(lo,p);hi=Math.max(hi,p);}});
  const m=(hi-lo)*.06||Math.abs(hi)*.01||1;lo-=m;hi+=m;
+ if(!mini){if(CTRL&&CTRL.arrastando()&&v.escala){lo=v.escala.lo;hi=v.escala.hi;}v.escala={lo,hi,pt,pb,H};}/* durante o arrasto de um stop a escala de preços fica parada */
  const cw=(W-pr)/v.n,X=i=>(i+.5)*cw,Y=p=>pt+(hi-p)/(hi-lo)*(H-pt-pb);x.font='600 11px Manrope,sans-serif';x.textBaseline='alphabetic';
  if(!mini){x.fillStyle='#9aa6b6';x.textAlign='left';const nt=Math.max(6,Math.floor((H-pt-pb)/34));for(let k=0;k<=nt;k++){const p=lo+(hi-lo)*k/nt,y=Math.round(Y(p))+.5;x.strokeStyle='rgba(255,255,255,.035)';x.beginPath();x.moveTo(0,y);x.lineTo(W-pr,y);x.stroke();x.fillText(fmtP(p,g),W-pr+8,y+4);}
   x.textAlign='center';x.fillStyle='#8792a2';const passo=Math.max(1,Math.round(100/cw));for(let i=passo;i<vis.length;i+=passo){x.fillText(rotTempo(vis[i],s.tf),X(i),H-pb+18);}}
@@ -612,10 +615,11 @@ function desenhar(cv,s,v,g){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clien
  if(P){/* entrada, stop loss e stop gain: desenho padrão da base, igual para qualquer agente */
   const cs=s.cs,eixo={x:t=>{if(t<cs[ini].t)return -Infinity;let a=0,b=cs.length-1;while(a<b){const md=(a+b+1)>>1;if(cs[md].t<=t)a=md;else b=md-1;}const i=a-ini;return i>=vis.length?Infinity:X(i);},
    y:Y,esquerda:0,direita:W-pr,topo:pt,base:H-pb,eixoX:W-pr,eixoLarg:pr};
-  HG.desenharPosicao(x,P,eixo,{retrato:RETRATOS[g.k]||null});}
+  const mp=HG.desenharPosicao(x,P,eixo,{retrato:RETRATOS[g.k]||null,previa:CTRL&&CTRL.previa(),foco:CTRL&&CTRL.foco()});if(!mini&&det&&det.g===g)det.mapa=mp;}
+ else if(!mini&&det&&det.g===g)det.mapa=null;
  if(v.mx!=null&&v.mx>=0&&v.mx<vis.length){const cx=X(v.mx);x.strokeStyle='rgba(255,255,255,.35)';x.setLineDash([4,4]);x.beginPath();x.moveTo(cx,0);x.lineTo(cx,H-pb);if(v.my!=null){x.moveTo(0,v.my);x.lineTo(W-pr,v.my);}x.stroke();x.setLineDash([]);
   if(v.my!=null){const p=hi-(v.my-pt)/(H-pt-pb)*(hi-lo);x.fillStyle='#5fd6ff';x.fillRect(W-pr+2,v.my-10,pr-4,20);x.fillStyle='#00131c';x.textAlign='left';x.textBaseline='alphabetic';x.font='800 11px Manrope,sans-serif';x.fillText(fmtP(p,g),W-pr+8,v.my+4);}}}
-let det=null,CARTOES=[],redes=0;
+let det=null,CARTOES=[],redes=0,CTRL=null;
 function agendarRedesenho(){if(redes)return;redes=requestAnimationFrame(()=>{redes=0;if(tela!=='graf')return;if(det)redesDet();else atualizarCartoes();});}
 function renderGrade(){const gs=GRAFS.filter(g=>ativo(g.k));$('#grade').hidden=!!det;$('#det').hidden=!det;document.body.classList.toggle('det',!!det);atualizarPalco();CARTOES=[];
  $('#grade').replaceChildren(...gs.map(g=>{const b=el('button','card gcard');
@@ -638,7 +642,7 @@ function infoPos(){const g=det.g,P=posDe(g),box=$('#detInfo');box.style.setPrope
  if(!P){box.replaceChildren(el('span','quem',AG[g.k].nome+' · sem posição aberta'));return;}
  const a=P.ativo,f=p=>HG.formatarPreco(p,a),r=P.risco(),at=P.resultadoAtual(),it=(rot,val,cls)=>{const s2=el('span');s2.append(rot+' ',el('b',cls,val));return s2;};
  const qtd=P.qtd.toLocaleString('pt-BR',{maximumFractionDigits:5})+' '+a.unidade,mot=P.saida?P.saida.motivo:'';
- const est=P.estado==='aberta'?'':' · encerrada'+(mot.startsWith('stop_gain')?' no stop gain':mot.startsWith('stop_loss')?' no stop loss':'');
+ const est=P.estado==='aberta'?'':' · encerrada'+(mot.startsWith('stop_gain')?' no stop gain':mot.startsWith('stop_loss')?' no stop loss':P.saida.origem==='usuario'?' por você':'');
  box.replaceChildren(...[el('span','quem',P.agente.nome+' · '+P.lado+' '+qtd+(P.simulada?' (simulada)':'')+est),it('entrada',f(P.entrada.preco)),
   P.stopGain!=null&&it('stop gain',f(P.stopGain)+' ('+HG.formatarValor(r.ganho,a.moeda)+')','pos'),
   P.stopLoss!=null&&it('stop loss',f(P.stopLoss)+' ('+HG.formatarValor(r.perda,a.moeda)+')','neg'),
@@ -653,7 +657,21 @@ $('#bVolta').onclick=()=>{det=null;assinaturas();renderGrade();};
   if(arr){v.ini=Math.round(Math.max(0,Math.min(s.cs.length-v.n,arr.ini-(e.clientX-arr.x)/cw)));}
   const mx=Math.floor((e.clientX-r.left)/cw);v.mx=mx<v.n?mx:null;v.my=e.clientY-r.top<r.height-62&&e.clientY-r.top>96?e.clientY-r.top:null;redesDet();});
  cv.addEventListener('pointerleave',()=>{if(!det)return;det.v.mx=null;det.v.my=null;redesDet();});
- new ResizeObserver(()=>redesDet()).observe(cv);}
+ new ResizeObserver(()=>redesDet()).observe(cv);
+ /* entrada, stop loss e stop gain mexíveis pelo gráfico (SDK: controlarPosicao); a mudança vai à mesa com origem 'usuario' e fica registrada */
+ CTRL=HG.controlarPosicao(cv,{mapa:()=>det&&det.mapa||null,posicao:()=>det?posDe(det.g):null,
+  precoEm:y=>{const e=det.v.escala;return e.hi-(y-e.pt)/(e.H-e.pt-e.pb)*(e.hi-e.lo);},
+  aplicar:(p,tipo,preco)=>{mesa.processar({v:1,tipo,id:p.id,preco,origem:'usuario'});},
+  encerrar:p=>{const agora=performance.now();if(!(det.fechar===p.id&&agora<det.fecharAte)){det.fechar=p.id;det.fecharAte=agora+4000;const r=p.resultadoAtual();avisoDet('Clique no × de novo para encerrar a posição do '+p.agente.nome+' a mercado (resultado agora: '+HG.formatarValor(r.valor,p.ativo.moeda)+').',4000);return;}
+   det.fechar=null;const s=serie(det.g,det.tf),u=s&&s.cs[s.cs.length-1],preco=p.ultimo!=null?p.ultimo:u.c;
+   mesa.processar({v:1,tipo:'encerrar',id:p.id,preco,t:u?u.t:Date.now(),motivo:'manual (você)',origem:'usuario'});avisoDet('');},
+  redesenhar:()=>redesDet(),aoErro:e=>avisoDet(e.message)});}
+/* toda mudança feita por você numa posição (pelo gráfico ou por mensagem com origem 'usuario') vira um registro em NEWs / REG */
+mesa.aoMudar((p,tipo)=>{const ev=p.eventos[p.eventos.length-1],a=p.ativo,nm={stop_gain:'stop gain',stop_loss:'stop loss'};
+ if((tipo==='stop_gain'||tipo==='stop_loss')&&ev&&ev.tipo===tipo&&ev.origem==='usuario')registrarMesa(p,ev.preco==null?'Você removeu o '+nm[tipo]+' do '+p.agente.nome:'Você '+(ev.antes==null?'criou':'moveu')+' o '+nm[tipo]+' do '+p.agente.nome+(ev.antes==null?' em ':' de '+HG.formatarPreco(ev.antes,a)+' para ')+HG.formatarPreco(ev.preco,a)+' ('+HG.formatarValor(p.resultadoEm(ev.preco).valor,a.moeda)+')');
+ if(tipo==='saida'&&p.saida&&p.saida.origem==='usuario')registrarMesa(p,'Você encerrou a posição do '+p.agente.nome+' em '+HG.formatarPreco(p.saida.preco,a)+' ('+HG.formatarValor(p.saida.resultado.valor,a.moeda)+')');});
+function registrarMesa(p,txt){const it={h:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),k:p.agente.k,tipo:'Registro',ativo:p.ativo.simbolo,imp:2,txt};NEWS.unshift(it);NOVO.add(it);if(NEWS.length>40)NEWS.pop();naoLidas++;badges();}
+function avisoDet(txt,ms){const a=$('#detAviso');a.textContent=txt;a.hidden=!txt;clearTimeout(avisoDet.t);if(txt)avisoDet.t=setTimeout(()=>{a.hidden=true;},ms||3500);}
 GRAFS.forEach(g=>{if(ativo(g.k))carregar(g,g.tf);});/* agentes ativos já começam a acompanhar o próprio gráfico */
 addEventListener('resize',()=>{if(tela==='graf'&&!det)renderGrade();});
 

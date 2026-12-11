@@ -1,4 +1,4 @@
-/*! Hidra · contrato do gráfico e das operações · v1.0.0 · licença MIT
+/*! Hidra · contrato do gráfico e das operações · v1.1.0 · licença MIT
  *
  * Base comum que todo agente usa para:
  *   1. entregar candles ao gráfico (contrato mínimo de dados + adaptadores de fonte);
@@ -15,7 +15,7 @@
   else raiz.HidraGrafico = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSAO = '1.0.0';
+  const VERSAO = '1.1.0';
   const PROTOCOLO = 1;
 
   /* ------------------------------------------------------------------ erros */
@@ -222,24 +222,32 @@
     const referencia = () => (p.ultimo != null ? p.ultimo : p.entrada.preco);
     const exigeAberta = () => { if (p.estado !== 'aberta') throw erro('posicao_encerrada', 'A posição ' + p.id + ' já foi encerrada.'); };
 
-    /** Stop loss: compra exige preço ABAIXO do preço atual; venda, ACIMA. null remove o stop. */
-    p.definirStopLoss = function (preco) {
-      exigeAberta();
-      if (preco == null) { p.stopLoss = null; reg('stop_loss', { preco: null }); return p; }
-      const v = noTick(numero(preco), ativo), ref = referencia();
-      if (!finito(v)) throw erro('stop_invalido', 'Stop loss precisa ser um número.');
-      if ((v - ref) * dir >= 0) throw erro('stop_lado', 'Numa ' + p.lado + ', o stop loss fica ' + (dir > 0 ? 'abaixo' : 'acima') + ' do preço atual (' + ref + ').', { preco: v, referencia: ref });
-      p.stopLoss = v; reg('stop_loss', { preco: v }); return p;
+    /**
+     * Confere um stop SEM aplicar (usado também enquanto a pessoa arrasta a linha).
+     * Stop loss: compra exige preço ABAIXO do preço atual; venda, ACIMA. Stop gain: o contrário.
+     * Pode passar da entrada (ex.: subir o stop loss para garantir lucro), desde que fique do lado certo do preço atual.
+     * Devolve null se está certo, ou o erro (com .codigo) se não está.
+     */
+    p.validarStop = function (tipo, preco) {
+      if (tipo !== 'stop_loss' && tipo !== 'stop_gain') return erro('stop_tipo', 'Tipo de stop deve ser "stop_loss" ou "stop_gain".');
+      if (p.estado !== 'aberta') return erro('posicao_encerrada', 'A posição ' + p.id + ' já foi encerrada.');
+      if (preco == null) return null;
+      const v = noTick(numero(preco), ativo), ref = referencia(), nome = tipo === 'stop_loss' ? 'stop loss' : 'stop gain';
+      if (!finito(v)) return erro('stop_invalido', 'O ' + nome + ' precisa ser um número.');
+      if (v <= 0) return erro('stop_invalido', 'O ' + nome + ' precisa ser maior que zero.');
+      const abaixo = (tipo === 'stop_loss') === (dir > 0);
+      if (abaixo ? v >= ref : v <= ref) return erro('stop_lado', 'Numa ' + p.lado + ', o ' + nome + ' fica ' + (abaixo ? 'abaixo' : 'acima') + ' do preço atual (' + formatarPreco(ref, ativo) + ').', { preco: v, referencia: ref });
+      return null;
     };
-    /** Stop gain (alvo): compra exige preço ACIMA do preço atual; venda, ABAIXO. null remove. */
-    p.definirStopGain = function (preco) {
+    /** Define ou remove (null) um stop. origem: 'agente' (padrão) ou 'usuario'; fica registrada no evento, com o valor anterior. */
+    p.definirStop = function (tipo, preco, origem) {
       exigeAberta();
-      if (preco == null) { p.stopGain = null; reg('stop_gain', { preco: null }); return p; }
-      const v = noTick(numero(preco), ativo), ref = referencia();
-      if (!finito(v)) throw erro('stop_invalido', 'Stop gain precisa ser um número.');
-      if ((v - ref) * dir <= 0) throw erro('stop_lado', 'Numa ' + p.lado + ', o stop gain fica ' + (dir > 0 ? 'acima' : 'abaixo') + ' do preço atual (' + ref + ').', { preco: v, referencia: ref });
-      p.stopGain = v; reg('stop_gain', { preco: v }); return p;
+      const e = p.validarStop(tipo, preco); if (e) throw e;
+      const v = preco == null ? null : noTick(numero(preco), ativo), campo = tipo === 'stop_loss' ? 'stopLoss' : 'stopGain', antes = p[campo];
+      p[campo] = v; reg(tipo, { preco: v, antes, origem: origem || 'agente' }); return p;
     };
+    p.definirStopLoss = function (preco, origem) { return p.definirStop('stop_loss', preco, origem); };
+    p.definirStopGain = function (preco, origem) { return p.definirStop('stop_gain', preco, origem); };
     /** Resultado se a posição saísse no preço dado. */
     p.resultadoEm = function (preco) { const pontos = (numero(preco) - p.entrada.preco) * dir; return { pontos: Number(pontos.toFixed(ativo.casas)), ticks: Math.round(pontos / ativo.tick), valor: valorDe(ativo, pontos, qtd) }; };
     /** Quanto perde no stop loss e quanto ganha no stop gain (null se o stop não existe). */
@@ -249,12 +257,12 @@
     };
     /** Resultado agora: na saída, se encerrada; senão no último preço conhecido. */
     p.resultadoAtual = function () { return p.resultadoEm(p.saida ? p.saida.preco : referencia()); };
-    p.encerrar = function (preco, t, motivo) {
+    p.encerrar = function (preco, t, motivo, origem) {
       exigeAberta();
       const v = noTick(numero(preco), ativo);
       if (!finito(v)) throw erro('saida_invalida', 'Preço de saída inválido.');
       p.estado = 'encerrada'; p.ultimo = v;
-      p.saida = { preco: v, t: finito(tempo(t)) ? tempo(t) : Date.now(), motivo: motivo || 'manual', resultado: p.resultadoEm(v) };
+      p.saida = { preco: v, t: finito(tempo(t)) ? tempo(t) : Date.now(), motivo: motivo || 'manual', origem: origem || 'agente', resultado: p.resultadoEm(v) };
       reg('saida', p.saida); return p;
     };
     /**
@@ -291,7 +299,9 @@
    *   {v:1, tipo:'abrir',     agente:'trade', simbolo:'WIN$', lado:'compra', qtd:5, preco:124145, t:..., stopLoss?:..., stopGain?:..., id?:...}
    *   {v:1, tipo:'stop_loss', id:'...', preco:123800}      (preco null remove)
    *   {v:1, tipo:'stop_gain', id:'...', preco:128500}
-   *   {v:1, tipo:'encerrar',  id:'...', preco:127000, t?:...}
+   *   {v:1, tipo:'encerrar',  id:'...', preco:127000, t?:..., motivo?:'...'}
+   * Em stop_loss, stop_gain e encerrar, origem:'usuario' marca que foi a pessoa (arrastando a linha no gráfico)
+   * e não o agente; sem origem, vale 'agente'. O agente dono da posição recebe a mudança e deve respeitá-la.
    * Qualquer agente, em qualquer linguagem, só precisa produzir esses JSON.
    * @param {{ativo:(simbolo)=>Ativo, agente:(k)=>{k,nome,cor,retrato?}}} ctx  como a base resolve símbolos e agentes
    */
@@ -311,9 +321,9 @@
             const p = abrirPosicao({ id: msg.id, agente: ag, ativo: at, lado: msg.lado, qtd: msg.qtd, entrada: { preco: msg.preco, t: msg.t != null ? msg.t : Date.now() }, stopLoss: msg.stopLoss, stopGain: msg.stopGain, simulada: msg.simulada });
             pos.set(p.id, p); p.aoMudar(avisar); avisar(p, 'entrada'); return p;
           }
-          case 'stop_loss': return pega(msg.id).definirStopLoss(msg.preco);
-          case 'stop_gain': return pega(msg.id).definirStopGain(msg.preco);
-          case 'encerrar': return pega(msg.id).encerrar(msg.preco, msg.t, msg.motivo || 'manual');
+          case 'stop_loss': return pega(msg.id).definirStopLoss(msg.preco, msg.origem);
+          case 'stop_gain': return pega(msg.id).definirStopGain(msg.preco, msg.origem);
+          case 'encerrar': return pega(msg.id).encerrar(msg.preco, msg.t, msg.motivo || 'manual', msg.origem);
           default: throw erro('mensagem_tipo', 'Tipo de mensagem desconhecido: "' + msg.tipo + '".');
         }
       },
@@ -337,48 +347,82 @@
 
   /* ---------------------------------------------------- 6. desenho padrão */
   /*
-   * desenharPosicao(ctx, posicao, eixo, opc) desenha sobre um gráfico já desenhado:
-   *   - linha tracejada branca da entrada até a borda direita, com o RESULTADO ATUAL na ponta;
-   *   - linha tracejada verde do stop gain e vermelha do stop loss, com o VALOR que se ganha/perde na ponta;
+   * desenharPosicao(ctx, posicao, eixo, opc) desenha sobre um gráfico já desenhado, no padrão das plataformas
+   * de mercado (TradingView, MetaTrader 5, Profit), mais o diferencial da Hidra (o rosto do agente na entrada):
+   *   - linha tracejada da entrada até a borda direita, com o RESULTADO ATUAL na etiqueta da ponta;
+   *   - linhas tracejadas do stop gain (verde) e do stop loss (vermelha), com o VALOR que se ganha/perde na ponta;
+   *   - faixas suaves de ganho e de perda entre a entrada e cada stop (como a ferramenta de posição do TradingView);
    *   - o retrato do agente (foto do rosto do avatar) em cima do candle da entrada;
-   *   - os preços das três linhas no eixo de preços.
+   *   - os preços das linhas no eixo de preços e, se encerrada, a marca da saída.
+   * Com a posição aberta, cada etiqueta tem um × (stop: remover; entrada: encerrar) e as linhas podem ser
+   * arrastadas — veja controlarPosicao(), que usa o "mapa" que esta função devolve.
    * eixo: { x(t)->px | -Infinity (antes da tela) | Infinity (depois), y(preco)->px,
    *         esquerda, direita, topo, base, eixoX, eixoLarg }      (px CSS)
-   * opc:  { retrato: imagem já carregada ou null, fonte?: 'Manrope,sans-serif' }
+   * opc:  { retrato: imagem já carregada ou null, fonte?: 'Manrope,sans-serif',
+   *         previa?: {id, tipo, preco, valida, msg}  (linha sendo arrastada; vem de controlarPosicao().previa()),
+   *         foco?: {id, tipo, acao}  (o que está sob o mouse), faixas?: true, editavel?: true }
+   * Devolve o mapa: { id, aberta, linhas: { entrada|stop_gain|stop_loss: {y, x0, x1, preco, etiqueta:{x,y,w,h}, fechar:{x,y,w,h}|null} } }
    */
-  const COR = { gain: '#38e05a', loss: '#ff3448', entrada: '#f4f7fb', textoEscuro: '#071018' };
+  const COR = { gain: '#38e05a', loss: '#ff3448', entrada: '#f4f7fb', textoEscuro: '#071018', invalido: '#8b95a5' };
   function desenharPosicao(ctx, p, eixo, opc) {
     opc = opc || {};
-    const fam = opc.fonte || 'Manrope,sans-serif', a = p.ativo;
+    const fam = opc.fonte || 'Manrope,sans-serif', a = p.ativo, aberta = p.estado === 'aberta', editavel = aberta && opc.editavel !== false;
+    const mapa = { id: p.id, aberta: editavel, linhas: {} };
     let xe = eixo.x(p.entrada.t);
-    if (xe === Infinity || xe > eixo.direita) return; /* a entrada está depois do trecho visível */
+    if (xe === Infinity || xe > eixo.direita) return mapa; /* a entrada está depois do trecho visível */
     const presa = !(xe >= eixo.esquerda); if (presa) xe = eixo.esquerda;
     let xf = eixo.direita;
-    if (p.saida) { const xs = eixo.x(p.saida.t); if (xs === -Infinity || xs < eixo.esquerda) return; if (finito(xs)) xf = Math.min(eixo.direita, xs); }
-    const Y = v => Math.round(eixo.y(v)) + 0.5, dentro = y => y >= eixo.topo - 1 && y <= eixo.base + 1;
+    if (p.saida) { const xs = eixo.x(p.saida.t); if (xs === -Infinity || xs < eixo.esquerda) return mapa; if (finito(xs)) xf = Math.min(eixo.direita, xs); }
+    const Y = v => Math.round(eixo.y(v)) + 0.5, dentro = y => y >= eixo.topo - 1 && y <= eixo.base + 1, limita = y => Math.max(eixo.topo, Math.min(eixo.base, y));
+    const pv = opc.previa && opc.previa.id === p.id && editavel ? opc.previa : null;
+    const fo = opc.foco && opc.foco.id === p.id && editavel ? opc.foco : null;
+    /* valores mostrados: durante o arrasto, o stop arrastado vale a prévia */
+    const sg = pv && pv.tipo === 'stop_gain' ? pv.preco : p.stopGain, sl = pv && pv.tipo === 'stop_loss' ? pv.preco : p.stopLoss;
+    const val = v => p.resultadoEm(v).valor, ganho = sg != null ? val(sg) : null, perda = sl != null ? val(sl) : null;
+    const rr = ganho != null && perda != null && perda < 0 ? Math.round(ganho / -perda * 100) / 100 : null;
     ctx.save();
+    /* faixas de ganho e perda entre a entrada e cada stop */
+    if (opc.faixas !== false) {
+      const ye = eixo.y(p.entrada.preco), faixa = (v, cor) => { if (v == null) return; const y1 = limita(Math.min(ye, eixo.y(v))), y2 = limita(Math.max(ye, eixo.y(v))); if (y2 - y1 < 1) return; ctx.fillStyle = cor; ctx.fillRect(xe, y1, xf - xe, y2 - y1); };
+      faixa(sg, aberta ? 'rgba(56,224,90,.07)' : 'rgba(56,224,90,.04)'); faixa(sl, aberta ? 'rgba(255,52,72,.07)' : 'rgba(255,52,72,.04)');
+    }
     const linha = (preco, cor, larg, traco) => { const y = Y(preco); if (!dentro(y)) return null; ctx.strokeStyle = cor; ctx.lineWidth = larg; ctx.setLineDash(traco || []); ctx.beginPath(); ctx.moveTo(xe, y); ctx.lineTo(xf, y); ctx.stroke(); ctx.setLineDash([]); return y; };
-    const r = p.risco(), atual = p.resultadoAtual();
-    const etiquetas = [];
-    const ySG = p.stopGain != null ? linha(p.stopGain, COR.gain, 1.6, [7, 5]) : null;
-    const ySL = p.stopLoss != null ? linha(p.stopLoss, COR.loss, 1.6, [7, 5]) : null;
-    const yE = linha(p.entrada.preco, 'rgba(244,247,251,.75)', 1.2, [6, 5]);
-    if (ySG != null) etiquetas.push({ y: ySG, txt: formatarValor(r.ganho, a.moeda), fundo: COR.gain, cor: COR.textoEscuro, preco: p.stopGain });
-    if (yE != null) etiquetas.push({ y: yE, txt: formatarValor(atual.valor, a.moeda), fundo: COR.entrada, cor: atual.valor > 0 ? '#0b7a2c' : atual.valor < 0 ? '#b3122a' : COR.textoEscuro, preco: p.entrada.preco, entrada: true });
-    if (ySL != null) etiquetas.push({ y: ySL, txt: formatarValor(r.perda, a.moeda), fundo: COR.loss, cor: '#fff', preco: p.stopLoss });
+    /* durante o arrasto: onde o stop estava, bem apagado */
+    if (pv) { const orig = pv.tipo === 'stop_gain' ? p.stopGain : p.stopLoss; if (orig != null) linha(orig, pv.tipo === 'stop_gain' ? 'rgba(56,224,90,.3)' : 'rgba(255,52,72,.3)', 1, [3, 5]); }
+    const grosso = t => (fo && fo.tipo === t && fo.acao !== 'fechar') || (pv && pv.tipo === t) ? 2.4 : 1.6;
+    const corStop = (t, cor) => pv && pv.tipo === t && !pv.valida ? COR.invalido : cor;
+    const ySG = sg != null ? linha(sg, corStop('stop_gain', COR.gain), grosso('stop_gain'), [7, 5]) : null;
+    const ySL = sl != null ? linha(sl, corStop('stop_loss', COR.loss), grosso('stop_loss'), [7, 5]) : null;
+    const yE = linha(p.entrada.preco, fo && fo.tipo === 'entrada' && fo.acao !== 'fechar' ? 'rgba(244,247,251,.95)' : 'rgba(244,247,251,.75)', fo && fo.tipo === 'entrada' ? 1.8 : 1.2, [6, 5]);
+    const atual = p.resultadoAtual(), etiquetas = [];
+    const txtStop = (t, v) => { if (pv && pv.tipo === t) { if (!pv.valida) return pv.msgCurta || 'lado errado do preço'; return formatarValor(v, a.moeda) + (rr != null ? '  ·  1:' + rr.toLocaleString('pt-BR') : ''); } return formatarValor(v, a.moeda); };
+    if (ySG != null) etiquetas.push({ tipo: 'stop_gain', y: ySG, txt: txtStop('stop_gain', ganho), fundo: corStop('stop_gain', COR.gain), cor: COR.textoEscuro, preco: sg });
+    if (yE != null) etiquetas.push({ tipo: 'entrada', y: yE, txt: formatarValor(atual.valor, a.moeda), fundo: COR.entrada, cor: atual.valor > 0 ? '#0b7a2c' : atual.valor < 0 ? '#b3122a' : COR.textoEscuro, preco: p.entrada.preco, entrada: true });
+    if (ySL != null) etiquetas.push({ tipo: 'stop_loss', y: ySL, txt: txtStop('stop_loss', perda), fundo: corStop('stop_loss', COR.loss), cor: pv && pv.tipo === 'stop_loss' && !pv.valida ? COR.textoEscuro : '#fff', preco: sl });
     /* etiquetas na ponta direita das linhas, empurradas para não se sobreporem */
     ctx.font = '800 13px ' + fam;
-    const alt = 22, gap = 3;
+    const alt = 22, gap = 3, xLarg = editavel ? 20 : 0;
     const ord = etiquetas.slice().sort((m, n) => m.y - n.y);
     ord.forEach((e, i) => { e.yy = e.y; if (i && e.yy - ord[i - 1].yy < alt + gap) e.yy = ord[i - 1].yy + alt + gap; });
     for (let i = ord.length - 2; i >= 0; i--) if (ord[i + 1].yy > eixo.base - alt / 2 && ord[i + 1].yy - ord[i].yy < alt + gap) ord[i].yy = ord[i + 1].yy - alt - gap;
     ord.forEach(e => {
-      const w = Math.ceil(ctx.measureText(e.txt).width) + 18, x0 = xf - w - 6, y0 = Math.round(e.yy - alt / 2);
+      const w = Math.ceil(ctx.measureText(e.txt).width) + 18 + xLarg, x0 = xf - w - 6, y0 = Math.round(e.yy - alt / 2);
+      const realce = fo && fo.tipo === e.tipo;
       ctx.fillStyle = e.fundo; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y0, w, alt, 3) : ctx.rect(x0, y0, w, alt); ctx.fill();
+      if (realce) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; ctx.stroke(); }
       if (e.yy !== e.y) { ctx.strokeStyle = e.fundo; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + w, e.y); ctx.lineTo(x0 + w, e.yy); ctx.stroke(); }
       ctx.fillStyle = e.cor; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(e.txt, x0 + 9, y0 + alt / 2 + 0.5);
+      let fechar = null;
+      if (xLarg) { /* × : remove o stop ou encerra a posição */
+        const fx = x0 + w - xLarg, sobre = realce && fo.acao === 'fechar';
+        ctx.fillStyle = sobre ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.12)'; ctx.fillRect(fx, y0, xLarg, alt);
+        ctx.strokeStyle = e.cor; ctx.lineWidth = sobre ? 2 : 1.5; const c = fx + xLarg / 2, m = y0 + alt / 2;
+        ctx.beginPath(); ctx.moveTo(c - 3.5, m - 3.5); ctx.lineTo(c + 3.5, m + 3.5); ctx.moveTo(c + 3.5, m - 3.5); ctx.lineTo(c - 3.5, m + 3.5); ctx.stroke();
+        fechar = { x: fx, y: y0, w: xLarg, h: alt };
+      }
+      mapa.linhas[e.tipo] = { y: e.y, x0: xe, x1: xf, preco: e.preco, etiqueta: { x: x0, y: y0, w, h: alt }, fechar };
       /* preço no eixo */
-      if (eixo.eixoLarg) { ctx.font = '800 11px ' + fam; ctx.fillStyle = e.entrada ? 'rgba(244,247,251,.92)' : e.fundo; ctx.fillRect(eixo.eixoX + 2, e.y - 10, eixo.eixoLarg - 4, 20); ctx.fillStyle = e.entrada || e.fundo === COR.gain ? COR.textoEscuro : '#fff'; ctx.fillText(formatarPreco(e.preco, a), eixo.eixoX + 8, e.y + 0.5); ctx.font = '800 13px ' + fam; }
+      if (eixo.eixoLarg) { ctx.font = '800 11px ' + fam; ctx.fillStyle = e.entrada ? 'rgba(244,247,251,.92)' : e.fundo; ctx.fillRect(eixo.eixoX + 2, e.y - 10, eixo.eixoLarg - 4, 20); ctx.fillStyle = e.entrada || e.fundo !== COR.loss ? COR.textoEscuro : '#fff'; ctx.fillText(formatarPreco(e.preco, a), eixo.eixoX + 8, e.y + 0.5); ctx.font = '800 13px ' + fam; }
     });
     /* saída (se encerrada): marca no fim da linha da entrada */
     if (p.saida && finito(eixo.x(p.saida.t))) { const ys = Y(p.saida.preco); if (dentro(ys)) { ctx.fillStyle = p.saida.resultado.valor >= 0 ? COR.gain : COR.loss; ctx.beginPath(); ctx.arc(xf, ys, 5, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); } }
@@ -395,8 +439,114 @@
       ctx.lineWidth = 2.5; ctx.strokeStyle = p.agente.cor; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(cx, cy, R + 3, 0, 7); ctx.stroke();
       if (presa) { ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.moveTo(cx - R - 7, cy); ctx.lineTo(cx - R - 3, cy - 4); ctx.lineTo(cx - R - 3, cy + 4); ctx.fill(); }
+      if (mapa.linhas.entrada) mapa.linhas.entrada.retrato = { x: cx - R, y: cy - R, w: 2 * R, h: 2 * R };
     }
     ctx.restore();
+    return mapa;
+  }
+
+  /* --------------------------------------------- 7. mexer na posição pelo gráfico */
+  /*
+   * controlarPosicao(canvas, opc) liga o mouse/toque ao gráfico, como nas plataformas de mercado:
+   *   - arrastar a linha (ou a etiqueta) do stop gain / stop loss move o stop, em passos de tick;
+   *   - arrastar a linha da entrada para cima ou para baixo CRIA (ou move) o stop daquele lado:
+   *     numa compra, para cima é stop gain e para baixo é stop loss; numa venda, o contrário (como no MetaTrader 5);
+   *   - durante o arrasto a etiqueta mostra quanto se ganha/perde e o risco:retorno; se o preço estiver
+   *     do lado errado do preço atual, a linha fica cinza e nada é aplicado ao soltar;
+   *   - × na etiqueta do stop remove o stop; × na etiqueta da entrada pede para encerrar a posição;
+   *   - Esc cancela o arrasto.
+   * Os eventos são ouvidos na fase de captura: quando o clique é numa linha, o gráfico não faz pan.
+   * opc: {
+   *   mapa(): o último mapa devolvido por desenharPosicao (ou null),
+   *   posicao(): a posição desenhada (ou null),
+   *   precoEm(yCss): preço na altura y do canvas,
+   *   aplicar(posicao, tipo, preco|null): muda o stop (ex.: mesa.processar({tipo, id, preco, origem:'usuario'})),
+   *   encerrar?(posicao): encerrar a posição (pergunte antes à pessoa),
+   *   redesenhar(): redesenha o gráfico,
+   *   aoErro?(erro): mostra a mensagem do erro,
+   *   aoArrastar?(ligado): avisa início/fim do arrasto (ex.: para travar a escala de preços)
+   * }
+   * Devolve { previa(), foco(), arrastando(), cancelar(), desligar() } — passe previa() e foco() a desenharPosicao.
+   */
+  function controlarPosicao(canvas, o) {
+    let foco = null, arr = null, previa = null;
+    const DICA = { stop_gain: 'Arraste para mover o stop gain', stop_loss: 'Arraste para mover o stop loss', entrada: 'Arraste para cima ou para baixo para criar um stop', fechar_entrada: 'Encerrar a posição', fechar_stop: 'Remover este stop' };
+    const ponto = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const em = (q, b) => !!b && q.x >= b.x && q.x <= b.x + b.w && q.y >= b.y && q.y <= b.y + b.h;
+    const curta = e => e.codigo === 'stop_lado' ? 'lado errado do preço atual' : e.message;
+    function alvo(q) {
+      const m = o.mapa(), p = o.posicao();
+      if (!m || !m.aberta || !p || p.id !== m.id || p.estado !== 'aberta') return null;
+      for (const t of ['stop_gain', 'stop_loss', 'entrada']) { const l = m.linhas[t]; if (l && em(q, l.fechar)) return { p, tipo: t, acao: 'fechar' }; }
+      let melhor = null;
+      for (const t of ['stop_gain', 'stop_loss', 'entrada']) {
+        const l = m.linhas[t]; if (!l) continue;
+        const naEtiqueta = em(q, l.etiqueta) || em(q, l.retrato), naLinha = q.x >= l.x0 - 6 && q.x <= l.x1 && Math.abs(q.y - l.y) <= 6;
+        if (naEtiqueta || naLinha) { const d = naEtiqueta ? -1 : Math.abs(q.y - l.y); if (!melhor || d < melhor.d) melhor = { p, tipo: t, acao: 'arrastar', d }; }
+      }
+      return melhor;
+    }
+    function mudarFoco(a) {
+      const nf = a ? { id: a.p.id, tipo: a.tipo, acao: a.acao } : null;
+      canvas.style.cursor = a ? (a.acao === 'fechar' ? 'pointer' : 'ns-resize') : '';
+      canvas.title = a ? (a.acao === 'fechar' ? DICA[a.tipo === 'entrada' ? 'fechar_entrada' : 'fechar_stop'] : DICA[a.tipo]) : '';
+      if (JSON.stringify(nf) !== JSON.stringify(foco)) { foco = nf; o.redesenhar(); }
+    }
+    function mover(e) {
+      const q = ponto(e);
+      if (!arr) { mudarFoco(alvo(q)); return; }
+      e.stopImmediatePropagation(); e.preventDefault();
+      const p = arr.p, preco = noTick(o.precoEm(q.y), p.ativo);
+      let tipo = arr.tipo;
+      if (tipo === 'entrada') {
+        if (Math.abs(q.y - arr.y0) < 4) { if (previa) { previa = null; o.redesenhar(); } return; }
+        tipo = (preco > p.entrada.preco) === (p.dir > 0) ? 'stop_gain' : 'stop_loss';
+      }
+      const er = p.validarStop(tipo, preco);
+      previa = { id: p.id, tipo, preco, valida: !er, msg: er ? er.message : '', msgCurta: er ? curta(er) : '' };
+      o.redesenhar();
+    }
+    function apertar(e) {
+      if (e.button !== 0) return;
+      const a = alvo(ponto(e)); if (!a) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      if (a.acao === 'fechar') {
+        try { if (a.tipo === 'entrada') { if (o.encerrar) o.encerrar(a.p); } else o.aplicar(a.p, a.tipo, null); } catch (x) { if (o.aoErro) o.aoErro(x); }
+        foco = null; o.redesenhar(); return;
+      }
+      arr = { p: a.p, tipo: a.tipo, y0: ponto(e).y }; previa = null;
+      try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* sem captura: segue funcionando dentro do canvas */ }
+      if (o.aoArrastar) o.aoArrastar(true);
+    }
+    function terminar(aplicar) {
+      if (!arr) return;
+      const pv = previa, p = arr.p; arr = null; previa = null;
+      if (o.aoArrastar) o.aoArrastar(false);
+      if (aplicar && pv) {
+        if (pv.valida) { try { o.aplicar(p, pv.tipo, pv.preco); } catch (x) { if (o.aoErro) o.aoErro(x); } }
+        else if (o.aoErro) o.aoErro(erro('stop_lado', pv.msg));
+      }
+      o.redesenhar();
+    }
+    const soltar = e => { if (!arr) return; e.stopImmediatePropagation(); terminar(true); };
+    const cancelarPorEvento = () => terminar(false);
+    const tecla = e => { if (arr && e.key === 'Escape') { e.preventDefault(); terminar(false); } };
+    const sair = () => { if (!arr && foco) mudarFoco(null); };
+    canvas.addEventListener('pointerdown', apertar, true);
+    canvas.addEventListener('pointermove', mover, true);
+    canvas.addEventListener('pointerup', soltar, true);
+    canvas.addEventListener('pointercancel', cancelarPorEvento, true);
+    canvas.addEventListener('pointerleave', sair);
+    const janela = canvas.ownerDocument && canvas.ownerDocument.defaultView; if (janela) janela.addEventListener('keydown', tecla);
+    return {
+      previa: () => previa, foco: () => foco, arrastando: () => !!arr,
+      cancelar: () => terminar(false),
+      desligar() {
+        canvas.removeEventListener('pointerdown', apertar, true); canvas.removeEventListener('pointermove', mover, true);
+        canvas.removeEventListener('pointerup', soltar, true); canvas.removeEventListener('pointercancel', cancelarPorEvento, true);
+        canvas.removeEventListener('pointerleave', sair); if (janela) janela.removeEventListener('keydown', tecla);
+      }
+    };
   }
 
   return Object.freeze({
@@ -405,6 +555,6 @@
     definirAtivo, noTick,
     definirFonte, registrarFonte, fonte, fontes, fonteDeLista,
     abrirPosicao, criarMesa,
-    formatarValor, formatarPreco, desenharPosicao
+    formatarValor, formatarPreco, desenharPosicao, controlarPosicao
   });
 });

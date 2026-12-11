@@ -1,4 +1,4 @@
-# Hidra · contrato do gráfico e das operações (v1)
+# Hidra · contrato do gráfico e das operações (protocolo v1 · SDK 1.1)
 
 Este é o padrão que **todo agente da Hidra** segue para:
 
@@ -87,9 +87,11 @@ Toda posição entra pela **mesa** por meio de 4 mensagens. Elas são a interfac
 {"v":1, "tipo":"encerrar",  "id":"op-42", "preco":127000, "t":1765289100000}
 ```
 
+**Quem mudou.** `stop_loss`, `stop_gain` e `encerrar` aceitam `"origem":"usuario"` quando foi a pessoa que mudou (arrastando a linha no gráfico, por exemplo). Sem `origem`, vale `"agente"`. A origem fica registrada no evento da posição, junto com o valor anterior (`antes`), e a base mostra as mudanças da pessoa em NEWs / REG. O agente dono da posição recebe essas mensagens e deve respeitá-las: a decisão final sobre o stop é de quem é dono do dinheiro.
+
 Regras que a base garante, iguais para todos os agentes:
 
-- **Lado do stop.** Numa compra, o stop loss fica **abaixo** do preço atual e o stop gain **acima**; numa venda, o contrário. Um stop do lado errado é recusado com o erro `stop_lado`.
+- **Lado do stop.** Numa compra, o stop loss fica **abaixo** do preço atual e o stop gain **acima**; numa venda, o contrário. Um stop do lado errado é recusado com o erro `stop_lado`. O stop pode passar da entrada (subir o stop loss para garantir lucro, por exemplo), desde que fique do lado certo do preço atual. `p.validarStop(tipo, preco)` confere sem aplicar.
 - **Execução.** A cada candle, a posição confere se algum stop foi tocado e encerra sozinha (`stop_loss` / `stop_gain`).
 - **Candle da entrada.** Ele não dispara stop, porque não dá para saber a ordem dos preços dentro dele.
 - **Stop e alvo no mesmo candle.** Vale o **stop loss**, por ser a hipótese conservadora. O motivo fica registrado.
@@ -124,8 +126,42 @@ eixo = { x: t => px /* -Infinity antes da tela, Infinity depois */, y: preco => 
 | linha da entrada | branca e tracejada até a direita; na ponta, o **resultado atual** |
 | stop gain | linha verde tracejada; na ponta, quanto **ganha** |
 | stop loss | linha vermelha tracejada; na ponta, quanto **perde** |
+| faixas | verde suave entre a entrada e o stop gain, vermelha entre a entrada e o stop loss |
 | eixo de preços | o preço das três linhas, com as mesmas cores |
-| posição encerrada | as linhas param no candle da saída, que ganha um ponto verde ou vermelho |
+| × nas etiquetas | só com a posição aberta: no stop, remove o stop; na entrada, encerra a posição |
+| posição encerrada | as linhas param no candle da saída, que ganha um ponto verde ou vermelho; nada é mexível |
+
+`desenharPosicao` devolve o **mapa** do que desenhou (onde estão as linhas, as etiquetas e os ×), usado para saber o que está sob o mouse.
+
+## 5.1 Mexer na posição pelo gráfico
+
+O comportamento segue o que já funciona nas plataformas de mercado ([TradingView](https://www.tradingview.com/blog/en/brackets-from-the-chart-28634), [MetaTrader 5](https://metatrader5.com/en/terminal/help/trading/one_click_trading)):
+
+| gesto | o que faz |
+|---|---|
+| arrastar a linha ou a etiqueta do stop gain / stop loss | move o stop, em passos de tick |
+| arrastar a linha da entrada (ou o retrato) para cima ou para baixo | cria o stop daquele lado: numa compra, para cima é stop gain e para baixo é stop loss; numa venda, o contrário |
+| durante o arrasto | a etiqueta mostra quanto ganha/perde e o risco:retorno; onde o stop estava fica uma linha apagada; a escala de preços fica parada |
+| stop do lado errado do preço atual | a linha fica cinza com "lado errado do preço atual" e nada é aplicado ao soltar |
+| × no stop | remove o stop |
+| × na entrada | pede confirmação (segundo clique) e encerra a posição a mercado |
+| Esc | cancela o arrasto |
+
+```js
+const ctrl = HidraGrafico.controlarPosicao(canvas, {
+  mapa: () => ultimoMapa,              // o que desenharPosicao devolveu
+  posicao: () => posicao,
+  precoEm: y => precoNaAltura(y),       // inverso de eixo.y
+  aplicar: (p, tipo, preco) => mesa.processar({ v:1, tipo, id:p.id, preco, origem:'usuario' }),
+  encerrar: p => { /* confirme com a pessoa e mande {tipo:'encerrar', origem:'usuario'} */ },
+  redesenhar, aoErro: e => mostrar(e.message),
+  aoArrastar: ligado => { /* trave a escala de preços enquanto ligado */ }
+});
+// a cada desenho:
+ultimoMapa = HidraGrafico.desenharPosicao(ctx, posicao, eixo, { retrato, previa: ctrl.previa(), foco: ctrl.foco() });
+```
+
+O diferencial da Hidra continua na entrada: o **retrato do agente** marca onde ele entrou, e arrastar a partir dele cria os stops.
 
 **Retrato:** é a foto do rosto do avatar (.vrm) do agente. A base gera essa imagem sozinha quando o personagem carrega. Um agente também pode mandar a própria imagem em `agente.retrato`. Sem nenhum dos dois, aparece a inicial do agente na cor dele.
 
