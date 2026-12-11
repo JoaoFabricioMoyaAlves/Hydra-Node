@@ -129,7 +129,7 @@ eixo = { x: t => px /* -Infinity antes da tela, Infinity depois */, y: preco => 
 | faixas | verde suave entre a entrada e o stop gain, vermelha entre a entrada e o stop loss |
 | eixo de preços | o preço das três linhas, com as mesmas cores |
 | × nas etiquetas | só com a posição aberta: no stop, remove o stop; na entrada, encerra a posição |
-| posição encerrada | as linhas param no candle da saída, que ganha um ponto verde ou vermelho; nada é mexível |
+| posição encerrada | vira histórico discreto: retrato pequeno na entrada, pontilhado até o ponto da saída e o resultado final; sem linhas, faixas nem stops, e nada é mexível (`{encerrada:"completa"}` desenha tudo) |
 
 `desenharPosicao` devolve o **mapa** do que desenhou (onde estão as linhas, as etiquetas e os ×), usado para saber o que está sob o mouse.
 

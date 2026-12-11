@@ -360,10 +360,44 @@
    *         esquerda, direita, topo, base, eixoX, eixoLarg }      (px CSS)
    * opc:  { retrato: imagem já carregada ou null, fonte?: 'Manrope,sans-serif',
    *         previa?: {id, tipo, preco, valida, msg}  (linha sendo arrastada; vem de controlarPosicao().previa()),
-   *         foco?: {id, tipo, acao}  (o que está sob o mouse), faixas?: true, editavel?: true }
+   *         foco?: {id, tipo, acao}  (o que está sob o mouse), faixas?: true, editavel?: true,
+   *         encerrada?: 'historico' (padrão: só retrato pequeno, pontilhado até a saída e resultado) | 'completa' }
    * Devolve o mapa: { id, aberta, linhas: { entrada|stop_gain|stop_loss: {y, x0, x1, preco, etiqueta:{x,y,w,h}, fechar:{x,y,w,h}|null} } }
    */
   const COR = { gain: '#38e05a', loss: '#ff3448', entrada: '#f4f7fb', textoEscuro: '#071018', invalido: '#8b95a5' };
+  /* posição encerrada: sem linhas horizontais, faixas ou etiquetas de stop. Fica só o retrato pequeno e apagado
+     na entrada, uma linha pontilhada até a saída, o ponto da saída e o resultado final ao lado dele. */
+  function desenharHistorico(ctx, p, eixo, opc, xe, xf, presa, fam) {
+    const s = p.saida; if (!s) return;
+    const ye = eixo.y(p.entrada.preco), ys = eixo.y(s.preco), dentro = y => y >= eixo.topo - 1 && y <= eixo.base + 1;
+    const ok = s.resultado.valor >= 0, cor = ok ? COR.gain : COR.loss;
+    ctx.save();
+    if (dentro(ye) || dentro(ys)) {
+      ctx.strokeStyle = ok ? 'rgba(56,224,90,.55)' : 'rgba(255,52,72,.55)'; ctx.lineWidth = 1.2; ctx.setLineDash([2, 4]);
+      ctx.beginPath(); ctx.moveTo(xe, ye); ctx.lineTo(xf, ys); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (dentro(ys)) {
+      ctx.fillStyle = cor; ctx.beginPath(); ctx.arc(xf, ys, 4.5, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.font = '700 11.5px ' + fam; ctx.textBaseline = 'middle';
+      const txt = formatarValor(s.resultado.valor, p.ativo.moeda), w = Math.ceil(ctx.measureText(txt).width) + 12, h = 18;
+      let x0 = xf + 8; if (x0 + w > eixo.direita - 2) x0 = xf - 8 - w;
+      const y0 = Math.max(eixo.topo, Math.min(eixo.base - h, Math.round(ys - h / 2)));
+      ctx.fillStyle = 'rgba(6,10,16,.82)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y0, w, h, 9) : ctx.rect(x0, y0, w, h); ctx.fill();
+      ctx.strokeStyle = cor; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = cor; ctx.textAlign = 'left'; ctx.fillText(txt, x0 + 6, y0 + h / 2 + 0.5);
+    }
+    if (dentro(ye)) {
+      const R = 11, cx = presa ? eixo.esquerda + R + 6 : xe, cy = ye;
+      ctx.globalAlpha = .8;
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.closePath(); ctx.clip(); ctx.fillStyle = '#0d1522'; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      const img = opc.retrato;
+      if (img && (img.naturalWidth || img.width)) { const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.max(2 * R / iw, 2 * R / ih); ctx.drawImage(img, cx - iw * k / 2, cy - ih * k / 2, iw * k, ih * k); }
+      else { ctx.fillStyle = p.agente.cor; ctx.font = '700 11px Cinzel,serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((p.agente.nome || '?')[0].toUpperCase(), cx, cy + 1); }
+      ctx.restore();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = p.agente.cor; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
   function desenharPosicao(ctx, p, eixo, opc) {
     opc = opc || {};
     const fam = opc.fonte || 'Manrope,sans-serif', a = p.ativo, aberta = p.estado === 'aberta', editavel = aberta && opc.editavel !== false;
@@ -373,8 +407,10 @@
     const presa = !(xe >= eixo.esquerda); if (presa) xe = eixo.esquerda;
     let xf = eixo.direita;
     if (p.saida) { const xs = eixo.x(p.saida.t); if (xs === -Infinity || xs < eixo.esquerda) return mapa; if (finito(xs)) xf = Math.min(eixo.direita, xs); }
+    /* encerrada: vira histórico discreto (como as marcas de execução do TradingView); opc.encerrada:'completa' desenha tudo */
+    if (!aberta && opc.encerrada !== 'completa') { desenharHistorico(ctx, p, eixo, opc, xe, xf, presa, fam); return mapa; }
     const Y = v => Math.round(eixo.y(v)) + 0.5, dentro = y => y >= eixo.topo - 1 && y <= eixo.base + 1, limita = y => Math.max(eixo.topo, Math.min(eixo.base, y));
-    const pv = opc.previa && opc.previa.id === p.id && editavel ? opc.previa : null;
+    const pv =opc.previa && opc.previa.id === p.id && editavel ? opc.previa : null;
     const fo = opc.foco && opc.foco.id === p.id && editavel ? opc.foco : null;
     /* valores mostrados: durante o arrasto, o stop arrastado vale a prévia */
     const sg = pv && pv.tipo === 'stop_gain' ? pv.preco : p.stopGain, sl = pv && pv.tipo === 'stop_loss' ? pv.preco : p.stopLoss;

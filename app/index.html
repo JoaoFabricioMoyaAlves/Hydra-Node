@@ -586,7 +586,14 @@ function abrirDemo(g,s){const id='demo:'+g.ativo;if(mesa.posicao(id))return;cons
  const ei=N-38,ent=cs[ei].c,ult=cs[N-1].c,dir=ult>=ent?1:-1,atr=s.atr;
  try{const p=mesa.processar({v:1,tipo:'abrir',id,agente:g.k,simbolo:g.ativo,lado:dir>0?'compra':'venda',qtd:g.qtd,preco:ent,t:cs[ei].t+HG.msDoTempo(s.tf)-1,
    stopLoss:ent-dir*3.2*atr,stopGain:dir>0?Math.max(ult,ent)+3*atr:Math.min(ult,ent)-3*atr,simulada:true});
-  for(let i=ei+1;i<N;i++)p.atualizar(cs[i]);}catch(e){console.warn('[Hidra] posição demo de '+g.ativo+':',e.message);}}
+  for(let i=ei+1;i<N;i++)p.atualizar(cs[i]);
+  /* o que você mudou nesta operação (stops removidos/movidos, encerrar) volta igual depois de recarregar */
+  const aj=ajustesDemo()[id];if(aj&&p.estado==='aberta'){restaurando=true;for(const t of ['stop_loss','stop_gain'])if(t in aj){try{p.definirStop(t,aj[t],'usuario');}catch(x){}}
+   if(aj.saida)p.encerrar(aj.saida.preco,aj.saida.t,'manual (você)','usuario');restaurando=false;}}catch(e){restaurando=false;console.warn('[Hidra] posição demo de '+g.ativo+':',e.message);}}
+let restaurando=false;const LS_DEMO='hidra-demo-ajustes';
+function ajustesDemo(){try{return JSON.parse(localStorage.getItem(LS_DEMO)||'{}')||{};}catch(e){return {};}}
+function guardarAjuste(p){if(!String(p.id).startsWith('demo:'))return;const o=ajustesDemo(),a=o[p.id]||{};const ev=p.eventos[p.eventos.length-1];
+ if(ev&&(ev.tipo==='stop_loss'||ev.tipo==='stop_gain'))a[ev.tipo]=ev.preco;if(p.saida&&p.saida.origem==='usuario')a.saida={preco:p.saida.preco,t:p.saida.t};o[p.id]=a;try{localStorage.setItem(LS_DEMO,JSON.stringify(o));}catch(e){}}
 
 /* retrato (foto do rosto do avatar) de cada agente: gerado pelo palco 3D quando o .vrm carrega e guardado neste navegador */
 const RETRATOS={},LS_RET='hidra-retratos';
@@ -600,7 +607,7 @@ function rotTempo(c,tf){const d=new Date(c.t),p=n=>String(n).padStart(2,'0'),m=H
 function desenhar(cv,s,v,g){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const mini=v.mini,pr=mini?0:70,pb=mini?0:62,pt=mini?6:96;/* embaixo: rodapé com a nota e o botão do personagem */
  const ini=Math.max(0,Math.min(v.ini,s.cs.length-2)),vis=s.cs.slice(ini,ini+v.n);let lo=Infinity,hi=-Infinity;vis.forEach(c=>{lo=Math.min(lo,c.l);hi=Math.max(hi,c.h);});
- const P=mini?null:posDe(g);if(P)[P.entrada.preco,P.stopLoss,P.stopGain].forEach(p=>{if(p!=null){lo=Math.min(lo,p);hi=Math.max(hi,p);}});
+ const P=mini?null:posDe(g);if(P)(P.saida?[P.entrada.preco,P.saida.preco]:[P.entrada.preco,P.stopLoss,P.stopGain]).forEach(p=>{if(p!=null){lo=Math.min(lo,p);hi=Math.max(hi,p);}});
  const m=(hi-lo)*.06||Math.abs(hi)*.01||1;lo-=m;hi+=m;
  if(!mini){if(CTRL&&CTRL.arrastando()&&v.escala){lo=v.escala.lo;hi=v.escala.hi;}v.escala={lo,hi,pt,pb,H};}/* durante o arrasto de um stop a escala de preços fica parada */
  const cw=(W-pr)/v.n,X=i=>(i+.5)*cw,Y=p=>pt+(hi-p)/(hi-lo)*(H-pt-pb);x.font='600 11px Manrope,sans-serif';x.textBaseline='alphabetic';
@@ -667,7 +674,8 @@ $('#bVolta').onclick=()=>{det=null;assinaturas();renderGrade();};
    mesa.processar({v:1,tipo:'encerrar',id:p.id,preco,t:u?u.t:Date.now(),motivo:'manual (você)',origem:'usuario'});avisoDet('');},
   redesenhar:()=>redesDet(),aoErro:e=>avisoDet(e.message)});}
 /* toda mudança feita por você numa posição (pelo gráfico ou por mensagem com origem 'usuario') vira um registro em NEWs / REG */
-mesa.aoMudar((p,tipo)=>{const ev=p.eventos[p.eventos.length-1],a=p.ativo,nm={stop_gain:'stop gain',stop_loss:'stop loss'};
+mesa.aoMudar((p,tipo)=>{if(restaurando)return;const ev=p.eventos[p.eventos.length-1],a=p.ativo,nm={stop_gain:'stop gain',stop_loss:'stop loss'};
+ if(((tipo==='stop_gain'||tipo==='stop_loss')&&ev&&ev.origem==='usuario')||(tipo==='saida'&&p.saida&&p.saida.origem==='usuario'))guardarAjuste(p);
  if((tipo==='stop_gain'||tipo==='stop_loss')&&ev&&ev.tipo===tipo&&ev.origem==='usuario')registrarMesa(p,ev.preco==null?'Você removeu o '+nm[tipo]+' do '+p.agente.nome:'Você '+(ev.antes==null?'criou':'moveu')+' o '+nm[tipo]+' do '+p.agente.nome+(ev.antes==null?' em ':' de '+HG.formatarPreco(ev.antes,a)+' para ')+HG.formatarPreco(ev.preco,a)+' ('+HG.formatarValor(p.resultadoEm(ev.preco).valor,a.moeda)+')');
  if(tipo==='saida'&&p.saida&&p.saida.origem==='usuario')registrarMesa(p,'Você encerrou a posição do '+p.agente.nome+' em '+HG.formatarPreco(p.saida.preco,a)+' ('+HG.formatarValor(p.saida.resultado.valor,a.moeda)+')');});
 function registrarMesa(p,txt){const it={h:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),k:p.agente.k,tipo:'Registro',ativo:p.ativo.simbolo,imp:2,txt};NEWS.unshift(it);NOVO.add(it);if(NEWS.length>40)NEWS.pop();naoLidas++;badges();}
