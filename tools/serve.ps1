@@ -16,6 +16,11 @@ while ($l.IsListening) {
     } elseif ($Root -and $path -match '^/sdk/[A-Za-z0-9_-]+\.(js|md)$') {
       $bytes = [System.IO.File]::ReadAllBytes((Join-Path $Root $path.TrimStart('/')))
       $res.ContentType = if ($path -like '*.js') { 'text/javascript; charset=utf-8' } else { 'text/markdown; charset=utf-8' }
+    } elseif ($Root -and $path -match '^/[A-Za-z0-9_-]+\.js$') {
+      $bytes = [System.IO.File]::ReadAllBytes((Join-Path $Root $path.TrimStart('/'))); $res.ContentType = 'text/javascript; charset=utf-8'
+    } elseif ($Root -and $path -match '^/img/[A-Za-z0-9_-]+\.(png|jpg|svg)$') {
+      $bytes = [System.IO.File]::ReadAllBytes((Join-Path $Root $path.TrimStart('/')))
+      $res.ContentType = switch ($Matches[1]) { 'png' { 'image/png' } 'jpg' { 'image/jpeg' } default { 'image/svg+xml' } }
     } elseif ($VrmDir -and $path -eq '/vrm/lista.json') {
       $names = @(Get-ChildItem $VrmDir -Filter *.vrm | ForEach-Object { '"' + $_.Name + '"' })
       $bytes = [System.Text.Encoding]::UTF8.GetBytes('[' + ($names -join ',') + ']'); $res.ContentType = 'application/json'

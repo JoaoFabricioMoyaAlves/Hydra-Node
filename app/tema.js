@@ -1,0 +1,33 @@
+/* Tema de cores da Hidra: duas cores (principal e destaque) que pintam a interface e o ambiente 3D.
+   Carregado no <head> de cada tela para aplicar o tema salvo antes do primeiro desenho.
+   Quem precisa reagir (palco 3D, habitats) ouve o evento 'hidra:tema' na própria janela. */
+(function(){
+  var KEY='hidra-tema';
+  var LISTA=[
+    {id:'hidra',nome:'Hidra',pri:'#12b97d',sec:'#e3241f'},
+    {id:'ciano',nome:'Ciano',pri:'#5fd6ff',sec:'#8a7dff'},
+    {id:'ouro',nome:'Ouro',pri:'#f5b942',sec:'#ff5a3c'},
+    {id:'violeta',nome:'Violeta',pri:'#a98bff',sec:'#ff4fd8'},
+    {id:'gelo',nome:'Gelo',pri:'#bfe6ff',sec:'#4f8dff'}
+  ];
+  var hexOk=function(c){return /^#[0-9a-f]{6}$/i.test(c||'');};
+  var rgb=function(c){var n=parseInt(c.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255].join(',');};
+  function ler(){
+    try{var t=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(t&&hexOk(t.pri)&&hexOk(t.sec))return {id:String(t.id||'pers'),pri:t.pri.toLowerCase(),sec:t.sec.toLowerCase()};}catch(e){}
+    return {id:LISTA[0].id,pri:LISTA[0].pri,sec:LISTA[0].sec};
+  }
+  function pintar(t){var s=document.documentElement.style;
+    s.setProperty('--hid',t.pri);s.setProperty('--hid-rgb',rgb(t.pri));s.setProperty('--sec',t.sec);s.setProperty('--sec-rgb',rgb(t.sec));}
+  var atual=ler();pintar(atual);
+  function avisar(){dispatchEvent(new CustomEvent('hidra:tema',{detail:{id:atual.id,pri:atual.pri,sec:atual.sec,rgb:rgb(atual.pri)}}));}
+  window.HidraTema={
+    LISTA:LISTA,
+    atual:function(){return {id:atual.id,pri:atual.pri,sec:atual.sec,rgb:rgb(atual.pri)};},
+    /* aplica e salva; as outras telas abertas (o mundo no iframe) recebem pelo evento storage */
+    escolher:function(t){if(!t||!hexOk(t.pri)||!hexOk(t.sec))return;atual={id:String(t.id||'pers'),pri:t.pri.toLowerCase(),sec:t.sec.toLowerCase()};pintar(atual);
+      try{localStorage.setItem(KEY,JSON.stringify(atual));}catch(e){}avisar();},
+    num:function(c){return parseInt(c.slice(1),16);}
+  };
+  addEventListener('storage',function(e){if(e.key!==KEY)return;atual=ler();pintar(atual);avisar();});
+})();

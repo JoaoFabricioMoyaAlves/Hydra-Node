@@ -2,6 +2,8 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hidra — Mundo dos Agentes</title>
+<link rel="icon" type="image/png" href="img/logo.png">
+<script src="tema.js"></script>
 <meta name="claude:search" content="Protótipo jogável em 3D de um mundo de agentes de IA: um chão preto onde cada agente instalado acende o próprio habitat. Você arrasta e gira os habitats numa grade, instala novos agentes, carrega personagens VRM do seu computador e passeia com WASD enquanto as miniaturas andam entre os espaços. Estilo de jogo de construção com habitats e criaturas, em noite escura com ilhas de luz.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
@@ -9,16 +11,16 @@
 /* VOICE: lúdico e misterioso, um jogo à noite
    IDEA: tabuleiro de jogo de construção no escuro; cada agente acende uma ilha de luz
    PICTURE: o próprio mundo 3D em tela cheia, com personagens VRM
-   COLOUR and TYPE: preto total, ciano da Hidra, uma cor por categoria; Cinzel + Manrope
+   COLOUR and TYPE: preto total, cores do tema da Hidra (verde e vermelho do logo por padrão), uma cor por categoria; Cinzel + Manrope
    LAYOUT: mundo em tela cheia, painéis finos nos cantos */
-:root{color-scheme:dark;--ink:#e8ecf2;--mut:#8f9aab;--hid:#5fd6ff;--pan:rgba(8,12,18,.8);--lin:rgba(95,214,255,.2)}
+:root{color-scheme:dark;--ink:#e8ecf2;--mut:#8f9aab;--hid:#12b97d;--hid-rgb:18,185,125;--sec:#e3241f;--pan:rgba(8,12,18,.8);--lin:rgba(var(--hid-rgb),.2)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:#000;color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;overflow:hidden}
 #mundo{position:fixed;inset:0}#mundo canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .topo{position:fixed;top:14px;left:14px;right:72px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;pointer-events:none}
 .topo>*{pointer-events:auto}
-h1{font:700 32px/1 Cinzel,serif;margin:0;letter-spacing:.04em;color:var(--hid);text-shadow:0 0 18px rgba(95,214,255,.5)}
+h1{font:700 32px/1 Cinzel,serif;margin:0;letter-spacing:.04em;color:var(--hid);text-shadow:0 0 18px rgba(var(--hid-rgb),.5)}
 .marca p{margin:3px 0 0;color:var(--mut);font-size:13px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px}
 button,.arq{font:600 14px Manrope,system-ui,sans-serif;color:var(--ink);background:var(--pan);border:1px solid var(--lin);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;backdrop-filter:blur(6px);display:inline-flex;align-items:center}
@@ -45,6 +47,18 @@ button:disabled{opacity:.45;cursor:default}
 .tag b{display:block;color:var(--c)}.tag span{color:#cfd6df}
 .longe .tag span{display:none}
 .placa{position:absolute;transform:translate(-50%,-100%);font:700 13px Manrope,sans-serif;color:var(--c);text-shadow:0 0 8px #000,0 0 3px #000;white-space:nowrap}
+.balao{position:absolute;transform:translate(-50%,calc(-100% - 12px));pointer-events:auto;display:flex;align-items:center;gap:12px;white-space:nowrap;padding:7px 8px 7px 12px;border-radius:12px;background:rgba(8,12,18,.94);border:1px solid var(--c);box-shadow:0 0 22px color-mix(in srgb,var(--c) 30%,transparent);font-size:13px}
+.balao::after{content:'';position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:rgba(8,12,18,.94);border:solid var(--c);border-width:0 1px 1px 0;transform:translateX(-50%) rotate(45deg)}
+.balao b{color:var(--c)}.balao button{min-height:34px;padding:0 12px;border-color:var(--c);color:var(--c);background:transparent}
+.balao button:hover{background:var(--c);color:#001018}
+.inv{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 840px);background:var(--pan);border:1px solid var(--lin);border-radius:14px;padding:10px 12px;backdrop-filter:blur(6px)}
+.inv h2{margin:0 0 8px;font:700 13px Manrope,sans-serif;color:var(--mut);display:flex;justify-content:space-between;gap:18px}.inv h2 span{font-weight:600}
+.inv ul{list-style:none;margin:0;padding:0 0 2px;display:flex;gap:8px;overflow-x:auto}
+.inv .vazio{font-size:13px;color:var(--mut);padding:4px 2px 2px}
+.slot{flex-direction:column;justify-content:center;gap:3px;min-width:104px;padding:8px 10px;border-color:color-mix(in srgb,var(--c) 40%,transparent)}
+.slot svg{width:44px;height:34px;color:var(--c)}.slot b{font-size:12px;color:var(--c)}.slot small{font:600 11px Manrope,sans-serif;color:var(--mut)}
+.slot:hover{border-color:var(--c)}.slot[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c),0 0 18px color-mix(in srgb,var(--c) 35%,transparent)}
+@media(max-width:1240px){.inv{left:14px;right:14px;transform:none;width:auto;max-width:none}.log,.ajuda{bottom:calc(var(--invh,80px) + 24px)}}
 .carga{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut)}
 .emb .marca{display:none}
 @media(max-width:600px){h1{font-size:24px}.marca p,.ajuda{display:none}.log{max-height:140px;overflow:auto}.topo{right:66px}}
@@ -68,6 +82,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom"><button id="zMais" aria-label="Aproximar">+</button><button id="zMenos" aria-label="Afastar">−</button><output id="fps" aria-label="Quadros por segundo">–</output></div>
 <section class="log" aria-label="Atividade dos agentes"><h2>Atividade da equipe</h2><ul id="log"></ul>
   <p class="nota">Agentes de exemplo, sem ligação com o mercado. Os .vrm abrem só no seu navegador.</p></section>
+<section class="inv" aria-label="Inventário de habitats"><h2>Inventário <span id="invQt"></span></h2><ul id="invLista"></ul></section>
 <div class="ajuda" id="ajuda"></div>
 <div id="tags"></div>
 <script>setTimeout(()=>{const c=document.getElementById('carga');if(c)c.textContent='Não foi possível carregar o motor 3D.';},15000);</script>
@@ -104,8 +119,8 @@ const cv=R.domElement;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const S=new THREE.Scene();S.background=new THREE.Color(0);S.fog=new THREE.Fog(0,24,52);
 const C=new THREE.PerspectiveCamera(45,1,.1,200);
-S.add(new THREE.HemisphereLight(0x2a4058,0x050505,1.3));
-const lua=new THREE.DirectionalLight(0x8fb4ff,.45);lua.position.set(-10,18,12);S.add(lua);
+const ceu=new THREE.HemisphereLight(0x2a4058,0x050505,1.3);S.add(ceu);
+const lua=new THREE.DirectionalLight(0xc8d2dc,.45);lua.position.set(-10,18,12);S.add(lua);
 {const s=lua.shadow;s.mapSize.set(2048,2048);Object.assign(s.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:60});s.bias=-.0005;s.normalBias=.03;}
 
 /* ---- Texturas procedurais: geradas no navegador, sem download, 256–512 px ---- */
@@ -310,34 +325,39 @@ function registrar(nome,txt,css){const d=new Date(),p=n=>String(n).padStart(2,'0
  logEl.replaceChildren(...itens.map(i=>{const li=document.createElement('li'),tm=document.createElement('time'),s=document.createElement('span'),b=document.createElement('b');tm.textContent=i.t;b.textContent=i.nome;b.style.color=i.css;s.append(b,' — '+i.txt);li.append(tm,s);return li;}));}
 
 function salvar(){try{localStorage.setItem(KEY,JSON.stringify(habs.map(h=>({k:h.k,gx:h.gx,gz:h.gz,rot:h.rot}))));}catch(e){}}
-function carregar(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v)&&v.length)return v;}catch(e){}return INICIAL;}
-function montar(lista,anim){const vistos=new Set();lista.forEach(i=>{if(!CAT[i.k]||vistos.has(i.k))return;const r=[0,1,2,3].includes(i.rot)?i.rot:0;
+/* inventário: habitats coletados do chão. O agente continua instalado, só fica guardado até o habitat voltar ao mapa */
+const KINV=KEY+'-inv';
+let inv=(()=>{try{const v=JSON.parse(localStorage.getItem(KINV)||'[]');return Array.isArray(v)?[...new Set(v.filter(k=>CAT[k]))]:[];}catch(e){return [];}})();
+function salvarInv(){try{localStorage.setItem(KINV,JSON.stringify(inv));}catch(e){}}
+const temK=k=>habs.some(h=>h.k===k)||inv.includes(k);
+function carregar(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v)&&(v.length||inv.length))return v;}catch(e){}return INICIAL;}
+function montar(lista,anim){const vistos=new Set();lista.forEach(i=>{if(!CAT[i.k]||vistos.has(i.k)||inv.includes(i.k))return;const r=[0,1,2,3].includes(i.rot)?i.rot:0;
  const tmp={w:CAT[i.k].w,d:CAT[i.k].d};if(!Number.isInteger(i.gx)||!Number.isInteger(i.gz)||!valido(tmp,i.gx,i.gz,r))return;vistos.add(i.k);criarHab(i.k,i.gx,i.gz,r,anim?performance.now()+vistos.size*350:0);});atualizarInst();}
 function limpar(){habs.forEach(h=>{S.remove(h.g);h.placa.remove();});ags.forEach(a=>{S.remove(a.g);a.tag.remove();if(a.vrm)VRMUtils.deepDispose(a.vrm.scene);});habs.length=0;ags.length=0;sel=null;marca();}
 function lugarLivre(h){const cx=HALF-(h.w>>1),cz=HALF-(h.d>>1);for(let f=1;f>=0;f--)for(let r=0;r<HALF;r++)for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;if(valido(h,cx+dx,cz+dz,0,f))return[cx+dx,cz+dz];}return null;}
 const bInst=$('#bInst');
-function atualizarInst(){const falta=ORDEM.find(k=>!habs.some(h=>h.k===k));bInst.disabled=!falta;bInst.textContent=falta?'+ Instalar '+CAT[falta].agente:'Todos instalados';}
-function instalarK(k){if(!CAT[k]||habs.some(h=>h.k===k))return;const c=CAT[k],l=lugarLivre({w:c.w,d:c.d});if(!l){registrar('Hidra','sem espaço livre no mapa','#8f9aab');return;}
+function atualizarInst(){const falta=ORDEM.find(k=>!temK(k));bInst.disabled=!falta;bInst.textContent=falta?'+ Instalar '+CAT[falta].agente:'Todos instalados';}
+function instalarK(k){if(!CAT[k]||temK(k))return;const c=CAT[k],l=lugarLivre({w:c.w,d:c.d});if(!l){registrar('Hidra','sem espaço livre no mapa','#8f9aab');return;}
  const h=criarHab(k,l[0],l[1],0,performance.now());registrar(c.agente,'chegou · '+c.nome+' acendeu',c.css);cam.alvo.copy(h.g.position);salvar();atualizarInst();replanejar();
  if(parent!==window)parent.postMessage({hidra:'instalado',k},location.origin);}
-bInst.onclick=()=>{const k=ORDEM.find(k=>!habs.some(h=>h.k===k));if(!k)return;if(parent!==window)parent.postMessage({hidra:'pedir',k},location.origin);else instalarK(k);};
+bInst.onclick=()=>{const k=ORDEM.find(k=>!temK(k));if(!k)return;if(parent!==window)parent.postMessage({hidra:'pedir',k},location.origin);else instalarK(k);};
 const FILA='hidra-fila';function filaPendente(){try{const f=JSON.parse(localStorage.getItem(FILA)||'[]');localStorage.removeItem(FILA);if(Array.isArray(f))f.forEach(instalarK);}catch(e){}}
 addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(d&&d.hidra==='instalar')instalarK(d.k);});
 /* todo agente instalado no app ganha um habitat: lê a lista do app ao abrir o mundo e sempre que ela muda (outra aba ou a tela de Agentes) */
 const APP='hidra-app-v1';
 function instaladosApp(){try{const s=JSON.parse(localStorage.getItem(APP)||'null');return s&&Array.isArray(s.inst)?s.inst:[];}catch(e){return [];}}
-function sincronizar(){instaladosApp().forEach(k=>{if(CAT[k]&&!habs.some(h=>h.k===k))instalarK(k);});}
+function sincronizar(){instaladosApp().forEach(k=>{if(CAT[k]&&!temK(k))instalarK(k);});}
 addEventListener('storage',e=>{if(e.key===APP||e.key===FILA){filaPendente();sincronizar();}});
 if(parent!==window)document.body.classList.add('emb');
-$('#bReset').onclick=()=>{try{localStorage.removeItem(KEY);}catch(e){}limpar();itens.length=0;montar(INICIAL,true);registrar('Diretor','a Hidra acordou','#5fd6ff');cam.alvo.set(0,0,0);sincronizar();};
+$('#bReset').onclick=()=>{try{localStorage.removeItem(KEY);}catch(e){}cancelarColocar();fecharBalao();inv=[];salvarInv();desenharInv();limpar();itens.length=0;montar(INICIAL,true);registrar('Diretor','a Hidra acordou','#5fd6ff');cam.alvo.set(0,0,0);sincronizar();};
 
 let modo='explorar',sel=null,arr=null;
-const selM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0x5fd6ff,transparent:true,opacity:.22,depthWrite:false}));selM.rotation.x=-Math.PI/2;selM.position.y=.015;selM.visible=false;S.add(selM);
-function marca(ok=true){if(!sel||modo!=='editar'){selM.visible=false;return;}const[W,D]=dims(sel);selM.visible=true;selM.scale.set(W+.3,D+.3,1);selM.position.x=sel.g.position.x;selM.position.z=sel.g.position.z;selM.material.color.set(ok?0x5fd6ff:0xff4a4a);}
-const AJ={explorar:'<b>WASD</b> ou setas para andar · <b>Q/E</b> girar · arraste para olhar · roda para zoom',editar:'Arraste um habitat para mover · <b>R</b> ou Girar para rotacionar · vermelho = não cabe · arraste o chão para mover a câmera'};
-function setModo(m){modo=m;$('#bExp').setAttribute('aria-pressed',m==='explorar');$('#bEd').setAttribute('aria-pressed',m==='editar');$('#bGir').hidden=m!=='editar';grade.visible=m==='editar';$('#ajuda').innerHTML=AJ[m];cam.pAlvo=m==='editar'?1.2:.85;if(m!=='editar')sel=null;marca();}
+const selM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:HidraTema.num(HidraTema.atual().pri),transparent:true,opacity:.22,depthWrite:false}));selM.rotation.x=-Math.PI/2;selM.position.y=.015;selM.visible=false;S.add(selM);
+function marca(ok=true){if(!sel||modo!=='editar'){selM.visible=false;return;}const[W,D]=dims(sel);selM.visible=true;selM.scale.set(W+.3,D+.3,1);selM.position.x=sel.g.position.x;selM.position.z=sel.g.position.z;selM.material.color.set(ok?HidraTema.atual().pri:0xff4a4a);}
+const AJ={explorar:'<b>WASD</b> ou setas para andar · <b>Q/E</b> girar · arraste para olhar · roda para zoom · <b>clique</b> num habitat para coletar',editar:'Arraste um habitat para mover · <b>R</b> ou Girar para rotacionar · vermelho = não cabe · <b>clique</b> num habitat para coletar'};
+function setModo(m){if(m!=='editar')cancelarColocar();modo=m;$('#bExp').setAttribute('aria-pressed',m==='explorar');$('#bEd').setAttribute('aria-pressed',m==='editar');$('#bGir').hidden=m!=='editar';grade.visible=m==='editar';$('#ajuda').innerHTML=AJ[m];cam.pAlvo=m==='editar'?1.2:.85;if(m!=='editar')sel=null;marca();}
 $('#bExp').onclick=()=>setModo('explorar');$('#bEd').onclick=()=>setModo('editar');
-function girar(){if(!sel)return;const r=(sel.rot+1)%4,[W,D]=dims(sel),[W2,D2]=dims(sel,r),op=[[sel.gx,sel.gz],[sel.gx+((W-W2)>>1),sel.gz+((D-D2)>>1)]];
+function girar(){if(colocando){colocando.rot=(colocando.rot+1)%4;atualizarFant();return;}if(!sel)return;const r=(sel.rot+1)%4,[W,D]=dims(sel),[W2,D2]=dims(sel,r),op=[[sel.gx,sel.gz],[sel.gx+((W-W2)>>1),sel.gz+((D-D2)>>1)]];
  for(const[x,z]of op)if(valido(sel,x,z,r)){sel.gx=x;sel.gz=z;sel.rot=r;colocar(sel,x,z,r);mudou();return;}marca(false);setTimeout(()=>marca(),600);}
 $('#bGir').onclick=girar;
 function mudou(){replanejar();salvar();marca();}
@@ -345,20 +365,65 @@ function mudou(){replanejar();salvar();marca();}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plano=new THREE.Plane(new THREE.Vector3(0,1,0),0),pt=new THREE.Vector3();
 function noChao(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,C);return ray.ray.intersectPlane(plano,pt)?pt.clone():null;}
 function habEm(){for(const it of ray.intersectObjects(habs.map(h=>h.g),true)){let o=it.object;while(o&&!o.userData.hab)o=o.parent;if(o)return o.userData.hab;}return null;}
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=noChao(e);cam.pAlvo=null;
- if(modo==='editar'){const h=habEm();if(h&&p){sel=h;const c=celDe(p);arr={tipo:'hab',h,ox:c[0]-h.gx,oz:c[1]-h.gz,gx:h.gx,gz:h.gz,ok:true};marca();return;}sel=null;marca();arr={tipo:'pan',x:e.clientX,y:e.clientY};return;}
- arr={tipo:'olhar',x:e.clientX,y:e.clientY};});
-cv.addEventListener('pointermove',e=>{if(!arr)return;
+/* ---- Balão de coletar: aparece em cima do habitat clicado ---- */
+const balao=document.createElement('div');balao.className='balao';balao.hidden=true;balao.setAttribute('role','dialog');
+balao.innerHTML='<b></b><button type="button">Coletar</button>';tags.appendChild(balao);let balaoH=null;
+balao.querySelector('button').onclick=()=>{if(balaoH)coletar(balaoH);};
+function abrirBalao(h){balaoH=h;const c=CAT[h.k];balao.style.setProperty('--c',c.css);balao.querySelector('b').textContent=c.nome;balao.setAttribute('aria-label',c.nome);balao.hidden=false;}
+function fecharBalao(){balaoH=null;balao.hidden=true;}
+function coletar(h){fecharBalao();if(sel===h){sel=null;marca();}const c=CAT[h.k],i=habs.indexOf(h);if(i<0)return;
+ S.remove(h.g);h.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});h.placa.remove();habs.splice(i,1);
+ const a=ags.find(x=>x.h===h);if(a){S.remove(a.g);a.tag.remove();if(a.vrm)VRMUtils.deepDispose(a.vrm.scene);ags.splice(ags.indexOf(a),1);}
+ // quem estava visitando (ou indo visitar) o habitat coletado volta para casa
+ ags.forEach(o=>{if(o.em!==h&&o.dest!==h)return;let cel=celDe(o.g.position);const bl=bloq();if(bl[cel[1]*G+cel[0]])cel=livrePerto(bl,cel);
+  o.em=o.h;o.dest=o.h;o.est='andando';o.tarefa='voltando para casa';o.wp=planejar(o,cel);});
+ inv.push(h.k);salvarInv();salvar();replanejar();atualizarInst();desenharInv();registrar(c.agente,c.nome+' foi para o inventário',c.css);}
+
+/* ---- Inventário: escolher um habitat e clicar no chão onde ele vai ficar ---- */
+let colocando=null;
+const fant=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0x5fd6ff,transparent:true,opacity:.32,depthWrite:false,depthTest:false}));fant.rotation.x=-Math.PI/2;fant.position.y=.02;fant.visible=false;fant.renderOrder=5;S.add(fant);
+const fantPorta=new THREE.Mesh(new THREE.PlaneGeometry(.8,.8),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false,depthTest:false}));fantPorta.rotation.x=-Math.PI/2;fantPorta.position.y=.025;fantPorta.visible=false;S.add(fantPorta);
+function icone(c){const s=8,W=c.w*s,D=c.d*s;let r='';for(let i=0;i<c.w;i++)for(let j=0;j<c.d;j++)r+='<rect x="'+(i*s+1)+'" y="'+(j*s+1)+'" width="'+(s-2)+'" height="'+(s-2)+'" rx="1"/>';
+ return '<svg viewBox="-3 -3 '+(W+6)+' '+(D+6)+'" aria-hidden="true"><g fill="currentColor" opacity=".3">'+r+'</g><rect x="-1" y="-1" width="'+(W+2)+'" height="'+(D+2)+'" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="'+(W/2-4)+'" y="'+(D-1)+'" width="8" height="2.5" fill="currentColor"/></svg>';}
+new ResizeObserver(([en])=>document.documentElement.style.setProperty('--invh',Math.ceil(en.target.offsetHeight)+'px')).observe($('.inv'));
+function desenharInv(){const ul=$('#invLista');ul.replaceChildren();$('#invQt').textContent=inv.length?inv.length+(inv.length>1?' habitats':' habitat'):'';
+ if(!inv.length){const li=document.createElement('li');li.className='vazio';li.textContent='Vazio · clique num habitat do mapa e escolha Coletar';ul.appendChild(li);return;}
+ inv.forEach(k=>{const c=CAT[k],li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='slot';b.style.setProperty('--c',c.css);
+  b.setAttribute('aria-pressed',String(!!colocando&&colocando.k===k));b.title='Colocar '+c.nome+' no mapa';b.innerHTML=icone(c)+'<b></b><small></small>';
+  b.querySelector('b').textContent=c.nome;b.querySelector('small').textContent=c.agente+' · '+c.w+'×'+c.d;
+  b.onclick=()=>{if(colocando&&colocando.k===k)cancelarColocar();else iniciarColocar(k);};li.appendChild(b);ul.appendChild(li);});}
+function iniciarColocar(k){const c=CAT[k];fecharBalao();if(modo!=='editar')setModo('editar');sel=null;marca();
+ colocando={k,w:c.w,d:c.d,rot:0,c:celDe(cam.alvo),ok:false};atualizarFant();desenharInv();
+ $('#ajuda').innerHTML='<b>Clique no chão</b> para colocar: '+c.nome+' · <b>R</b> gira · <b>Esc</b> cancela';estado.textContent='Escolha onde colocar: '+c.nome+'.';}
+function cancelarColocar(){if(!colocando)return;colocando=null;fant.visible=fantPorta.visible=false;$('#ajuda').innerHTML=AJ[modo];estado.textContent='';desenharInv();}
+function atualizarFant(){const t=colocando;if(!t||!t.c)return;const[W,D]=dims(t,t.rot),gx=t.c[0]-(W>>1),gz=t.c[1]-(D>>1);t.gx=gx;t.gz=gz;t.ok=valido(t,gx,gz,t.rot);
+ const cor=t.ok?CAT[t.k].cor:0xff4a4a;fant.material.color.set(cor);fant.scale.set(W,D,1);fant.position.x=gx+W/2-HALF;fant.position.z=gz+D/2-HALF;fant.visible=true;
+ const p=porta(t,gx,gz,t.rot),v=cw(p);fantPorta.material.color.set(cor);fantPorta.position.x=v.x;fantPorta.position.z=v.z;fantPorta.visible=true;}
+function mirar(e){if(!colocando)return;const p=noChao(e);if(!p)return;const c=celDe(p);if(colocando.c&&c[0]===colocando.c[0]&&c[1]===colocando.c[1])return;colocando.c=c;atualizarFant();}
+function porNoChao(){const t=colocando;if(!t)return;if(!t.ok){estado.textContent='Não cabe aí: procure um espaço sem vermelho.';return;}
+ const c=CAT[t.k];inv.splice(inv.indexOf(t.k),1);const{k,gx,gz,rot}=t;cancelarColocar();
+ criarHab(k,gx,gz,rot,performance.now());salvar();salvarInv();replanejar();atualizarInst();desenharInv();registrar(c.agente,'voltou · '+c.nome+' acendeu',c.css);}
+
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=noChao(e);cam.pAlvo=null;const x0=e.clientX,y0=e.clientY;
+ if(colocando){mirar(e);arr={tipo:'pan',x:x0,y:y0,x0,y0};return;}
+ const h=habEm();
+ if(modo==='editar'){if(h&&p){sel=h;const c=celDe(p);arr={tipo:'hab',h,ox:c[0]-h.gx,oz:c[1]-h.gz,gx:h.gx,gz:h.gz,ok:true,x0,y0,alvo:h};marca();return;}sel=null;marca();arr={tipo:'pan',x:x0,y:y0,x0,y0};return;}
+ arr={tipo:'olhar',x:x0,y:y0,x0,y0,alvo:h};});
+cv.addEventListener('pointermove',e=>{mirar(e);if(!arr)return;
  if(arr.tipo==='hab'){const p=noChao(e);if(!p)return;const c=celDe(p),gx=c[0]-arr.ox,gz=c[1]-arr.oz;if(gx===arr.gx&&gz===arr.gz)return;arr.gx=gx;arr.gz=gz;arr.ok=valido(arr.h,gx,gz,arr.h.rot);colocar(arr.h,gx,gz,arr.h.rot);marca(arr.ok);return;}
  const dx=e.clientX-arr.x,dy=e.clientY-arr.y;arr.x=e.clientX;arr.y=e.clientY;
  if(arr.tipo==='olhar'){cam.yaw-=dx*.006;cam.pitch=Math.min(1.35,Math.max(.25,cam.pitch+dy*.004));}else{const k=cam.dist*.0018;mover(-dx*k,dy*k);}});
-const soltar=()=>{if(arr&&arr.tipo==='hab'){const h=arr.h;if(arr.ok){h.gx=arr.gx;h.gz=arr.gz;}colocar(h,h.gx,h.gz,h.rot);mudou();}arr=null;};
+const soltar=e=>{if(!arr)return;const clique=e.type==='pointerup'&&Math.hypot(e.clientX-arr.x0,e.clientY-arr.y0)<6;
+ if(colocando){if(clique){mirar(e);porNoChao();}arr=null;return;}
+ if(arr.tipo==='hab'){const h=arr.h;if(arr.ok){h.gx=arr.gx;h.gz=arr.gz;}colocar(h,h.gx,h.gz,h.rot);mudou();}
+ if(clique){if(arr.alvo)abrirBalao(arr.alvo);else fecharBalao();}
+ arr=null;};
 cv.addEventListener('pointerup',soltar);cv.addEventListener('pointercancel',soltar);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(1+Math.sign(e.deltaY)*.1);},{passive:false});
 function zoom(f){cam.dist=Math.max(4,Math.min(45,cam.dist*f));}
 $('#zMais').onclick=()=>zoom(.85);$('#zMenos').onclick=()=>zoom(1.18);
 const tec=new Set();
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='r'&&modo==='editar'){girar();return;}if(['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){tec.add(k);if(k.startsWith('arrow'))e.preventDefault();}});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='escape'){cancelarColocar();fecharBalao();return;}if(k==='r'&&colocando){girar();return;}if(k==='r'&&modo==='editar'){girar();return;}if(['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){tec.add(k);if(k.startsWith('arrow'))e.preventDefault();}});
 addEventListener('keyup',e=>tec.delete(e.key.toLowerCase()));addEventListener('blur',()=>tec.clear());
 function teclado(dt){const v=dt*9*cam.dist/24;let dr=0,df=0;if(tec.has('w')||tec.has('arrowup'))df+=v;if(tec.has('s')||tec.has('arrowdown'))df-=v;if(tec.has('d')||tec.has('arrowright'))dr+=v;if(tec.has('a')||tec.has('arrowleft'))dr-=v;
  if(dr||df)mover(dr,df);if(tec.has('q'))cam.yaw+=dt*1.6;if(tec.has('e'))cam.yaw-=dt*1.6;}
@@ -367,7 +432,8 @@ const v3=new THREE.Vector3();
 function rotulos(){const w=wrap.clientWidth,h=wrap.clientHeight;tags.classList.toggle('longe',cam.dist>30);
  const pos=(el,o,dy)=>{v3.copy(o);v3.y+=dy;v3.project(C);const vis=v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1;el.style.display=vis?'':'none';if(vis){el.style.left=((v3.x+1)/2*w).toFixed(1)+'px';el.style.top=((1-v3.y)/2*h).toFixed(1)+'px';}};
  ags.forEach(a=>{if(a.tx.textContent!==a.tarefa)a.tx.textContent=a.tarefa;pos(a.tag,a.g.position,a.vrm?1.32:.95);});
- habs.forEach(hb=>{if(modo==='editar')pos(hb.placa,hb.g.position,3.3);else hb.placa.style.display='none';});}
+ habs.forEach(hb=>{if(modo==='editar'&&hb!==balaoH)pos(hb.placa,hb.g.position,3.3);else hb.placa.style.display='none';});
+ if(balaoH)pos(balao,balaoH.g.position,3.2);}
 
 let ult=performance.now(),T=0,nq=0,tq=0;const fpsEl=$('#fps');
 function quadro(agora){const bruto=(agora-ult)/1000,dt=Math.max(0,Math.min(.05,bruto));ult=agora;T+=dt;teclado(dt);
@@ -377,8 +443,13 @@ function quadro(agora){const bruto=(agora-ult)/1000,dt=Math.max(0,Math.min(.05,b
  ags.forEach(a=>{a.g.visible=a.em.g.scale.y>.3;passo(a,dt);});posCam();if(QUAL[Q].pos)comp.render();else R.render(S,C);rotulos();requestAnimationFrame(quadro);}
 
 $('#qual').addEventListener('change',e=>setQual(e.target.value));
+/* tema: a luz do céu, a grade do modo Editar e a névoa colorida pegam as cores do tema escolhido nas Configurações do app */
+function temaMundo(t){const p=new THREE.Color(t.pri);ceu.color.copy(p).multiplyScalar(.32).lerp(new THREE.Color(0x2a3036),.35);lua.color.copy(p).lerp(new THREE.Color(0xffffff),.7);
+ const a=grade.geometry.attributes.color;if(!grade.userData.c0)grade.userData.c0=a.array.slice();const o=grade.userData.c0,c1=p.clone().multiplyScalar(.24),c2=p.clone().multiplyScalar(.11),centro=new THREE.Color(0x1f4352);
+ for(let i=0;i<a.count;i++){const c=Math.abs(o[i*3]-centro.r)<.01&&Math.abs(o[i*3+2]-centro.b)<.01?c1:c2;a.setXYZ(i,c.r,c.g,c.b);}a.needsUpdate=true;marca();}
+temaMundo(HidraTema.atual());addEventListener('hidra:tema',e=>temaMundo(e.detail));
 let q0='media';try{q0=localStorage.getItem(KEY+'-q')||'media';}catch(e){}setQual(q0);
-tam();montar(carregar(),true);setModo('explorar');registrar('Diretor','a Hidra acordou','#5fd6ff');filaPendente();sincronizar();$('#carga').remove();requestAnimationFrame(quadro);
+tam();montar(carregar(),true);desenharInv();setModo('explorar');registrar('Diretor','a Hidra acordou','#5fd6ff');filaPendente();sincronizar();$('#carga').remove();requestAnimationFrame(quadro);
 vrmLocais();
 </script>
 </body></html>
