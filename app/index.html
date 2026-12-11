@@ -262,7 +262,13 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 .hist li{padding:10px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px}.hist li b{color:var(--hid);margin-right:8px}
 /* rank */
 .podio{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin:10px 0 28px;flex-wrap:wrap}
-.lugar{width:170px;text-align:center}
+.lugar{width:170px;text-align:center;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;border-radius:14px}
+.lugar .medalha{transition:transform .15s}.lugar:hover .medalha,.lugar:focus-visible .medalha{transform:scale(1.07)}
+#tbRank tbody tr{cursor:pointer}#tbRank tbody tr:hover td{background:rgba(var(--hid-rgb),.06)}
+.ag-bt{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;border-radius:8px}
+.dlg-profit{width:min(760px,calc(100% - 28px));background:#050607}
+.pf{padding:14px}.pf canvas{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.pf-bt{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:12px;flex-wrap:wrap}.pf-bt .nota{margin:0 auto 0 4px}
 .medalha{width:74px;height:74px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font:700 30px Cinzel,serif;color:#00131c;background:var(--c);box-shadow:0 0 26px var(--c)}
 .lugar b{display:block;font:700 18px Cinzel,serif}.lugar small{color:var(--mut)}
 .degrau{margin-top:10px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,rgba(var(--hid-rgb),.22),rgba(var(--hid-rgb),.04));border:1px solid var(--lin);border-bottom:0;display:grid;place-items:center;font:700 32px Cinzel,serif;color:var(--hid)}
@@ -385,6 +391,8 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 </section>
 </main>
 <dialog id="dlgConf" aria-labelledby="dcTit"><div class="dlg-c" id="dcCorpo"></div></dialog>
+<dialog id="dlgProfit" class="dlg-profit" aria-label="Cartão de profit do agente"><div class="pf"><canvas id="cvProfit" role="img" width="1200" height="800"></canvas>
+  <div class="pf-bt"><p class="nota" id="pfNota" aria-live="polite"></p><button class="bt" id="pfCopiar" type="button">Copiar imagem</button><button class="bt pri" id="pfSalvar" type="button">Salvar imagem</button><button class="bt" id="pfFechar" type="button">Fechar</button></div></div></dialog>
 <dialog id="dlgHist" aria-labelledby="dhTit"><div class="dlg-c"><h2 id="dhTit">Histórico da conversa</h2><p class="sub">Segredos aparecem só como nome de variável.</p><ul class="hist" id="histLista"></ul><div class="dlg-rod"><button class="bt" id="bFechaHist">Fechar</button></div></div></dialog>
 
 <!-- base comum de gráfico e operações: o mesmo arquivo que os agentes da comunidade usam (ver sdk/LEIA-ME.md) -->
@@ -947,15 +955,62 @@ function confianca(k){const a=AG[k],m=MANIF[k],d=$('#dlgConf'),c=$('#dcCorpo');c
  rod.append(br,ba);c.append(duas,rod);d.showModal();ba.focus();}
 
 /* ---------- Gain Rank ---------- */
-const RANK=[{k:'trade',res:6.8,dd:-3.1,ac:58,ops:142,per:'30 dias',fonte:'conta demo'},{k:'cripto',res:4.2,dd:-7.9,ac:51,ops:310,per:'30 dias',fonte:'backtest'},{k:'pesq',res:3.5,dd:-2.2,ac:62,ops:48,per:'90 dias',fonte:'backtest'},{k:'macro',res:1.1,dd:-4.0,ac:49,ops:12,per:'30 dias',fonte:'conta demo'},{k:'news',res:-.6,dd:-1.8,ac:46,ops:9,per:'30 dias',fonte:'conta demo'}];
+const RANK=[{k:'trade',inv:25000,res:6.8,dd:-3.1,ac:58,ops:142,per:'30 dias',fonte:'conta demo'},{k:'cripto',inv:12000,res:4.2,dd:-7.9,ac:51,ops:310,per:'30 dias',fonte:'backtest'},{k:'pesq',inv:50000,res:3.5,dd:-2.2,ac:62,ops:48,per:'90 dias',fonte:'backtest'},{k:'macro',inv:30000,res:1.1,dd:-4.0,ac:49,ops:12,per:'30 dias',fonte:'conta demo'},{k:'news',inv:8000,res:-.6,dd:-1.8,ac:46,ops:9,per:'30 dias',fonte:'conta demo'}];
 let ordem='res';
 function renderRank(){const r=[...RANK].sort((a,b)=>ordem==='dd'?b.dd-a.dd:b[ordem]-a[ordem]),top=[...RANK].sort((a,b)=>b.res-a.res);
- $('#podio').replaceChildren(...[1,0,2].map(i=>{const x=top[i],a=AG[x.k],l=el('div','lugar');l.style.setProperty('--c',a.cor);const md=el('div','medalha',a.nome[0]);const dg=el('div','degrau',String(i+1));dg.style.height=[110,80,60][i]+'px';
+ $('#podio').replaceChildren(...[1,0,2].map(i=>{const x=top[i],a=AG[x.k],l=el('button','lugar');l.type='button';l.title='Ver o cartão de profit do '+a.nome;l.onclick=()=>abrirProfit(x);l.style.setProperty('--c',a.cor);const md=el('div','medalha',a.nome[0]);const dg=el('div','degrau',String(i+1));dg.style.height=[110,80,60][i]+'px';
   l.append(md,el('b',null,a.nome),el('small',null,(x.res>0?'+':'')+x.res.toFixed(1).replace('.',',')+'% · '+x.fonte),dg);return l;}));
  const pc=v=>(v>0?'+':'')+v.toFixed(1).replace('.',',')+'%';
- $('#tbRank tbody').replaceChildren(...r.map((x,i)=>{const tr=el('tr'),td=(c,cls)=>{const t=el('td',cls);t.append(c);return t;};tr.append(td(String(i+1),'num'),td(agTag(x.k)),td(pc(x.res),'num '+(x.res>=0?'pos':'neg')),td(pc(x.dd),'num neg'),td(x.ac+'%','num'),td(String(x.ops),'num'),td(x.per),td(x.fonte));return tr;}));
+ $('#tbRank tbody').replaceChildren(...r.map((x,i)=>{const tr=el('tr'),td=(c,cls)=>{const t=el('td',cls);t.append(c);return t;},nb=el('button','ag-bt');nb.type='button';nb.title='Ver o cartão de profit do '+AG[x.k].nome;nb.append(agTag(x.k));tr.onclick=()=>abrirProfit(x);tr.append(td(String(i+1),'num'),td(nb),td(pc(x.res),'num '+(x.res>=0?'pos':'neg')),td(pc(x.dd),'num neg'),td(x.ac+'%','num'),td(String(x.ops),'num'),td(x.per),td(x.fonte));return tr;}));
  $$('#tbRank th button').forEach(b=>{b.textContent=b.textContent.replace(/ [▾]$/,'')+(b.dataset.o===ordem?' ▾':'');b.parentNode.setAttribute('aria-sort',b.dataset.o===ordem?'descending':'none');});}
 $$('#tbRank th button').forEach(b=>b.onclick=()=>{ordem=b.dataset.o;renderRank();});
+/* ---------- Cartão de profit (estilo cartão de PnL para compartilhar) ----------
+   Desenhado num canvas: o mesmo desenho aparece no pop-up e vira a imagem salva ou copiada.
+   Ao fundo, o personagem VRM do agente, fotografado pelo palco 3D na hora (fica só na memória). */
+const FOTO_PF={},LOGO=new Image();LOGO.src='img/logo.png';LOGO.onload=()=>desenharProfit();let pfAtual=null;
+addEventListener('hidra:cartao',e=>{const {k,url}=e.detail;const im=new Image();im.onload=()=>{FOTO_PF[k]=im;if(pfAtual&&pfAtual.k===k)desenharProfit();};im.src=url;});
+const brl=v=>'R$ '+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pcS=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1).replace('.',',')+'%';
+const rgbaDe=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';};
+function imagemDoAgente(k){if(FOTO_PF[k])return FOTO_PF[k];if(CAPAS[k]){const im=new Image();im.src=CAPAS[k];if(im.complete&&im.naturalWidth)return im;im.onload=()=>{if(pfAtual&&pfAtual.k===k&&!FOTO_PF[k])desenharProfit();};}return null;}
+function abrirProfit(x){pfAtual=x;$('#pfNota').textContent='';if(!FOTO_PF[x.k]&&temVrm(x.k))emit('foto-cartao',{k:x.k});
+ const d=$('#dlgProfit');if(!d.open)d.showModal();desenharProfit();document.fonts.ready.then(desenharProfit);}
+function desenharProfit(){const x=pfAtual;if(!x)return;const cv=$('#cvProfit'),c=cv.getContext('2d'),W=1200,H=800,a=AG[x.k],lucro=x.inv*x.res/100,ganho=lucro>=0,VERDE='#3ce3a0',VERM='#ff4757',PAD=64;
+ c.clearRect(0,0,W,H);c.fillStyle='#050607';c.fillRect(0,0,W,H);
+ /* luz na cor do agente atrás do personagem + riscos finos */
+ let g=c.createRadialGradient(W*.74,H*.42,30,W*.74,H*.42,W*.62);g.addColorStop(0,rgbaDe(a.cor,.5));g.addColorStop(.45,rgbaDe(a.cor,.13));g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.strokeStyle='rgba(255,255,255,.035)';c.lineWidth=2;for(let i=-H;i<W;i+=26){c.beginPath();c.moveTo(i,H);c.lineTo(i+H,0);c.stroke();}
+ const im=imagemDoAgente(x.k);
+ if(im){const h=H*1.02,w=im.naturalWidth*h/im.naturalHeight;c.drawImage(im,W-w+Math.min(40,w*.06),H*.15,w,h);}
+ else{c.save();c.font='700 620px Cinzel, serif';c.textAlign='center';c.fillStyle=rgbaDe(a.cor,.22);c.fillText(a.nome[0],W*.76,H*.86);c.restore();}
+ /* escurece a esquerda para o texto ler bem e fecha as bordas */
+ g=c.createLinearGradient(0,0,W*.78,0);g.addColorStop(0,'rgba(0,0,0,.93)');g.addColorStop(.5,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+ g=c.createLinearGradient(0,H*.6,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.75)');c.fillStyle=g;c.fillRect(0,0,W,H);
+ /* topo: logo e marca */
+ if(LOGO.complete&&LOGO.naturalWidth)c.drawImage(LOGO,PAD-14,30,112,112);
+ c.textAlign='right';c.fillStyle='#fff';c.font='700 58px Cinzel, serif';c.fillText('HIDRA',W-PAD,104);
+ c.font='700 19px Manrope, sans-serif';c.fillStyle=TEMA.pri;c.fillText('G A I N   R A N K',W-PAD,136);
+ /* agente e valor */
+ c.textAlign='left';c.fillStyle='#fff';c.font='700 66px Manrope, sans-serif';c.fillText(a.nome.toUpperCase(),PAD,242);
+ const val=(ganho?'+':'−')+brl(lucro);c.font='800 96px Manrope, sans-serif';const tw=c.measureText(val).width;
+ if(ganho){c.fillStyle=VERDE;c.fillRect(PAD-6,268,tw+58,132);c.fillStyle='#02140b';c.fillText(val,PAD+23,368);}
+ else{c.fillStyle=VERM;c.fillText(val,PAD,368);}
+ /* linhas */
+ const linhas=[['PNL',pcS(x.res),ganho?VERDE:VERM],['Investido',brl(x.inv),'#fff'],['Posição',brl(x.inv+lucro),'#fff'],['Drawdown máx.',pcS(x.dd),VERM]];
+ linhas.forEach(([r,v,cor],i)=>{const y=470+i*56;c.font='600 36px Manrope, sans-serif';c.fillStyle='#e8ecf2';c.fillText(r,PAD+16,y);c.fillStyle=cor;c.fillText(v,PAD+330,y);});
+ /* rodapé: rosto e @ do agente */
+ const ry=H-118,rs=76,ret=RETRATOS[x.k];c.save();c.beginPath();c.roundRect(PAD,ry,rs,rs,14);c.clip();
+ if(ret&&ret.complete&&ret.naturalWidth)c.drawImage(ret,PAD,ry,rs,rs);else{c.fillStyle=a.cor;c.fillRect(PAD,ry,rs,rs);c.fillStyle='#05080b';c.font='700 40px Cinzel, serif';c.textAlign='center';c.fillText(a.nome[0],PAD+rs/2,ry+52);}
+ c.restore();c.strokeStyle=rgbaDe(a.cor,.9);c.lineWidth=3;c.beginPath();c.roundRect(PAD,ry,rs,rs,14);c.stroke();
+ c.textAlign='left';c.fillStyle='#fff';c.font='600 50px Manrope, sans-serif';c.fillText('@'+a.nome.toLowerCase(),PAD+rs+22,ry+54);
+ c.font='600 21px Manrope, sans-serif';c.fillStyle='#aeb6bf';c.fillText('hidra · '+x.per+' · '+x.fonte+' · '+x.ac+'% de acerto em '+x.ops+' operações · números de exemplo',PAD,H-22);
+ cv.setAttribute('aria-label','Cartão de profit do '+a.nome+': '+val+', PNL '+pcS(x.res)+', investido '+brl(x.inv)+', posição '+brl(x.inv+lucro)+', drawdown máximo '+pcS(x.dd)+', '+x.per+' em '+x.fonte+'. Números de exemplo.');}
+const blobProfit=()=>new Promise(r=>$('#cvProfit').toBlob(r,'image/png'));
+$('#pfSalvar').onclick=async()=>{const b=await blobProfit();if(!b)return;const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='hidra-'+AG[pfAtual.k].nome.toLowerCase()+'-profit.png';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#pfNota').textContent='Imagem salva.';};
+$('#pfCopiar').onclick=async()=>{try{const b=await blobProfit();await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);$('#pfNota').textContent='Imagem copiada.';}catch(e){$('#pfNota').textContent='Seu navegador não deixou copiar: use Salvar imagem.';}};
+$('#pfFechar').onclick=()=>$('#dlgProfit').close();
+$('#dlgProfit').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close();});
+$('#dlgProfit').addEventListener('close',()=>{pfAtual=null;});
 
 /* ---------- Configurações ---------- */
 function renderTemas(){const at=HidraTema.atual(),lista=HidraTema.LISTA.slice();if(!lista.some(t=>t.id===at.id))lista.push({id:at.id,nome:'Personalizado',pri:at.pri,sec:at.sec});
@@ -1119,6 +1174,10 @@ function retratoDe(p,k){try{
   const c=fotoDe(p,{w:480,h:300,fov:30,cy:-.06,ly:-.13,d:1.3});if(c)ui('capa',{k,url:c});
  }catch(e){console.warn('[Hidra] não consegui gerar o retrato:',e);}}
 /* capas de personagens salvos antes de existir a tela nova: abre o .vrm guardado, fotografa e descarta */
+/* foto grande para o fundo do cartão de profit do Gain Rank: do peito para cima, fundo transparente */
+addEventListener('hidra:foto-cartao',async e=>{const k=e.detail.k;try{let p=k==='ceo'?ceo:agP?.k===k?agP:null,tmp=false;
+ if(!p){const b=await idbOp('readonly',s=>s.get('ag-'+k));if(!b)return;p=await montarVRM(b);tmp=true;}
+ const url=fotoDe(p,{w:600,h:760,fov:30,cy:-.1,ly:-.2,d:1.75});if(tmp)descartar(p);if(url)ui('cartao',{k,url});}catch(x){console.warn('[Hidra] não consegui fotografar o agente para o cartão:',x);}});
 addEventListener('hidra:gerar-fotos',async e=>{const k=e.detail.k;try{if(k==='ceo'){if(ceo)retratoDe(ceo,'ceo');return;}
  if(agP?.k===k){retratoDe(agP,k);return;}const b=await idbOp('readonly',s=>s.get('ag-'+k));if(!b)return;const p=await montarVRM(b);retratoDe(p,k);descartar(p);}catch(x){}});
 const descartar=p=>{if(!p)return;if(p.hold.parent)p.hold.parent.remove(p.hold);VRMUtils.deepDispose(p.vrm.scene);};
