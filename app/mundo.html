@@ -323,8 +323,13 @@ function instalarK(k){if(!CAT[k]||habs.some(h=>h.k===k))return;const c=CAT[k],l=
 bInst.onclick=()=>{const k=ORDEM.find(k=>!habs.some(h=>h.k===k));if(!k)return;if(parent!==window)parent.postMessage({hidra:'pedir',k},location.origin);else instalarK(k);};
 const FILA='hidra-fila';function filaPendente(){try{const f=JSON.parse(localStorage.getItem(FILA)||'[]');localStorage.removeItem(FILA);if(Array.isArray(f))f.forEach(instalarK);}catch(e){}}
 addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(d&&d.hidra==='instalar')instalarK(d.k);});
+/* todo agente instalado no app ganha um habitat: lê a lista do app ao abrir o mundo e sempre que ela muda (outra aba ou a tela de Agentes) */
+const APP='hidra-app-v1';
+function instaladosApp(){try{const s=JSON.parse(localStorage.getItem(APP)||'null');return s&&Array.isArray(s.inst)?s.inst:[];}catch(e){return [];}}
+function sincronizar(){instaladosApp().forEach(k=>{if(CAT[k]&&!habs.some(h=>h.k===k))instalarK(k);});}
+addEventListener('storage',e=>{if(e.key===APP||e.key===FILA){filaPendente();sincronizar();}});
 if(parent!==window)document.body.classList.add('emb');
-$('#bReset').onclick=()=>{try{localStorage.removeItem(KEY);}catch(e){}limpar();itens.length=0;montar(INICIAL,true);registrar('Diretor','a Hidra acordou','#5fd6ff');cam.alvo.set(0,0,0);};
+$('#bReset').onclick=()=>{try{localStorage.removeItem(KEY);}catch(e){}limpar();itens.length=0;montar(INICIAL,true);registrar('Diretor','a Hidra acordou','#5fd6ff');cam.alvo.set(0,0,0);sincronizar();};
 
 let modo='explorar',sel=null,arr=null;
 const selM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0x5fd6ff,transparent:true,opacity:.22,depthWrite:false}));selM.rotation.x=-Math.PI/2;selM.position.y=.015;selM.visible=false;S.add(selM);
@@ -373,7 +378,7 @@ function quadro(agora){const bruto=(agora-ult)/1000,dt=Math.max(0,Math.min(.05,b
 
 $('#qual').addEventListener('change',e=>setQual(e.target.value));
 let q0='media';try{q0=localStorage.getItem(KEY+'-q')||'media';}catch(e){}setQual(q0);
-tam();montar(carregar(),true);setModo('explorar');registrar('Diretor','a Hidra acordou','#5fd6ff');filaPendente();$('#carga').remove();requestAnimationFrame(quadro);
+tam();montar(carregar(),true);setModo('explorar');registrar('Diretor','a Hidra acordou','#5fd6ff');filaPendente();sincronizar();$('#carga').remove();requestAnimationFrame(quadro);
 vrmLocais();
 </script>
 </body></html>
