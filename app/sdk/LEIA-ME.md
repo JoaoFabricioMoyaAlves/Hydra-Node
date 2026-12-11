@@ -1,0 +1,154 @@
+# Hidra · contrato do gráfico e das operações (v1)
+
+Este é o padrão que **todo agente da Hidra** segue para:
+
+1. entregar candles a um gráfico, venham do MT5, da Binance, de um CSV ou de qualquer outra origem;
+2. marcar a entrada de uma operação e definir **stop loss** e **stop gain**;
+3. aparecer no gráfico do jeito padrão: o retrato do agente na entrada, uma linha tracejada da entrada até a direita e linhas de stop gain e stop loss. Na ponta de cada linha aparece o valor em dinheiro.
+
+A referência é o arquivo [`hidra-grafico.js`](hidra-grafico.js). Ele não tem dependências e roda no navegador (`window.HidraGrafico`) e no Node (`require`). Um agente em outra linguagem, como Python com MetaTrader5, só precisa produzir os **JSON** descritos abaixo.
+
+> Versão do protocolo: **1**. Dentro da v1 só entram mudanças compatíveis, ou seja, campos novos e opcionais. Uma mudança que quebre algo vira v2, e a base avisa quando receber uma versão que não entende.
+
+---
+
+## 1. Candle: a entrada mínima de dados
+
+```json
+{ "t": 1765285200000, "o": 124100, "h": 124300, "l": 124000, "c": 124250, "v": 510 }
+```
+
+| campo | obrigatório | significado |
+|---|---|---|
+| `t` | sim | **início** do candle, em milissegundos desde 1970, **em UTC**. Segundos também são aceitos e convertidos. |
+| `o` `h` `l` `c` | sim | abertura, máxima, mínima e fechamento |
+| `v` | não | volume (padrão 0) |
+
+A base também aceita os formatos mais comuns e converte tudo para o formato acima:
+
+- arrays `[t, o, h, l, c, v]`, como os da Binance e de um CSV;
+- objetos `{time, open, high, low, close, volume}` ou `{data, abertura, maxima, minima, fechamento}`;
+- `t` como texto ISO (`"2026-12-09T13:00:00Z"`);
+- CSV com cabeçalho, separado por `,`, `;` ou tab, incluindo o CSV exportado pelo MT5 (`<DATE>`, `<TIME>`…), pela função `lerCSV`.
+
+`normalizarCandles(lista, {tf})` devolve `{candles, erros, avisos}`:
+
+- **erros**: candles **descartados** (tempo ou preço inválido). A fonte registra o aviso no console.
+- **avisos**: problemas que a base corrige sozinha. Máxima ou mínima incoerente vira o maior ou o menor entre o/h/l/c. Num tempo repetido, vale o último candle. Velas mais próximas que o tempo gráfico também geram aviso.
+- O resultado sai ordenado por `t` e sem repetidos.
+
+**Tempos gráficos aceitos:** `1m 5m 10m 15m 30m 1h 5h 1D 1S 1M 3M 1A`.
+
+> ⚠️ **MT5:** o `time` de `copy_rates_*` vem no **fuso do servidor da corretora**, apresentado como se fosse UTC. O adaptador do MT5 precisa subtrair esse deslocamento antes de enviar.
+
+## 2. Ativo: como pontos viram dinheiro
+
+```json
+{ "simbolo": "WIN$", "tick": 5, "valorTick": 1, "moeda": "BRL", "unidade": "contratos", "passoQtd": 1 }
+```
+
+| campo | significado | WIN | PETR4 | BTCUSDT |
+|---|---|---|---|---|
+| `tick` | menor variação de preço | 5 | 0,01 | 0,01 |
+| `valorTick` | quanto 1 tick vale para **1** unidade | R$ 1,00 | R$ 0,01 | 0,01 USDT |
+| `unidade` | nome da quantidade | contratos | ações | BTC |
+| `passoQtd` | menor fração de quantidade | 1 | 1 | 0,00001 |
+
+`resultado = (preço − entrada) × direção ÷ tick × valorTick × quantidade`, arredondado a centavos. Os preços são arredondados ao tick.
+
+## 3. Fonte de dados: o adaptador
+
+Toda origem de candles vira uma **fonte** com esta forma:
+
+```js
+HidraGrafico.registrarFonte({
+  id: 'mt5', nome: 'MetaTrader 5',
+  ativo: simbolo => ({ simbolo, tick: 5, valorTick: 1, moeda: 'BRL', unidade: 'contratos' }),
+  historico: async (simbolo, tf, { n, ate }) => [ /* candles */ ],
+  assinar: (simbolo, tf, aoCandle) => { /* chame aoCandle(candle) a cada mudança */ return () => { /* cancelar */ }; }
+});
+```
+
+- `historico` devolve os últimos `n` candles, até `ate` (ms) se ele for informado.
+- `assinar` é opcional. Para atualizar o candle atual, envie o **mesmo** `t` do último candle; para começar um candle novo, envie um `t` maior.
+- Tudo o que sai da fonte passa por `normalizarCandles`, então o gráfico nunca recebe dado malformado.
+- Para dados fixos (um backtest ou um CSV), use `fonteDeLista({ativo, tf, candles})`.
+
+## 4. Operações: entrada, stop loss e stop gain
+
+Toda posição entra pela **mesa** por meio de 4 mensagens. Elas são a interface entre os agentes, em qualquer linguagem, e a base:
+
+```jsonc
+{"v":1, "tipo":"abrir", "id":"op-42", "agente":"trade", "simbolo":"WIN$",
+ "lado":"compra", "qtd":5, "preco":124145, "t":1765285500000,
+ "stopLoss":123525, "stopGain":128145}               // stops opcionais
+{"v":1, "tipo":"stop_loss", "id":"op-42", "preco":124000}   // move o stop (null remove)
+{"v":1, "tipo":"stop_gain", "id":"op-42", "preco":128500}
+{"v":1, "tipo":"encerrar",  "id":"op-42", "preco":127000, "t":1765289100000}
+```
+
+Regras que a base garante, iguais para todos os agentes:
+
+- **Lado do stop.** Numa compra, o stop loss fica **abaixo** do preço atual e o stop gain **acima**; numa venda, o contrário. Um stop do lado errado é recusado com o erro `stop_lado`.
+- **Execução.** A cada candle, a posição confere se algum stop foi tocado e encerra sozinha (`stop_loss` / `stop_gain`).
+- **Candle da entrada.** Ele não dispara stop, porque não dá para saber a ordem dos preços dentro dele.
+- **Stop e alvo no mesmo candle.** Vale o **stop loss**, por ser a hipótese conservadora. O motivo fica registrado.
+- **Gap.** Se o candle abre além do stop, a saída acontece na **abertura** do candle.
+- **Erros.** Todo erro tem um `codigo` estável (`stop_lado`, `posicao_qtd`, `agente_desconhecido`, `protocolo`…) e uma mensagem em português.
+
+A mesa **não envia ordem a corretora nenhuma**. Ela é a representação que a base desenha e acompanha. Um agente que opera de verdade envia a ordem pelo canal dele (por exemplo, o MT5 com a permissão "Operar ao vivo" aprovada) e publica na mesa o que fez.
+
+Em JavaScript, a mesma coisa sem mensagens:
+
+```js
+const p = HidraGrafico.abrirPosicao({ agente:{k:'trade', nome:'Mobdick'}, ativo, lado:'compra', qtd:5,
+                                      entrada:{preco:124145, t:Date.now()} });
+p.definirStopLoss(123525); p.definirStopGain(128145);
+p.risco();          // { perda: -620, ganho: 4000, retornoPorRisco: 6.45 }
+p.atualizar(candle) // confere os stops
+p.resultadoAtual(); p.encerrar(preco, t); p.paraJSON();
+```
+
+## 5. Desenho padrão no gráfico
+
+`desenharPosicao(ctx, posicao, eixo, {retrato})` desenha sobre **qualquer** gráfico em canvas. O gráfico só informa como converter tempo e preço em pixels:
+
+```js
+eixo = { x: t => px /* -Infinity antes da tela, Infinity depois */, y: preco => px,
+         esquerda, direita, topo, base, eixoX, eixoLarg }
+```
+
+| elemento | como aparece |
+|---|---|
+| entrada | retrato do agente sobre o candle da entrada; se a entrada saiu da tela, ele fica preso à esquerda com uma seta |
+| linha da entrada | branca e tracejada até a direita; na ponta, o **resultado atual** |
+| stop gain | linha verde tracejada; na ponta, quanto **ganha** |
+| stop loss | linha vermelha tracejada; na ponta, quanto **perde** |
+| eixo de preços | o preço das três linhas, com as mesmas cores |
+| posição encerrada | as linhas param no candle da saída, que ganha um ponto verde ou vermelho |
+
+**Retrato:** é a foto do rosto do avatar (.vrm) do agente. A base gera essa imagem sozinha quando o personagem carrega. Um agente também pode mandar a própria imagem em `agente.retrato`. Sem nenhum dos dois, aparece a inicial do agente na cor dele.
+
+## 6. Exemplo: agente em Python com MetaTrader5
+
+```python
+import MetaTrader5 as mt5, json, time
+mt5.initialize()
+OFFSET_MS = 3 * 3600 * 1000  # fuso do servidor da corretora em relação ao UTC (confira o seu)
+
+def candles(simbolo, tf=mt5.TIMEFRAME_M5, n=300):
+    rates = mt5.copy_rates_from_pos(simbolo, tf, 0, n)
+    return [{"t": int(r["time"]) * 1000 - OFFSET_MS, "o": float(r["open"]), "h": float(r["high"]),
+             "l": float(r["low"]), "c": float(r["close"]), "v": int(r["tick_volume"])} for r in rates]
+
+# depois de decidir a entrada:
+msg = {"v": 1, "tipo": "abrir", "id": "op-42", "agente": "trade", "simbolo": "WIN$",
+       "lado": "compra", "qtd": 5, "preco": 124145, "t": int(time.time() * 1000),
+       "stopLoss": 123525, "stopGain": 128145}
+print(json.dumps(msg))  # o transporte (JSON-RPC por stdio, no app final) leva isto até a base
+```
+
+## 7. No protótipo
+
+- O protótipo usa uma fonte `simulada`, que segue exatamente este contrato. Para trocar por MT5 ou Binance, registre a nova fonte e aponte o gráfico para o `id` dela (campo `fonte` de cada gráfico).
+- No console do navegador, `Hidra.mesa.processar({...})` aceita as mensagens acima, e `Hidra.grafico` é o próprio `HidraGrafico`.

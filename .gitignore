@@ -1,0 +1,23 @@
+# Personagens e movimentos: ficam só no computador de cada um (direitos de terceiros)
+*.vrm
+*.vrma
+*.fbx
+*.glb
+vrm/
+
+# Segredos e configurações locais
+.env
+.env.*
+*.key
+cofre*
+.claude/
+
+# Protótipo antigo do mundo (a versão atual é app/mundo.html)
+/hidra-mundo.html
+
+# Sistema e editores
+Thumbs.db
+.DS_Store
+.vscode/
+*.log
+node_modules/

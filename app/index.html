@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hidra — Software Base (protótipo)</title>
+<meta name="claude:search" content="Protótipo visual do software Base do Projeto Hidra, uma plataforma open source de agentes de IA. Barra lateral com sete telas: chat com o agente Diretor (CEO) sobre um palco 3D com personagem VRM, modo espera em que o personagem anda pelo cenário, notícias e registros, gráficos operáveis, agentes com aprovação de confiança, mundo dos habitats, Gain Rank e configurações. Dados de exemplo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lúdico e misterioso, um jogo à noite que também é ferramenta de trabalho
+   IDEA: um salão escuro onde o Diretor espera sob um feixe de luz; as telas são painéis de vidro
+   PICTURE: o próprio palco 3D com o personagem VRM do CEO
+   COLOUR and TYPE: preto azulado, ciano da Hidra, uma cor por agente; Cinzel nos nomes, Manrope no resto
+   LAYOUT: barra lateral fina de ícones; palco em tela cheia no chat; painéis nas demais telas */
+:root{color-scheme:dark;--ink:#e8ecf2;--mut:#93a0b2;--hid:#5fd6ff;--bg:#04070b;--pan:rgba(10,15,22,.86);--pan2:#0b121b;--lin:rgba(95,214,255,.18);--lw:76px;--ok:#3ddc84;--mal:#ff5a6a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
+body.aberto{--lw:216px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--hid);outline-offset:2px}
+h1,h2{margin:0}
+.lado{position:fixed;left:0;top:0;bottom:0;width:var(--lw);background:linear-gradient(180deg,#08111a,#04080c);border-right:1px solid var(--lin);display:flex;flex-direction:column;gap:6px;padding:14px 10px;z-index:30;transition:width .2s}
+.logo{height:46px;display:flex;align-items:center;gap:10px;padding-left:11px;margin-bottom:12px;white-space:nowrap;overflow:hidden;width:100%;background:none;border:0;border-radius:12px;color:inherit;cursor:pointer;text-align:left}
+.logo:hover b,.logo:focus-visible b{text-shadow:0 0 22px rgba(95,214,255,.95)}
+.logo:focus-visible{outline:2px solid var(--hid);outline-offset:2px}
+.logo b{font:700 28px/1 Cinzel,serif;color:var(--hid);text-shadow:0 0 16px rgba(95,214,255,.6)}
+.logo span{font:700 13px Cinzel,serif;letter-spacing:.14em;color:var(--ink);opacity:0;transition:opacity .15s}
+.nav{position:relative;display:flex;align-items:center;gap:14px;min-height:50px;padding:0 13px;border:1px solid transparent;border-radius:12px;background:none;color:var(--mut);white-space:nowrap;overflow:hidden;text-align:left}
+.nav svg{flex:none;width:28px;height:28px}
+.nav:hover{color:var(--ink);background:rgba(95,214,255,.06)}
+.nav[aria-current=page]{color:var(--hid);background:rgba(95,214,255,.1);border-color:var(--lin);box-shadow:inset 3px 0 0 var(--hid)}
+.nav span{font-weight:700;font-size:14px;opacity:0;transition:opacity .15s}
+.aberto .nav span,.aberto .logo span{opacity:1}
+.badge{position:absolute;left:36px;top:7px;min-width:18px;height:18px;border-radius:9px;background:var(--mal);color:#fff;font:800 11px/18px Manrope,sans-serif;text-align:center;padding:0 5px}
+.rec{margin-top:auto;min-height:46px;border:1px solid var(--lin);border-radius:12px;background:none;color:var(--ink);font:800 20px/1 Manrope,sans-serif;display:flex;align-items:center;justify-content:center}
+.rec svg{width:22px;height:22px;transition:transform .2s}.aberto .rec svg{transform:rotate(180deg)}
+main{position:fixed;left:var(--lw);top:0;right:0;bottom:0;transition:left .2s;z-index:2}
+body[data-tela=ceo] main{pointer-events:none}body[data-tela=ceo] main>#t-ceo>*{pointer-events:auto}
+.tela{position:absolute;inset:0;overflow:auto;padding:28px clamp(16px,3vw,40px) 40px}
+.pag{padding-bottom:200px;background:radial-gradient(1200px 600px at 70% -10%,rgba(95,214,255,.08),transparent 60%),var(--bg)}
+.cab{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.cab h1{font:700 30px/1.1 Cinzel,serif;letter-spacing:.03em}
+.cab p{margin:6px 0 0;color:var(--mut);font-size:14px}
+h2.sec{font:800 13px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:26px 0 12px}
+.bt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--lin);background:var(--pan);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;backdrop-filter:blur(8px);position:relative}
+.bt:hover{border-color:var(--hid)}.bt.pri{background:var(--hid);color:#00131c;border-color:var(--hid)}
+.bt input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.bt:focus-within{outline:2px solid var(--hid);outline-offset:2px}
+.seg{display:inline-flex}.seg button{min-height:44px;padding:0 14px;border:1px solid var(--lin);background:var(--pan);font-weight:700;font-size:14px}
+.seg button+button{border-left:0}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
+.seg [aria-pressed=true]{background:rgba(95,214,255,.16);color:var(--hid)}
+select.sel{min-height:44px;border-radius:10px;border:1px solid var(--lin);background:var(--pan2);padding:0 12px;font-weight:600}
+.nota{color:var(--mut);font-size:13px;margin:10px 0 0}
+/* palco 3D */
+#palco{position:fixed;z-index:1;background:#020407;overflow:hidden}
+#palco canvas{display:block;width:100%;height:100%}
+#palco.cheio{left:var(--lw);top:0;right:0;bottom:0;transition:left .2s}
+#palco.mini{right:22px;bottom:22px;width:148px;height:148px;border-radius:50%;border:2px solid var(--hid);box-shadow:0 0 0 4px rgba(95,214,255,.12),0 0 28px rgba(95,214,255,.35);z-index:25;cursor:pointer}
+#palco.oculto{display:none!important}
+#miniRot{position:fixed;right:22px;bottom:176px;width:148px;text-align:center;z-index:25;font-size:12px;line-height:1.3;pointer-events:none}
+#miniRot b{display:block;font:700 14px Cinzel,serif;color:var(--hid)}#miniRot span{color:var(--mut)}
+.palco-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;pointer-events:none}
+/* chat do CEO */
+#t-ceo{padding:0;overflow:hidden;pointer-events:none;z-index:2}
+#t-ceo>*{pointer-events:auto}
+.ceo-topo{position:absolute;top:22px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+.ceo-topo>*{pointer-events:auto}
+.ceo-topo h1{font:700 30px/1 Cinzel,serif;color:var(--ink);text-shadow:0 2px 16px #000}
+.ceo-topo p{margin:6px 0 0;color:var(--mut);font-size:13px;text-shadow:0 1px 8px #000}
+.ceo-topo .voltar{margin:-8px 0 2px -6px;text-shadow:0 1px 8px #000}
+body.conv-ag #semVrm{display:none!important}
+.pt{display:inline-flex;align-items:center;gap:6px;color:var(--hid);font-weight:700}
+.pt::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.col{position:absolute;top:104px;bottom:150px;width:min(31%,400px);display:flex;flex-direction:column;justify-content:center;gap:14px;pointer-events:none}
+.col.esq{left:3.5%}.col.dir{right:3.5%}
+.bolha{pointer-events:auto;border-radius:12px;padding:12px 16px;font-size:14.5px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:surge .35s ease-out}
+.bolha p{margin:0;white-space:pre-wrap}
+.bolha.ceo{background:rgba(226,231,238,.93);color:#0b1016}
+.bolha.ceo b{display:block;font:700 12px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0a6f93;margin-bottom:2px}
+.bolha.eu{background:rgba(24,30,40,.9);border:1px solid rgba(255,255,255,.1);color:var(--ink)}
+.bolha.velha{opacity:.55}
+.bolha .ir{margin-top:10px;min-height:38px;padding:0 12px;border-radius:8px;border:0;background:#0b1016;color:var(--hid);font-weight:700;font-size:13px}
+.var{display:inline-block;font:700 12.5px ui-monospace,Consolas,monospace;background:rgba(95,214,255,.16);color:var(--hid);border:1px solid rgba(95,214,255,.4);border-radius:6px;padding:0 6px}
+.bolha.ceo .var{background:#0b1016}
+@keyframes surge{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rodape{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(620px,calc(100% - 32px));display:flex;flex-direction:column;gap:10px;align-items:center}
+.sug{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sug button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--lin);background:rgba(8,12,18,.72);color:var(--ink);font-size:13px;font-weight:600;backdrop-filter:blur(6px)}
+.sug button:hover{border-color:var(--hid)}
+.busca{width:100%;display:flex;align-items:center;gap:10px;background:rgba(226,231,238,.94);border-radius:12px;padding:0 6px 0 14px;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.busca svg{flex:none;width:22px;height:22px;color:#1b2430}
+.busca input{flex:1;min-height:52px;border:0;background:none;color:#0b1016;font-size:15.5px;font-weight:600;outline:none}
+.busca input::placeholder{color:#5a6574}
+.busca button{width:44px;height:44px;border-radius:10px;border:0;background:#0b1016;color:var(--hid);display:grid;place-items:center}
+.busca:focus-within{box-shadow:0 0 0 2px var(--hid),0 10px 34px rgba(0,0,0,.5)}
+.sem-vrm{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);width:min(380px,calc(100% - 40px));text-align:center;background:var(--pan);border:1px solid var(--lin);border-radius:16px;padding:22px;backdrop-filter:blur(8px)}
+.sem-vrm h2{font:700 20px Cinzel,serif;margin-bottom:8px}.sem-vrm p{color:var(--mut);font-size:14px;margin:0 0 16px}
+.espera-info{position:absolute;top:26px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .8s}
+.espera-info .rel{font:700 44px/1 Cinzel,serif;letter-spacing:.06em;color:var(--ink);text-shadow:0 0 24px rgba(95,214,255,.45)}
+.espera-info p{margin:8px 0 0;color:var(--mut);font-size:13px;text-shadow:0 1px 8px #000}
+.ceo-topo,.col,.sug{transition:opacity .6s}
+body.espera .ceo-topo,body.espera .col,body.espera .sug{opacity:0;pointer-events:none}
+body.espera .col *{pointer-events:none}
+body.espera .espera-info{opacity:1}
+/* tabelas */
+.tabela-w{overflow:auto;border:1px solid var(--lin);border-radius:14px;background:var(--pan)}
+table.tab{width:100%;border-collapse:collapse;font-size:14px}
+.tab th{position:sticky;top:0;background:#0c141e;text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:12px 14px;white-space:nowrap}
+.tab th button{all:unset;cursor:pointer}.tab th button:focus-visible{outline:2px solid var(--hid)}
+.tab td{padding:11px 14px;border-top:1px solid rgba(255,255,255,.06);vertical-align:top}
+.tab td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tab tr.novo td{animation:brilho 2.4s ease-out}
+@keyframes brilho{from{background:rgba(95,214,255,.18)}to{background:transparent}}
+.ag{display:inline-flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.ag i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.tipo{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.07);white-space:nowrap}
+.imp{letter-spacing:2px;color:var(--hid);white-space:nowrap}.imp span{color:rgba(255,255,255,.15)}
+.pos{color:var(--ok)}.neg{color:var(--mal)}
+/* gráficos */
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--pan);border:1px solid var(--lin);border-radius:14px;padding:14px;position:relative}
+.gcard{cursor:pointer;text-align:left;width:100%;color:inherit}
+.gcard:hover{border-color:var(--hid)}
+.gcard canvas{width:100%;height:150px;display:block;margin-top:10px}
+.gtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.gtop b{font-size:17px}.gtop small{color:var(--mut);font-weight:600}
+.preco{font-variant-numeric:tabular-nums;font-weight:800}
+/* gráfico aberto: tudo é o gráfico; o agente que opera fica ao fundo; os controles flutuam sem fundo */
+body.det[data-tela=graf] #t-graf{background:none;padding:0;overflow:hidden}
+body.det[data-tela=graf] #t-graf>.cab{display:none}
+.det{position:absolute;inset:0;overflow:hidden}
+.det::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(2,4,8,.93) 0%,rgba(2,4,8,.8) 38%,rgba(2,4,8,.42) 62%,rgba(2,4,8,.5) 88%,rgba(2,4,8,.82) 100%)}
+#cvDet{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.det-topo{position:absolute;top:12px;left:16px;right:96px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;pointer-events:none;text-shadow:0 1px 8px #000}
+.det-topo>*{pointer-events:auto}
+.voltar{background:none;border:0;color:var(--mut);font-weight:700;font-size:14px;min-height:40px;padding:0 6px}.voltar:hover{color:var(--ink)}
+.det-topo .tit{font-size:15px;font-weight:800}
+.tfs{display:flex;flex-wrap:wrap;align-items:center}
+.tfs button{position:relative;background:none;border:0;color:#d4dbe5;font-weight:600;font-size:14px;min-height:40px;padding:0 9px}
+.tfs button+button::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:1px;background:rgba(255,255,255,.3)}
+.tfs button:hover{color:#fff}
+.tfs [aria-pressed=true]{color:#fff}.tfs [aria-pressed=true]::after{content:"";position:absolute;inset:6px 1px;border:1.5px solid #fff;border-radius:50%}
+.ohlc{position:absolute;top:56px;left:24px;z-index:2;font-size:12.5px;color:#aab5c4;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000;pointer-events:none}
+.ohlc b{color:var(--ink);font-weight:700;margin-right:10px}
+.det-info{position:absolute;top:56px;right:84px;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 14px;max-width:calc(100% - 480px);font-size:12.5px;color:#aab5c4;text-shadow:0 1px 6px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+.det-info b{color:#e8ecf2;font-weight:700}.det-info .quem{color:var(--c);font-weight:800}
+@media(max-width:900px){.det-info{display:none}}
+.det-nota{position:absolute;left:24px;bottom:6px;z-index:2;margin:0;font-size:12px;color:#7f8a99;pointer-events:none;text-shadow:0 1px 6px #000}
+.det-vrm{pointer-events:auto;display:inline-block;margin-left:6px;padding:3px 10px;border:1px solid rgba(95,214,255,.45);border-radius:999px;color:var(--hid);cursor:pointer;text-shadow:none;background:rgba(6,12,20,.7)}
+.det-vrm:hover,.det-vrm:focus-within{background:rgba(95,214,255,.14)}
+.det-vrm input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+/* agentes */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.acard{border-top:3px solid var(--c)}
+.acard h3{margin:0;font:700 20px Cinzel,serif;color:var(--c)}
+.acard .cat{color:var(--mut);font-size:13px;margin:2px 0 10px}
+.estado{position:absolute;top:14px;right:14px;font-size:12px;font-weight:800;padding:3px 9px;border-radius:20px;background:rgba(61,220,132,.14);color:var(--ok)}
+.estado.pausa{background:rgba(255,255,255,.08);color:var(--mut)}.estado.esp{background:rgba(255,195,92,.14);color:#ffc35c}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.chip.al{border-color:rgba(255,195,92,.5);color:#ffd48a}
+.gasto{font-size:13px;color:var(--mut)}.barra{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin:6px 0 12px;overflow:hidden}.barra i{display:block;height:100%;background:var(--c)}
+.linha-bt{display:flex;gap:8px;flex-wrap:wrap}
+.tarefa{font-size:13px;color:var(--ink);margin:0 0 6px}
+.pers{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);font-size:13px;color:var(--mut)}.pers b{color:var(--ink);font-weight:700}.pers .linha-bt{margin-top:8px}
+.pers .retrato{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:2px solid var(--c,#5fd6ff)}
+.mini-bt{min-height:36px;padding:0 12px;font-size:13px}
+/* agentes: grade de cartões com o avatar ao fundo (modelo do Figma) */
+.ag-barra{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:0 0 22px}
+.ag-busca{display:flex;align-items:center;gap:10px;flex:1 1 280px;max-width:440px;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--lin);background:var(--pan2)}
+.ag-busca svg{width:18px;height:18px;color:var(--mut);flex:none}
+.ag-busca input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:15px}
+.ag-busca:focus-within{border-color:var(--hid)}
+.ag-tipos{display:flex;gap:8px;flex-wrap:wrap}
+.tipo-bt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border-radius:12px;border:1px solid var(--lin);background:var(--pan);color:var(--mut);font-weight:700;font-size:13.5px;cursor:pointer}
+.tipo-bt svg{width:22px;height:22px}
+.tipo-bt:hover{color:var(--ink);border-color:var(--hid)}
+.tipo-bt[aria-pressed=true]{color:#00131c;background:var(--hid);border-color:var(--hid)}
+.ag-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.agc{position:relative;display:block;width:100%;aspect-ratio:16/10;padding:0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:#0a1119;color:#fff;text-align:left;cursor:pointer;isolation:isolate;transition:transform .15s,border-color .15s,box-shadow .15s}
+.agc:hover,.agc:focus-visible{transform:translateY(-3px);border-color:var(--c);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px var(--c),0 0 26px color-mix(in srgb,var(--c) 35%,transparent)}
+.agc:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.agc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.agc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,0) 62%,rgba(0,0,0,.6) 100%)}
+.agc-sem{position:absolute;inset:0;z-index:-2;display:grid;place-items:center;background:radial-gradient(60% 80% at 50% 70%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),linear-gradient(180deg,#0d1724,#060a10)}
+.agc-sem span{font:700 96px/1 Cinzel,serif;color:var(--c);opacity:.35;text-shadow:0 0 40px var(--c)}
+.agc-txt{position:absolute;left:14px;top:12px;right:64px}
+.agc-txt b{display:block;font:700 21px/1.15 Cinzel,serif;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.agc-txt small{display:block;font-size:12.5px;color:#d7dee8;text-shadow:0 1px 6px #000}
+.agc-tipo{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(240,246,252,.92);color:#0a1119;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.agc-tipo svg{width:24px;height:24px}
+.agc-est{position:absolute;left:12px;bottom:12px}
+.pilula{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:20px;background:rgba(61,220,132,.18);color:var(--ok);backdrop-filter:blur(6px)}
+.pilula.pausa{background:rgba(255,255,255,.12);color:#c9d2de}.pilula.esp{background:rgba(255,195,92,.2);color:#ffc35c}
+.agc.pend .agc-img,.agc.pend .agc-sem{filter:grayscale(.85) brightness(.6)}
+/* ficha do agente: ele aparece no palco 3D, como na tela de espera; os textos flutuam à esquerda */
+body.ficha[data-tela=agentes] #t-agentes{background:none;padding:0;overflow:hidden}
+.ficha{position:absolute;inset:0;overflow:hidden}
+.ficha::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(2,4,8,.9) 0%,rgba(2,4,8,.72) 34%,rgba(2,4,8,.1) 60%,rgba(2,4,8,0) 100%)}
+.ficha-esq{position:absolute;left:clamp(18px,3.4vw,48px);top:22px;bottom:22px;width:min(470px,52%);overflow:auto;padding-right:8px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.ficha-nome{margin:10px 0 2px;font:700 clamp(36px,4.6vw,58px)/1.05 Cinzel,serif;color:#fff}
+.ficha-por{margin:0 0 16px;color:#c9d2de;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.ficha-desc{font-size:15.5px;line-height:1.6;color:#e3e8ef;margin:0 0 14px}
+.ficha .gasto{color:#b9c3d0}
+.ficha .pers{border-top-color:rgba(255,255,255,.12);color:#b9c3d0}
+.ficha-dir{position:absolute;right:clamp(18px,3vw,40px);top:22px;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.ficha-tipo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:14px;color:#fff;text-shadow:0 1px 8px #000}
+.ficha-tipo i{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;background:rgba(240,246,252,.92);color:#0a1119}
+.ficha-tipo i svg{width:32px;height:32px}
+.ficha-modelo{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px;font-weight:700;color:#c9d2de;text-shadow:0 1px 6px #000}
+.ficha-modelo select{min-width:230px}
+@media(max-width:760px){.ficha::before{background:rgba(2,4,8,.78)}.ficha-esq{width:auto;right:18px;top:150px}.ficha-dir{top:14px}}
+/* diálogo */
+dialog{border:1px solid var(--lin);border-radius:18px;background:#0a1119;color:var(--ink);padding:0;width:min(760px,calc(100% - 28px));max-height:calc(100% - 40px)}
+dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
+.dlg-c{padding:24px}
+.dlg-c h2{font:700 22px Cinzel,serif;margin-bottom:4px}
+.dlg-c .sub{color:var(--mut);font-size:14px;margin:0 0 18px}
+.duas{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+@media(max-width:640px){.duas{grid-template-columns:1fr}}
+.caixa{border:1px solid var(--lin);border-radius:12px;padding:14px;background:var(--pan2)}
+.caixa h3{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.fatos{list-style:none;margin:0;padding:0;font-size:14px}
+.fatos li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06)}
+.fatos li:first-child{border-top:0}.fatos li span:first-child{color:var(--mut)}
+.fatos li span:last-child{text-align:right;font-weight:700}
+.alerta{color:#ffd48a}.okc{color:var(--ok)}
+.opiniao{font-size:14px;margin:0}
+.dlg-rod{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.hist{list-style:none;margin:0;padding:0;max-height:60vh;overflow:auto}
+.hist li{padding:10px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px}.hist li b{color:var(--hid);margin-right:8px}
+/* rank */
+.podio{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin:10px 0 28px;flex-wrap:wrap}
+.lugar{width:170px;text-align:center}
+.medalha{width:74px;height:74px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font:700 30px Cinzel,serif;color:#00131c;background:var(--c);box-shadow:0 0 26px var(--c)}
+.lugar b{display:block;font:700 18px Cinzel,serif}.lugar small{color:var(--mut)}
+.degrau{margin-top:10px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,rgba(95,214,255,.22),rgba(95,214,255,.04));border:1px solid var(--lin);border-bottom:0;display:grid;place-items:center;font:700 32px Cinzel,serif;color:var(--hid)}
+/* configurações */
+.cfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start}
+.cfg h3{margin:0 0 4px;font-size:17px}.cfg .card>p{color:var(--mut);font-size:14px;margin:0 0 14px}
+.campo{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:14px;font-weight:600}
+.campo input[type=password]{min-height:44px;border-radius:10px;border:1px solid var(--lin);background:var(--pan2);padding:0 12px}
+.campo input:disabled{opacity:.6}
+.lim{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:10px;font-size:14px;margin-bottom:6px}
+.lim input{accent-color:var(--hid)}.lim output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;min-height:44px}
+.toggle input{width:20px;height:20px;accent-color:var(--hid)}
+.cofre{list-style:none;margin:0;padding:0}.cofre li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px}
+#t-hab{padding:0;overflow:hidden}#t-hab iframe{border:0;width:100%;height:100%;display:block;background:#000}
+@media(max-width:820px){.col{width:44%}.col.esq{left:2%}.col.dir{right:2%}.ceo-topo h1{font-size:24px}}
+@media(max-width:620px){:root{--lw:60px}body.aberto{--lw:190px}.lado{padding:10px 6px}.nav{padding:0 10px}.nav svg{width:24px;height:24px}.logo{padding-left:8px}
+ .col{top:auto;bottom:150px;width:auto;left:12px!important;right:12px!important;justify-content:flex-end;gap:8px}.col.dir{bottom:auto;top:90px}.bolha.velha{display:none}
+ #palco.mini{width:96px;height:96px;right:12px;bottom:12px}#miniRot{display:none}.sug button:nth-child(n+3){display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/","@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.4.0/lib/three-vrm.module.min.js","@pixiv/three-vrm-animation":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm-animation@3.4.0/lib/three-vrm-animation.module.min.js"}}</script>
+</head><body data-tela="ceo">
+<nav class="lado" aria-label="Telas da Hidra">
+  <button class="logo" id="bLogo" type="button" aria-label="Modo de espera" title="Modo de espera"><b aria-hidden="true">H</b><span aria-hidden="true">HIDRA</span></button>
+  <button class="nav" data-t="ceo" aria-current="page" title="Diretor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 21c0-4.4 3.4-7.4 7.5-7.4s7.5 3 7.5 7.4"/><path d="M9.5 17.5h5v3h-5z"/></svg><span>Diretor</span></button>
+  <button class="nav" data-t="news" title="NEWs / REG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4" width="15" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M8 9.5l1 1 2-2M13 9.5h4M8 14l1 1 2-2M13 14h4M8 18h9"/></svg><span>NEWs / REG</span><i class="badge" id="badgeNews" hidden>0</i></button>
+  <button class="nav" data-t="graf" title="Gráficos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 18v-3M9 18v-6M13 18v-4M17 18v-8"/><path d="M4 11l5-5 4 3 7-6"/><path d="M15.5 3H20v4.5"/></svg><span>Gráficos</span></button>
+  <button class="nav" data-t="agentes" title="Agentes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/><path d="M10 13.5c0-1.4 1-2.5 2-3.5 1 1 2 2.1 2 3.5"/></svg><span>Agentes</span><i class="badge" id="badgeAg" hidden>0</i></button>
+  <button class="nav" data-t="hab" title="Habitats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c-4.2 0-7 3.6-7 8.3V21h14V10.8c0-4.7-2.8-8.3-7-8.3z"/><path d="M8.8 13c0-2.4 1.4-4.3 3.2-4.3s3.2 1.9 3.2 4.3v2.6H8.8z"/><path d="M9 21v-2.5M15 21v-2.5"/></svg><span>Habitats</span></button>
+  <button class="nav" data-t="rank" title="Gain Rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 21h19"/><path d="M8.7 21V12h6.6v9M2.5 21v-5.5h6.2M15.3 21v-3.8h6.2"/><path d="M12 2.8l1.1 2.2 2.4.3-1.8 1.7.5 2.4L12 8.2l-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"/></svg><span>Gain Rank</span></button>
+  <button class="nav" data-t="cfg" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg><span>Configurações</span></button>
+  <button class="rec" id="bRec" aria-label="Mostrar nomes das telas" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6l6 6-6 6M5 6l6 6-6 6"/></svg></button>
+</nav>
+<div id="palco" class="cheio" role="img" aria-label="Palco 3D com o personagem do Diretor"><div class="palco-msg" id="palcoMsg">Acendendo o palco…</div></div>
+<div id="miniRot" hidden><b>Diretor</b><span id="miniEst">pronto</span></div>
+<main>
+<section id="t-ceo" class="tela" aria-label="Chat com o Diretor">
+  <header class="ceo-topo">
+    <div><button class="voltar" id="bVoltaConv" type="button" hidden>← Diretor</button><h1 id="convNome">Diretor</h1><p><span class="pt" id="ceoEst">pronto</span><span id="convSub"> · CEO da Hidra · respostas de exemplo</span></p></div>
+    <div class="acoes"><button class="bt" id="bHist">Histórico</button><label class="bt">Trocar personagem<input class="fVrm" type="file" accept=".vrm"></label></div>
+  </header>
+  <div class="espera-info" aria-hidden="true"><div class="rel" id="relogio">--:--</div><p id="esperaTxt"></p></div>
+  <div class="col esq" id="colCeo" aria-live="polite"></div>
+  <div class="col dir" id="colEu"></div>
+  <div class="sem-vrm" id="semVrm" hidden><h2>Dê um corpo ao Diretor</h2><p>Escolha um personagem .vrm (do VRoid Studio, por exemplo). Ele abre e fica salvo só neste navegador.</p><label class="bt pri">Escolher .vrm<input class="fVrm" type="file" accept=".vrm"></label></div>
+  <div class="rodape">
+    <div class="sug" id="sug"></div>
+    <form class="busca" id="fChat" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <input id="iChat" placeholder="Fale com o Diretor ou peça uma tela…" aria-label="Mensagem para o Diretor" maxlength="400">
+      <button aria-label="Enviar mensagem"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form>
+  </div>
+</section>
+<section id="t-news" class="tela pag" hidden>
+  <header class="cab"><div><h1>NEWs / REG</h1><p>Notícias e registros que os agentes publicam · dados de exemplo</p></div>
+    <div class="linha-bt"><div class="seg" id="fTipo" role="group" aria-label="Tipo"><button aria-pressed="true" data-v="">Tudo</button><button aria-pressed="false" data-v="Notícia">Notícias</button><button aria-pressed="false" data-v="Registro">Registros</button></div>
+    <select class="sel" id="fAg" aria-label="Filtrar por agente"></select></div></header>
+  <div class="tabela-w"><table class="tab"><thead><tr><th>Hora</th><th>Agente</th><th>Tipo</th><th>Ativo</th><th>Importância</th><th>O que aconteceu</th></tr></thead><tbody id="tbNews"></tbody></table></div>
+</section>
+<section id="t-graf" class="tela pag" hidden>
+  <header class="cab"><div><h1>Gráficos Operáveis</h1><p>Cada agente publica os próprios gráficos, com as marcações dele · preços simulados</p></div></header>
+  <div id="grade" class="grade"></div>
+  <div id="det" class="det" hidden>
+    <canvas id="cvDet" aria-label="Gráfico de candles"></canvas>
+    <div class="det-topo"><button class="voltar" id="bVolta" aria-label="Voltar para todos os gráficos">←</button><div class="tfs" id="tfs" role="group" aria-label="Tempo gráfico"></div><span class="tit" id="detNome"></span><span class="ag" id="detAg"></span></div>
+    <div class="ohlc" id="ohlc" aria-live="off"></div>
+    <div class="det-info" id="detInfo"></div>
+    <p class="det-nota" id="detNota"></p>
+  </div>
+</section>
+<section id="t-agentes" class="tela pag" hidden>
+  <div id="agGrade">
+    <header class="cab"><div><h1>Agentes</h1><p>Carcaças que usam a chama da Hidra. Nenhum agente roda antes da sua aprovação.</p></div></header>
+    <div class="ag-barra">
+      <label class="ag-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="agBusca" type="search" placeholder="Buscar por nome, autor ou função" aria-label="Buscar agentes" autocomplete="off"></label>
+      <div class="ag-tipos" id="agTipos" role="group" aria-label="Filtrar por tipo de agente"></div>
+    </div>
+    <div class="ag-grade" id="agCards"></div>
+    <p class="nota" id="agVazio" hidden>Nenhum agente com esse filtro.</p>
+  </div>
+  <div id="ficha" class="ficha" hidden></div>
+</section>
+<section id="t-hab" class="tela" hidden></section>
+<section id="t-rank" class="tela pag" hidden>
+  <header class="cab"><div><h1>Gain Rank</h1><p>Métricas medidas pela própria base em conta demo ou backtest · números de exemplo</p></div></header>
+  <div class="podio" id="podio"></div>
+  <div class="tabela-w"><table class="tab" id="tbRank"><thead><tr><th>#</th><th>Agente</th><th><button data-o="res">Resultado</button></th><th><button data-o="dd">Drawdown máx.</button></th><th><button data-o="ac">Acerto</button></th><th><button data-o="ops">Operações</button></th><th>Período</th><th>Fonte</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section id="t-cfg" class="tela pag" hidden>
+  <header class="cab"><div><h1>Configurações</h1><p>A chave, o cofre e o jeito que a Hidra roda no seu computador</p></div></header>
+  <div class="cfg">
+    <div class="card"><h3>Chave da LLM (a chama)</h3><p>Fica num único lugar e nunca vai para os agentes: eles pedem as chamadas à base.</p>
+      <label class="campo">Chave da OpenRouter<input type="password" disabled placeholder="sk-or-… · disponível na versão desktop"></label>
+      <p class="nota">Neste protótipo não existe campo ativo: nenhuma chave é pedida, guardada ou enviada.</p></div>
+    <div class="card"><h3>Cofre de segredos</h3><p>Senhas coladas no chat viram variáveis. O valor fica criptografado no seu computador; chat, logs e modelo só veem o nome.</p>
+      <ul class="cofre" id="cofre"></ul></div>
+    <div class="card"><h3>Personagem do Diretor</h3><p>Qualquer .vrm do VRoid Studio. Fica salvo só neste navegador.</p>
+      <div class="linha-bt"><label class="bt">Escolher .vrm<input class="fVrm" type="file" accept=".vrm"></label><button class="bt" id="bEsq">Esquecer personagem</button></div><p class="nota" id="vrmInfo"></p></div>
+    <div class="card"><h3>Movimentos (mocap)</h3><p>Animações prontas deixam os personagens mais naturais. Aceita .glb, .fbx (Mixamo) e .vrma. Sugestão gratuita e livre (CC0): Universal Animation Library, da Quaternius, versão Standard em GLB. Fica salvo só neste navegador.</p>
+      <div class="linha-bt"><label class="bt">Adicionar movimentos<input id="fMov" type="file" accept=".glb,.gltf,.fbx,.vrma" multiple></label><button class="bt" id="bMovEsq">Esquecer movimentos</button></div><p class="nota" id="movInfo">Sem movimentos carregados: usando a animação própria do app.</p></div>
+    <div class="card"><h3>Desempenho</h3><p>O modo trading leve desliga os efeitos para não disputar a placa de vídeo com o MetaTrader.</p>
+      <label class="campo">Qualidade gráfica<select class="sel" id="qual"><option value="baixa">Leve</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
+      <label class="toggle"><input type="checkbox" id="tLeve">Modo trading leve</label>
+      <label class="campo">Modo espera do chat depois de<select class="sel" id="selEsp"><option value="10">10 segundos (para testar)</option><option value="60">1 minuto</option><option value="300">5 minutos</option><option value="0">Nunca</option></select></label></div>
+    <div class="card"><h3>Limite de gasto por agente</h3><p>Ao chegar no limite do dia o agente pausa sozinho e o Diretor avisa.</p><div id="limites"></div></div>
+  </div>
+</section>
+</main>
+<dialog id="dlgConf" aria-labelledby="dcTit"><div class="dlg-c" id="dcCorpo"></div></dialog>
+<dialog id="dlgHist" aria-labelledby="dhTit"><div class="dlg-c"><h2 id="dhTit">Histórico da conversa</h2><p class="sub">Segredos aparecem só como nome de variável.</p><ul class="hist" id="histLista"></ul><div class="dlg-rod"><button class="bt" id="bFechaHist">Fechar</button></div></div></dialog>
+
+<!-- base comum de gráfico e operações: o mesmo arquivo que os agentes da comunidade usam (ver sdk/LEIA-ME.md) -->
+<script src="sdk/hidra-grafico.js"></script>
+<script type="module">
+/* ---------- Interface (sem dependências externas) ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const emit=(n,d)=>dispatchEvent(new CustomEvent('hidra:'+n,{detail:d}));
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+const AG={
+ ceo:{nome:'Diretor',cat:'CEO · núcleo da base',cor:'#5fd6ff',tarefa:'coordenando a equipe'},
+ trade:{nome:'Mobdick',cat:'Day e swing trade · B3 via MT5',cor:'#3ddc84',tarefa:'analisando WIN 5m'},
+ news:{nome:'Arauto',cat:'Notícias e registros',cor:'#ffc35c',tarefa:'lendo fontes'},
+ cripto:{nome:'Neon',cat:'Cripto · Binance e Solana',cor:'#ff4fd8',tarefa:'medindo liquidez'},
+ pesq:{nome:'Lupa',cat:'Pesquisa e backtest',cor:'#a99eff',tarefa:'rodando backtest'},
+ risco:{nome:'Sentinela',cat:'Gestão de risco',cor:'#ff7a70',tarefa:'vigiando a exposição'},
+ macro:{nome:'Magma',cat:'Macroeconomia',cor:'#ff9a45',tarefa:'lendo a agenda econômica'}};
+const MANIF={
+ ceo:{ver:'0.1.0',autor:'Projeto Hidra (oficial)',ass:true,perm:[['MT5','não'],['Internet','não'],['Cofre','não'],['Operar ao vivo','não']],lim:'US$ 2,00 / dia'},
+ trade:{ver:'0.3.2',autor:'Projeto Hidra (oficial)',ass:true,perm:[['MT5','somente leitura'],['Internet','não'],['Cofre','não'],['Operar ao vivo','não']],lim:'US$ 1,00 / dia'},
+ news:{ver:'0.2.0',autor:'Projeto Hidra (oficial)',ass:true,perm:[['MT5','não'],['Internet','3 sites de notícias'],['Cofre','não'],['Operar ao vivo','não']],lim:'US$ 0,50 / dia'},
+ cripto:{ver:'0.1.4',autor:'Projeto Hidra (oficial)',ass:true,perm:[['MT5','não'],['Internet','api.binance.com, api.jup.ag',1],['Cofre','BINANCE_API_KEY',1],['Operar ao vivo','não']],lim:'US$ 1,00 / dia',
+  op:'Agente oficial e assinado. Pede só a API pública da Binance e da Jupiter e uma variável do cofre, que ele usa por nome. Não opera ao vivo. Recomendo aprovar.'},
+ pesq:{ver:'0.2.1',autor:'Projeto Hidra (oficial)',ass:true,perm:[['MT5','somente leitura'],['Internet','não'],['Cofre','não'],['Operar ao vivo','não']],lim:'US$ 1,50 / dia',
+  op:'Agente oficial e assinado. Só lê o histórico do MT5 para rodar backtests. Não usa internet nem o cofre. Risco baixo.'},
+ risco:{ver:'0.1.0',autor:'Projeto Hidra (oficial)',ass:true,perm:[['MT5','somente leitura'],['Internet','não'],['Cofre','não'],['Operar ao vivo','não']],lim:'US$ 0,50 / dia',
+  op:'Agente oficial e assinado. Lê posições e saldo do MT5 para medir exposição e drawdown. Não envia ordens. Risco baixo.'},
+ macro:{ver:'0.0.7',autor:'comunidade: @tradermagma',ass:false,perm:[['MT5','não'],['Internet','qualquer site',1],['Cofre','não'],['Operar ao vivo','não']],lim:'US$ 3,00 / dia',
+  op:'Atenção: agente da comunidade, sem assinatura, e pede internet sem restrição de domínio. O código dele pode mudar sem aviso. Sugiro recusar ou aprovar só depois de revisar o repositório.'}};
+const LS='hidra-app-v1',MUNDO='hidra-mundo-v1',FILA='hidra-fila';
+const st=Object.assign({inst:['ceo','trade','news'],pausa:[],esperaS:300,lim:{},leve:false,vrmAg:{}},(()=>{try{return JSON.parse(localStorage.getItem(LS))||{};}catch(e){return {};}})());
+const salvar=()=>{try{localStorage.setItem(LS,JSON.stringify(st));}catch(e){}};
+function instalados(){const s=new Set(st.inst);try{const m=JSON.parse(localStorage.getItem(MUNDO));if(Array.isArray(m))m.forEach(i=>{if(AG[i.k])s.add(i.k);});}catch(e){}return s;}
+const ativo=k=>instalados().has(k)&&!st.pausa.includes(k);
+const agTag=k=>{const s=el('span','ag');s.style.setProperty('--c',AG[k].cor);s.append(el('i'),AG[k].nome);return s;};
+
+/* ---------- Navegação ---------- */
+const TELAS=['ceo','news','graf','agentes','hab','rank','cfg'];let tela='ceo',ficha=null;/* ficha = agente aberto na tela de Agentes */
+const palco=$('#palco'),miniRot=$('#miniRot');
+function ir(t,manterConversa){if(!TELAS.includes(t))return;if(t==='ceo'&&!manterConversa&&conversa!=='ceo'){conversa='ceo';msgs=CONV.ceo;}if(t==='ceo')montarConversa();if(t!=='ceo'&&espera)sairEspera(false);tela=t;document.body.dataset.tela=t;ficha=null;document.body.classList.remove('ficha');
+ TELAS.forEach(x=>{$('#t-'+x).hidden=x!==t;});$$('.nav').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(t==='news'){naoLidas=0;badges();renderNews();}
+ if(t==='graf')renderGrade();if(t==='agentes')renderAgentes();if(t==='rank')renderRank();if(t==='cfg')renderCfg();
+ if(t==='hab'&&!$('#t-hab iframe')){const f=el('iframe');f.title='Mundo dos habitats';f.src='mundo.html';$('#t-hab').append(f);}
+ atualizarPalco();emit('tela',{t});ultimo=performance.now();if(t==='ceo')setTimeout(()=>$('#iChat').focus({preventScroll:true}),50);}
+$$('.nav').forEach(b=>b.onclick=()=>ir(b.dataset.t));
+/* o palco 3D fica cheio no chat, atrás do gráfico aberto e na ficha do agente; pequeno no canto nas outras telas */
+function atualizarPalco(){const g=tela==='graf'&&det,f=tela==='agentes'&&ficha;palco.className=tela==='ceo'||g||f?'cheio':tela==='hab'?'oculto':'mini';miniRot.hidden=palco.className!=='mini';
+ palco.setAttribute('aria-label','Palco 3D com o personagem do '+AG[g?det.g.k:f?ficha:tela==='ceo'?conversa:'ceo'].nome);
+ emit('det',{on:!!g,cor:g?AG[det.g.k].cor:null,k:g?det.g.k:null});emit('ficha',{on:!!f,k:f||null,cor:f?AG[f].cor:null});emit('conversa',{k:tela==='ceo'?conversa:null,cor:AG[conversa].cor});/* por último: depois de det/ficha soltarem o personagem do agente */
+ if(g)notaDet();}
+/* rodapé do gráfico: diz quem está ao fundo e deixa trocar o personagem do agente dali mesmo */
+function notaDet(){const k=det.g.k,a=AG[k],n=$('#detNota');n.replaceChildren('Roda do mouse para zoom · arraste para mover · posição e resultado simulados · '+(st.vrmAg[k]?'ao fundo: '+a.nome+' ':'ao fundo: holograma do '+a.nome+' (ainda sem personagem) '));
+ const lb=el('label','det-vrm',st.vrmAg[k]?'Trocar personagem':'Escolher personagem .vrm'),inp=el('input');inp.type='file';inp.accept='.vrm';inp.setAttribute('aria-label','Escolher personagem .vrm do '+a.nome);lb.append(inp);
+ inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;lb.firstChild.textContent='abrindo '+f.name+'…';emit('vrm-agente-arquivo',{k,buf:await f.arrayBuffer(),nome:f.name});};n.append(lb);}
+palco.addEventListener('click',()=>{if(tela!=='ceo')ir('ceo');});
+$('#bRec').onclick=()=>{const a=document.body.classList.toggle('aberto');$('#bRec').setAttribute('aria-expanded',a);$('#bRec').setAttribute('aria-label',a?'Esconder nomes das telas':'Mostrar nomes das telas');};
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d||!AG[d.k])return;
+ if(d.hidra==='instalado'&&!st.inst.includes(d.k)){st.inst.push(d.k);salvar();badges();}
+ if(d.hidra==='pedir'&&!instalados().has(d.k)){ir('agentes');confianca(d.k);}});
+
+/* ---------- Chat do Diretor ---------- */
+/* uma conversa por agente: 'ceo' = Diretor; as outras abrem pelo botão Conversar da ficha */
+const CONV={ceo:[]},cofre=[];let conversa='ceo',msgs=CONV.ceo,ceoEst='pronto',fila=Promise.resolve(),digitandoAte=0;
+const EST={pronto:'pronto',ouvindo:'ouvindo…',pensando:'pensando…',falando:'falando'};
+function estado(v){ceoEst=v;$('#ceoEst').textContent=EST[v];$('#miniEst').textContent=EST[v];emit('estado',{v});}
+const ACAO={graf:'Abrir Gráficos',news:'Abrir NEWs / REG',agentes:'Abrir Agentes',rank:'Abrir Gain Rank',hab:'Abrir Habitats',cfg:'Abrir Configurações'};
+function comVars(p,txt){txt.split(/(\{\{[A-Z_0-9]+\}\})/).forEach(parte=>{const m=parte.match(/^\{\{([A-Z_0-9]+)\}\}$/);p.append(m?el('span','var',m[1]):parte);});}
+function bolha(m){const a=el('article','bolha '+m.de);if(m.de==='ceo')a.append(el('b',null,AG[m.quem||'ceo'].nome));const p=el('p');a.append(p);m.p=p;m.a=a;
+ if(m.de==='eu'||m.pronto)comVars(p,m.txt);if(m.acao&&m.pronto)botaoAcao(m);return a;}
+function botaoAcao(m){if(m.a.querySelector('.ir'))return;const b=el('button','ir',ACAO[m.acao]+' →');b.onclick=()=>ir(m.acao);m.a.append(b);}
+function desenharCols(){for(const [de,col] of [['ceo',$('#colCeo')],['eu',$('#colEu')]]){const ult=msgs.filter(m=>m.de===de).slice(-2);col.replaceChildren(...ult.map((m,i)=>{const a=m.a||bolha(m);a.classList.toggle('velha',i<ult.length-1);return a;}));}}
+function falar(txt,acao,quem=conversa){const lista=CONV[quem];fila=fila.then(()=>new Promise(res=>{const aqui=()=>lista===msgs;if(aqui())estado('pensando');setTimeout(()=>{const m={de:'ceo',quem,txt,acao,pronto:false};lista.push(m);bolha(m);if(aqui()){desenharCols();estado('falando');}
+ let i=0;const passo=()=>{i=Math.min(txt.length,i+2);m.p.textContent=txt.slice(0,i);if(i<txt.length){setTimeout(passo,38);}else{m.p.textContent='';comVars(m.p,txt);m.pronto=true;if(acao)botaoAcao(m);estado('pronto');ultimo=performance.now();res();}};passo();},650+Math.random()*500);}));return fila;}
+function filtrar(txt){const nomes=[];const novo=n=>{const nome=n+'_'+(cofre.length+nomes.length+1);nomes.push(nome);return '{{'+nome+'}}';};
+ let out=txt.replace(/\bsk-[A-Za-z0-9_-]{10,}/g,()=>novo('CHAVE'));
+ out=out.replace(/\b(senha|password|token|pin)(\s*(?:é|e|:|=)?\s*)([^\s{]{3,})/gi,(m,a,b)=>a+b+novo('SENHA'));
+ nomes.forEach(n=>cofre.push(n));return{out,nomes};}
+function achaAgente(t){return Object.keys(AG).find(k=>k!=='ceo'&&t.includes(AG[k].nome.toLowerCase()));}
+const FALA_AG={trade:'Mobdick: no WIN 5m o preço está entre o suporte e a resistência que marquei. As duas faixas estão no gráfico.',news:'Arauto: hoje registrei a agenda do dia e duas mudanças de cenário. O mais importante está no topo da tabela.',cripto:'Neon: o livro de ofertas do BTC está equilibrado e a liquidez na Solana subiu desde cedo.',pesq:'Lupa: o último backtest terminou. Mando o relatório quando você abrir o Gain Rank.',risco:'Sentinela: a exposição está dentro do limite que você definiu.',macro:'Magma: a agenda econômica de hoje está carregada à tarde.'};
+const ACAO_AG={trade:'graf',news:'news',cripto:'graf',pesq:'rank',risco:'agentes',macro:'news'};
+function responder(txt,nomes){const t=txt.toLowerCase();
+ if(nomes.length)return falar('Guardei '+nomes.map(n=>'{{'+n+'}}').join(' e ')+' no cofre local, criptografado. Daqui pra frente o chat, os logs e o modelo só veem o nome da variável; o valor nunca sai do seu computador.','cfg');
+ const k=achaAgente(t);
+ if(k){if(!instalados().has(k))return falar('O '+AG[k].nome+' ainda não está instalado. Ele está na pasta agentes/ esperando a sua aprovação.','agentes');
+  if(st.pausa.includes(k))return falar('O '+AG[k].nome+' está pausado. Reative na tela de Agentes e eu passo o pedido a ele.','agentes');
+  emit('acao',{v:'feliz'});return falar('Encaminhei para o '+AG[k].nome+'.\n'+FALA_AG[k],ACAO_AG[k]);}
+ if(/\b(oi|olá|ola|bom dia|boa tarde|boa noite|e aí|eai|salve)\b/.test(t)){emit('acao',{v:'aceno'});return falar('Olá! Estou aqui coordenando a equipe. Posso abrir uma tela, chamar um agente ou guardar um segredo no cofre.');}
+ if(/espera|descans|dorm|passear|dar uma volta/.test(t))return falar('Vou dar uma volta pelo salão. É só escrever quando precisar de mim.').then(()=>setTimeout(entrarEspera,900));
+ if(/agente|instal|plugin|equipe|time/.test(t)){const at=[...instalados()].filter(x=>x!=='ceo'&&!st.pausa.includes(x)).map(x=>AG[x].nome),pend=Object.keys(AG).filter(x=>!instalados().has(x)).length;
+  return falar('Hoje temos '+at.length+' agentes ativos além de mim: '+(at.join(', ')||'nenhum')+'. '+(pend?'Detectei '+pend+' na pasta agentes/ aguardando sua aprovação.':'Todos os agentes da pasta já foram aprovados.'),'agentes');}
+ if(/gr[aá]fico|win|petr|btc|sol\b|candle|mercado|cota|pre[cç]o/.test(t))return falar('O Mobdick e o Neon publicam gráficos com as marcações deles. Na tela cheia você troca o tempo gráfico de 1 minuto a 1 ano.','graf');
+ if(/not[ií]cia|news|registro|\breg\b|aconteceu|novidade/.test(t)){const top=NEWS.find(n=>n.imp===3)||NEWS[0];return falar('O Arauto e os outros agentes registraram '+NEWS.length+' itens hoje. O mais importante: '+top.txt+'.','news');}
+ if(/rank|ganho|desempenho|lidera|melhor/.test(t))return falar('No Gain Rank quem lidera é o Mobdick: +6,8% em 30 dias de conta demo, com drawdown máximo de 3,1%. São números de exemplo.','rank');
+ if(/habitat|mundo|quarto|3d|mapa/.test(t))return falar('Cada agente aprovado acende um habitat no mundo. Lá você arrasta os espaços e anda com WASD.','hab');
+ if(/chave|openrouter|config|modelo|llm|gasto|limite/.test(t))return falar('A chave da OpenRouter fica num único lugar, em Configurações. Os agentes nunca recebem a chave: eles me pedem as chamadas, e cada um tem um limite de gasto por dia.','cfg');
+ if(/quem [ée] voc|o que voc[eê] faz|ajuda|help|como funciona/.test(t))return falar('Sou o Diretor, o agente CEO da base. Leio os agentes novos e pergunto se você confia neles, divido as tarefas e junto as respostas. Tente: "quem está na equipe?", "abrir o gráfico do WIN" ou "@Mobdick como está o WIN?".');
+ return falar('Anotado. Neste protótipo eu respondo com frases prontas; na versão real sua mensagem passa pelo filtro de segredos e vai para o modelo que você escolher na OpenRouter.');}
+function enviar(txt){txt=txt.trim();if(!txt)return;if(espera)sairEspera(false);const {out,nomes}=filtrar(txt);msgs.push({de:'eu',txt:out});desenharCols();ultimo=performance.now();if(conversa==='ceo')responder(out,nomes);else responderAgente(conversa,out,nomes);}
+/* conversa direta com um agente: mesma tela do Diretor, com o agente no palco e o histórico só dele */
+const minusc=s=>s[0].toLowerCase()+s.slice(1);const limpa=s=>s.replace(/^[^:]+: (.)/,(x,c)=>c.toUpperCase());
+function responderAgente(k,txt,nomes){const t=txt.toLowerCase(),a=AG[k];
+ if(nomes.length)return falar('Não preciso ver segredos: guardei '+nomes.map(n=>'{{'+n+'}}').join(' e ')+' no cofre local. Eu só recebo o nome da variável; o valor nunca sai do seu computador.','cfg');
+ if(st.pausa.includes(k))return falar('Estou pausado agora. Me reative na tela de Agentes e eu volto ao trabalho.','agentes');
+ if(/\b(oi|olá|ola|bom dia|boa tarde|boa noite|e aí|eai|salve)\b/.test(t)){emit('acao',{v:'aceno'});return falar('Oi! Aqui é o '+a.nome+'. Agora estou '+minusc(a.tarefa)+'.');}
+ if(/quem [ée] voc|o que voc[eê] faz|fun[cç][aã]o|ajuda|help/.test(t))return falar(DESC[k]);
+ if(/gast|custo|limite|dinheiro|quanto/.test(t)){const m=MANIF[k],lim=st.lim[k]||parseFloat(m.lim.replace(/[^\d,]/g,'').replace(',','.'));return falar('Hoje gastei US$ '+Math.min(GASTO[k],lim).toFixed(2).replace('.',',')+' de um limite de US$ '+lim.toFixed(2).replace('.',',')+'. Quem paga as chamadas é a base, com a chave única; eu nunca vejo a chave.','cfg');}
+ if(/diretor|ceo|chefe/.test(t))return falar('O Diretor coordena a equipe e junta as respostas de todos. Para falar com ele, toque em ← Diretor no alto da tela.');
+ if(/fazendo|agora|status|como est|novidade|resum|hoje|win|btc|gr[aá]fico|not[ií]cia|risco|backtest|agenda/.test(t)){emit('acao',{v:'feliz'});return falar(limpa(FALA_AG[k]),ACAO_AG[k]);}
+ const md=(MODELOS.find(x=>x[0]===(st.modelo[k]||''))||MODELOS[0])[1];
+ return falar('Anotado. Neste protótipo eu respondo com frases prontas; na versão real sua mensagem passa pelo filtro de segredos e vai para o modelo '+(st.modelo[k]?md:'padrão da base')+', sempre pedido à base.');}
+function conversar(k){if(!AG[k]||!instalados().has(k))return;conversa=k;msgs=CONV[k]||(CONV[k]=[]);ir('ceo',true);
+ if(k!=='ceo'&&!msgs.length){emit('acao',{v:'aceno'});falar('Oi! Sou o '+AG[k].nome+'. '+(st.pausa.includes(k)?'Estou pausado no momento, mas posso responder.':'Agora estou '+minusc(AG[k].tarefa)+'.')+' Pode perguntar o que estou fazendo, o que eu faço ou quanto gastei hoje.');}}
+function montarConversa(){const k=conversa,a=AG[k],ag=k!=='ceo';document.body.classList.toggle('conv-ag',ag);
+ $('#convNome').textContent=a.nome;$('#convNome').style.color=ag?a.cor:'';$('#bVoltaConv').hidden=!ag;
+ $('#convSub').textContent=ag?' · '+tipoDe(k).nome+' · conversa direta · respostas de exemplo':' · CEO da Hidra · respostas de exemplo';
+ const i=$('#iChat');i.placeholder=ag?'Fale com o '+a.nome+'…':'Fale com o Diretor ou peça uma tela…';i.setAttribute('aria-label','Mensagem para o '+a.nome);$('#miniRot b').textContent=a.nome;
+ const sg=ag?['Oi!','O que você está fazendo?','O que você faz?','Quanto gastou hoje?','Minha senha é hidra123']:SUG;$('#sug').replaceChildren(...sg.map(s=>{const b=el('button',null,s);b.type='button';b.onclick=()=>enviar(s);return b;}));
+ desenharCols();if(ceoEst!=='pensando'&&ceoEst!=='falando')estado('pronto');}
+$('#bVoltaConv').onclick=()=>conversar('ceo');
+$('#fChat').onsubmit=e=>{e.preventDefault();const i=$('#iChat');enviar(i.value);i.value='';};
+$('#iChat').addEventListener('input',()=>{ultimo=performance.now();digitandoAte=performance.now()+1500;if(espera)sairEspera(true);if(ceoEst==='pronto')estado('ouvindo');});
+setInterval(()=>{if(ceoEst==='ouvindo'&&performance.now()>digitandoAte)estado('pronto');},500);
+const SUG=['Quem está na equipe?','Abrir o gráfico do WIN','Minha senha é hidra123','@Mobdick como está o WIN?','Quem lidera o Gain Rank?'];
+montarConversa();
+$('#bHist').onclick=()=>{$('#histLista').replaceChildren(...(msgs.length?msgs.map(m=>{const li=el('li');li.append(el('b',null,m.de==='ceo'?AG[m.quem||'ceo'].nome:'Você'));comVars(li,m.txt);return li;}):[el('li',null,'Ainda não há mensagens.')]));$('#dlgHist').showModal();};
+$('#bFechaHist').onclick=()=>$('#dlgHist').close();
+
+/* ---------- Modo espera ---------- */
+let espera=false,ultimo=performance.now(),novidadesNaEspera=0;
+function entrarEspera(){if(espera||tela!=='ceo')return;espera=true;novidadesNaEspera=0;document.body.classList.add('espera');relogio();emit('espera',{on:true});}
+function sairEspera(cumprimentar){if(!espera)return;espera=false;document.body.classList.remove('espera');emit('espera',{on:false});ultimo=performance.now();
+ if(cumprimentar){emit('acao',{v:'aceno'});if(novidadesNaEspera)falar('Bem-vindo de volta! Enquanto você estava fora entraram '+novidadesNaEspera+(novidadesNaEspera>1?' novidades':' novidade')+' em NEWs / REG.','news');}}
+function relogio(){const d=new Date();$('#relogio').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ const at=[...instalados()].filter(k=>k!=='ceo'&&!st.pausa.includes(k));$('#esperaTxt').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+' · '+at.length+' agentes trabalhando';}
+setInterval(()=>{if(espera)relogio();else if(tela==='ceo'&&st.esperaS>0&&ceoEst==='pronto'&&!$('#iChat').value&&!document.querySelector('dialog[open]')&&performance.now()-ultimo>st.esperaS*1000)entrarEspera();},1000);
+/* ícone H: liga o modo espera na hora (de qualquer tela); clicado de novo, volta ao chat */
+$('#bLogo').onclick=e=>{e.stopPropagation();if(espera){sairEspera(true);return;}if(tela!=='ceo')ir('ceo');$('#iChat').blur();entrarEspera();};
+addEventListener('keydown',e=>{if(espera&&!e.ctrlKey&&!e.metaKey){sairEspera(true);if(e.key.length===1&&document.activeElement!==$('#iChat'))$('#iChat').focus();}});
+addEventListener('pointerdown',()=>{if(espera)sairEspera(true);});
+
+/* ---------- NEWs / REG ---------- */
+const NEWS=[
+ {h:'09:41',k:'trade',tipo:'Registro',ativo:'WIN 5m',imp:2,txt:'Zona de suporte marcada no gráfico após três toques'},
+ {h:'09:30',k:'news',tipo:'Notícia',ativo:'IBOV',imp:3,txt:'Abertura com volume acima da média dos últimos 10 pregões'},
+ {h:'09:12',k:'news',tipo:'Notícia',ativo:'USDBRL',imp:2,txt:'Dólar abre em alta frente ao real na agenda simulada'},
+ {h:'09:05',k:'trade',tipo:'Registro',ativo:'WIN 5m',imp:1,txt:'Indicadores recalculados: EMA 20, VWAP e ATR'},
+ {h:'09:00',k:'ceo',tipo:'Registro',ativo:'—',imp:1,txt:'Equipe acordada; tarefas do dia distribuídas'},
+ {h:'08:52',k:'news',tipo:'Notícia',ativo:'DI1F27',imp:2,txt:'Agenda do dia com dado de inflação às 9h e leilão do Tesouro às 11h'},
+ {h:'08:40',k:'news',tipo:'Notícia',ativo:'PETR4',imp:1,txt:'Petróleo sobe no pré-mercado internacional'},
+ {h:'08:31',k:'trade',tipo:'Registro',ativo:'PETR4 1D',imp:1,txt:'Resistência diária atualizada com o fechamento de ontem'}];
+const NOVAS=[['trade','Registro','WIN 5m',2,'Preço testou a resistência e recuou'],['news','Notícia','IBOV',2,'Setor bancário puxa o índice para cima'],['trade','Registro','WIN 5m',1,'ATR subiu 12% na última hora'],['news','Notícia','USDBRL',3,'Dólar inverte e passa a cair após declaração do BC'],['cripto','Registro','BTCUSDT',2,'Liquidez caiu no livro da Binance'],['risco','Registro','—',2,'Exposição chegou a 60% do limite diário'],['pesq','Registro','WIN',1,'Backtest de 90 dias concluído'],['macro','Notícia','DI1F27',2,'Curva de juros abre na ponta longa']];
+let naoLidas=0,filtroTipo='',filtroAg='';
+const NOVO=new WeakSet();
+function renderNews(){const sel=$('#fAg'),v=sel.value;sel.replaceChildren(el('option',null,'Todos os agentes'),...[...instalados()].map(k=>{const o=el('option',null,AG[k].nome);o.value=k;return o;}));sel.firstChild.value='';sel.value=v;
+ $('#tbNews').replaceChildren(...NEWS.filter(n=>(!filtroTipo||n.tipo===filtroTipo)&&(!filtroAg||n.k===filtroAg)).map(n=>{const tr=el('tr');if(NOVO.has(n)){tr.className='novo';NOVO.delete(n);}
+  const td=(c,cls)=>{const x=el('td',cls);x.append(c);return x;};const imp=el('span','imp');imp.setAttribute('aria-label','importância '+n.imp+' de 3');imp.append('●'.repeat(n.imp),Object.assign(el('span'),{textContent:'●'.repeat(3-n.imp)}));
+  tr.append(td(n.h,'num'),td(agTag(n.k)),td(el('span','tipo',n.tipo)),td(n.ativo),td(imp),td(n.txt));return tr;}));}
+$$('#fTipo button').forEach(b=>b.onclick=()=>{filtroTipo=b.dataset.v;$$('#fTipo button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderNews();});
+$('#fAg').onchange=e=>{filtroAg=e.target.value;renderNews();};
+setInterval(()=>{const pos=NOVAS.filter(n=>ativo(n[0]));if(!pos.length)return;const n=pos[Math.random()*pos.length|0],d=new Date();
+ const item={h:d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),k:n[0],tipo:n[1],ativo:n[2],imp:n[3],txt:n[4]};NEWS.unshift(item);NOVO.add(item);if(NEWS.length>40)NEWS.pop();
+ if(espera)novidadesNaEspera++;if(tela==='news')renderNews();else{naoLidas++;badges();}if(tela!=='ceo'&&tela!=='hab')emit('acao',{v:'olhar'});},22000);
+function badges(){const b=$('#badgeNews');b.hidden=!naoLidas;b.textContent=naoLidas;const p=Object.keys(AG).filter(k=>!instalados().has(k)).length,ba=$('#badgeAg');ba.hidden=!p;ba.textContent=p;}
+
+/* ---------- Gráficos ----------
+   Dados e operações passam pela base comum sdk/hidra-grafico.js (HidraGrafico), a mesma que os agentes da comunidade usam.
+   Cada gráfico = agente + símbolo + fonte de candles (contrato mínimo {t,o,h,l,c,v}); a posição vem da "mesa", por mensagens do protocolo. */
+const HG=window.HidraGrafico;
+const GRAFS=[{k:'trade',ativo:'WIN$',tf:'5m',fonte:'simulada',qtd:5,seed:11,base:128500,vol:95},{k:'trade',ativo:'PETR4',tf:'1D',fonte:'simulada',qtd:100,seed:7,base:38.4,vol:.55},{k:'cripto',ativo:'BTCUSDT',tf:'15m',fonte:'simulada',qtd:.05,seed:23,base:97000,vol:240},{k:'cripto',ativo:'SOLUSDT',tf:'1h',fonte:'simulada',qtd:20,seed:5,base:210,vol:2.2},{k:'macro',ativo:'DI1F27',tf:'1D',fonte:'simulada',qtd:10,seed:3,base:13.9,vol:.04},{k:'pesq',ativo:'WIN$ · backtest',tf:'15m',fonte:'simulada',qtd:5,seed:31,base:127800,vol:150}];
+/* especificação de cada ativo: é o que transforma pontos em dinheiro (valores do protótipo; o do DI1 é aproximado) */
+const ESPEC=Object.fromEntries([
+ {simbolo:'WIN$',nome:'Mini Índice',tick:5,valorTick:1,moeda:'BRL',unidade:'contratos'},
+ {simbolo:'WIN$ · backtest',nome:'Mini Índice (backtest)',tick:5,valorTick:1,moeda:'BRL',unidade:'contratos'},
+ {simbolo:'PETR4',tick:.01,valorTick:.01,moeda:'BRL',unidade:'ações'},
+ {simbolo:'BTCUSDT',tick:.01,valorTick:.01,moeda:'USDT',unidade:'BTC',passoQtd:.00001},
+ {simbolo:'SOLUSDT',tick:.01,valorTick:.01,moeda:'USDT',unidade:'SOL',passoQtd:.001},
+ {simbolo:'DI1F27',tick:.001,valorTick:.9,moeda:'BRL',unidade:'contratos'}].map(a=>[a.simbolo,HG.definirAtivo(a)]));
+const TFS=['1m','5m','10m','15m','30m','1h','5h','1D','1M','3M','1A'];
+const SOBE='#22b9ff',DESCE='#d94fe6';
+function rng(s){let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const gauss=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());
+const fmtP=(p,g)=>HG.formatarPreco(p,ESPEC[g.ativo]);
+const quantos=tf=>tf==='1A'?30:tf==='3M'?80:320;
+
+/* Fonte simulada do protótipo. Segue o MESMO contrato de uma fonte real (MT5, Binance, CSV…): ativo(), historico(), assinar().
+   Todos os tempos gráficos de um símbolo terminam no mesmo preço, e um único relógio por símbolo move o preço ao vivo para todos. */
+HG.registrarFonte((()=>{const ancora=new Map(),vivo=new Map(),ultimo=new Map();
+ const cfg=s=>GRAFS.find(g=>g.ativo===s);
+ function gerar(g,tf,n){const r=rng(g.seed*97+TFS.indexOf(tf)*131),vol=g.vol*Math.max(.45,1+Math.log2(HG.TEMPOS[tf]/HG.TEMPOS[g.tf])*.55);let c=g.base,dr=0;const cs=[];
+  for(let i=0;i<n;i++){dr=dr*.93+gauss(r)*.22;const o=c;c=o+(gauss(r)+dr*.7)*vol+(g.base-o)*.004;cs.push({o,h:Math.max(o,c)+Math.abs(gauss(r))*vol*.55,l:Math.min(o,c)-Math.abs(gauss(r))*vol*.55,c});}
+  return cs;}
+ function historico(s,tf,n){const g=cfg(s),esp=ESPEC[s],ms=HG.msDoTempo(tf),fim=Math.floor(Date.now()/ms)*ms;
+  if(!ancora.has(s)){const b=gerar(g,g.tf,quantos(g.tf));ancora.set(s,b[b.length-1].c);}
+  const alvo=vivo.has(s)?vivo.get(s).preco:ancora.get(s),cs=gerar(g,tf,n),d=alvo-cs[cs.length-1].c,q=v=>HG.noTick(v+d,esp);
+  const out=cs.map((x,i)=>({t:fim-(n-1-i)*ms,o:q(x.o),h:q(x.h),l:q(x.l),c:q(x.c),v:Math.round(200+Math.abs(x.c-x.o)/g.vol*900)}));
+  ultimo.set(s+'|'+tf,Object.assign({},out[out.length-1]));return out;}
+ function relogio(s){if(vivo.has(s))return vivo.get(s);const g=cfg(s),esp=ESPEC[s],r={subs:new Set(),preco:ancora.get(s)};
+  r.timer=setInterval(()=>{if(!r.subs.size)return;r.preco=HG.noTick(r.preco+gauss(Math.random)*g.vol*.08+(ancora.get(s)-r.preco)*.004,esp);const agora=Date.now();
+   r.subs.forEach(sub=>{const b=Math.floor(agora/sub.ms)*sub.ms,u=sub.ult;
+    if(b>u.t)sub.ult={t:b,o:u.c,h:Math.max(u.c,r.preco),l:Math.min(u.c,r.preco),c:r.preco,v:0};else{u.h=Math.max(u.h,r.preco);u.l=Math.min(u.l,r.preco);u.c=r.preco;}
+    sub.ult.v+=1+Math.round(Math.random()*20);sub.fn(Object.assign({},sub.ult));});},1000);
+  vivo.set(s,r);return r;}
+ return {id:'simulada',nome:'Simulador do protótipo',ativo:s=>ESPEC[s],
+  historico:async(s,tf,{n})=>historico(s,tf,n),
+  assinar(s,tf,fn){const r=relogio(s),ms=HG.msDoTempo(tf),u=ultimo.get(s+'|'+tf)||{t:Math.floor(Date.now()/ms)*ms,o:r.preco,h:r.preco,l:r.preco,c:r.preco,v:0};
+   const sub={ms,fn,ult:Object.assign({},u)};r.subs.add(sub);return()=>r.subs.delete(sub);}};})());
+
+/* séries carregadas (uma por símbolo + tempo gráfico) e assinaturas ao vivo */
+const SERIES=new Map(),ASSIN=new Map(),idS=(g,tf)=>g.ativo+'|'+tf;
+function serie(g,tf){const s=SERIES.get(idS(g,tf));if(s&&s.cs)return s;if(!s)carregar(g,tf);return null;}
+function carregar(g,tf){const id=idS(g,tf);if(SERIES.has(id))return SERIES.get(id).p;const reg={tf};SERIES.set(id,reg);
+ reg.p=HG.fonte(g.fonte).historico(g.ativo,tf,{n:quantos(tf)}).then(cs=>{if(cs.length<2)throw new Error('a fonte devolveu menos de 2 candles');
+  const k=2/21;let e=cs[0].c;reg.ema=cs.map(x=>e=x.c*k+e*(1-k));
+  const ult=cs.slice(-160),lo=ult.map(x=>x.l).sort((a,b)=>a-b),hi=ult.map(x=>x.h).sort((a,b)=>a-b),atr=cs.slice(-60).reduce((a,x)=>a+x.h-x.l,0)/Math.min(60,cs.length),fx=atr*.3;
+  const sup=lo[Math.floor(lo.length*.07)],res=hi[Math.floor(hi.length*.93)];
+  Object.assign(reg,{cs,atr,zonas:[{de:sup-fx,ate:sup+fx,rot:'suporte',cor:'61,220,132'},{de:res-fx,ate:res+fx,rot:'resistência',cor:'255,90,106'}]});
+  if(tf===g.tf)abrirDemo(g,reg);assinaturas();agendarRedesenho();return reg;})
+ .catch(err=>{reg.erro=String(err&&err.message||err);console.warn('[Hidra] '+g.ativo+' '+tf+':',reg.erro);agendarRedesenho();});
+ return reg.p;}
+/* mantém assinados só o tempo gráfico de operação de cada agente ativo e o tempo gráfico aberto na tela */
+function assinaturas(){const quer=new Set();GRAFS.forEach(g=>{if(ativo(g.k)&&SERIES.get(idS(g,g.tf))?.cs)quer.add(idS(g,g.tf));});if(det&&SERIES.get(idS(det.g,det.tf))?.cs)quer.add(idS(det.g,det.tf));
+ ASSIN.forEach((cancelar,id)=>{if(!quer.has(id)){cancelar();ASSIN.delete(id);}});
+ quer.forEach(id=>{if(ASSIN.has(id))return;const i=id.lastIndexOf('|'),s=id.slice(0,i),tf=id.slice(i+1),g=GRAFS.find(x=>x.ativo===s),f=HG.fonte(g.fonte);if(f.assinar)ASSIN.set(id,f.assinar(s,tf,c=>aoCandle(g,tf,c)));});}
+/* candle novo ou atualizado vindo da fonte */
+function aoCandle(g,tf,c){const s=SERIES.get(idS(g,tf));if(!s||!s.cs)return;const cs=s.cs,n=cs.length,u=cs[n-1],k=2/21;
+ if(c.t===u.t){cs[n-1]=c;s.ema[n-1]=c.c*k+(n>1?s.ema[n-2]:c.c)*(1-k);}
+ else if(c.t>u.t){const noFim=det&&det.g===g&&det.tf===tf&&det.v.ini+det.v.n>=n;cs.push(c);s.ema.push(c.c*k+s.ema[n-1]*(1-k));if(noFim)det.v.ini++;}
+ else return;
+ if(tf===g.tf)mesa.candle(g.ativo,c);/* stops são conferidos no tempo gráfico de operação do agente */
+ agendarRedesenho();}
+
+/* mesa: guarda as posições de todos os agentes; tudo entra por mensagens do protocolo (ver sdk/LEIA-ME.md) */
+const mesa=HG.criarMesa({ativo:s=>ESPEC[s]||null,agente:k=>AG[k]?{k,nome:AG[k].nome,cor:AG[k].cor}:null});
+mesa.aoMudar(()=>agendarRedesenho());
+window.Hidra=Object.assign(window.Hidra||{},{grafico:HG,mesa});/* acessível pelo console e por agentes que rodam no navegador */
+function posDe(g){const ps=mesa.posicoes({simbolo:g.ativo,agente:g.k});return ps[ps.length-1]||null;}
+/* operação de demonstração: exatamente o que um agente mandaria pelo protocolo (abrir com stop loss e stop gain) */
+function abrirDemo(g,s){const id='demo:'+g.ativo;if(mesa.posicao(id))return;const cs=s.cs,N=cs.length;if(N<60)return;
+ const ei=N-38,ent=cs[ei].c,ult=cs[N-1].c,dir=ult>=ent?1:-1,atr=s.atr;
+ try{const p=mesa.processar({v:1,tipo:'abrir',id,agente:g.k,simbolo:g.ativo,lado:dir>0?'compra':'venda',qtd:g.qtd,preco:ent,t:cs[ei].t+HG.msDoTempo(s.tf)-1,
+   stopLoss:ent-dir*3.2*atr,stopGain:dir>0?Math.max(ult,ent)+3*atr:Math.min(ult,ent)-3*atr,simulada:true});
+  for(let i=ei+1;i<N;i++)p.atualizar(cs[i]);}catch(e){console.warn('[Hidra] posição demo de '+g.ativo+':',e.message);}}
+
+/* retrato (foto do rosto do avatar) de cada agente: gerado pelo palco 3D quando o .vrm carrega e guardado neste navegador */
+const RETRATOS={},LS_RET='hidra-retratos';
+function usarRetrato(k,url){if(!url){delete RETRATOS[k];return;}const im=new Image();im.onload=()=>{agendarRedesenho();if(tela==='agentes')renderAgentes();};im.src=url;RETRATOS[k]=im;}
+try{const o=JSON.parse(localStorage.getItem(LS_RET)||'{}');for(const k in o)usarRetrato(k,o[k]);}catch(e){}
+addEventListener('hidra:retrato',e=>{const {k,url}=e.detail;let o={};try{o=JSON.parse(localStorage.getItem(LS_RET)||'{}');}catch(x){}
+ if(url)o[k]=url;else delete o[k];try{localStorage.setItem(LS_RET,JSON.stringify(o));}catch(x){}usarRetrato(k,url);agendarRedesenho();});
+
+function rotTempo(c,tf){const d=new Date(c.t),p=n=>String(n).padStart(2,'0'),m=HG.TEMPOS[tf];
+ if(m<1440)return p(d.getHours())+':'+p(d.getMinutes());if(tf==='1A')return String(d.getFullYear());if(tf==='1M'||tf==='3M')return p(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2);return p(d.getDate())+'/'+p(d.getMonth()+1);}
+function desenhar(cv,s,v,g){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+ const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const mini=v.mini,pr=mini?0:70,pb=mini?0:62,pt=mini?6:96;/* embaixo: rodapé com a nota e o botão do personagem */
+ const ini=Math.max(0,Math.min(v.ini,s.cs.length-2)),vis=s.cs.slice(ini,ini+v.n);let lo=Infinity,hi=-Infinity;vis.forEach(c=>{lo=Math.min(lo,c.l);hi=Math.max(hi,c.h);});
+ const P=mini?null:posDe(g);if(P)[P.entrada.preco,P.stopLoss,P.stopGain].forEach(p=>{if(p!=null){lo=Math.min(lo,p);hi=Math.max(hi,p);}});
+ const m=(hi-lo)*.06||Math.abs(hi)*.01||1;lo-=m;hi+=m;
+ const cw=(W-pr)/v.n,X=i=>(i+.5)*cw,Y=p=>pt+(hi-p)/(hi-lo)*(H-pt-pb);x.font='600 11px Manrope,sans-serif';x.textBaseline='alphabetic';
+ if(!mini){x.fillStyle='#9aa6b6';x.textAlign='left';const nt=Math.max(6,Math.floor((H-pt-pb)/34));for(let k=0;k<=nt;k++){const p=lo+(hi-lo)*k/nt,y=Math.round(Y(p))+.5;x.strokeStyle='rgba(255,255,255,.035)';x.beginPath();x.moveTo(0,y);x.lineTo(W-pr,y);x.stroke();x.fillText(fmtP(p,g),W-pr+8,y+4);}
+  x.textAlign='center';x.fillStyle='#8792a2';const passo=Math.max(1,Math.round(100/cw));for(let i=passo;i<vis.length;i+=passo){x.fillText(rotTempo(vis[i],s.tf),X(i),H-pb+18);}}
+ s.zonas.forEach(z=>{const y1=Math.max(pt,Y(z.ate)),y2=Math.min(H-pb,Y(z.de));if(y2<=y1)return;x.fillStyle='rgba('+z.cor+','+(mini?.12:.06)+')';x.fillRect(0,y1,W-pr,y2-y1);
+  if(!mini){x.fillStyle='rgba('+z.cor+',.7)';x.textAlign='left';x.fillText(z.rot+' · '+AG[g.k].nome,10,y1-5);}});
+ vis.forEach((c,i)=>{const sobe=c.c>=c.o,cor=sobe?SOBE:DESCE,cx=X(i);x.strokeStyle=cor;x.fillStyle=cor;x.beginPath();x.moveTo(Math.round(cx)+.5,Y(c.h));x.lineTo(Math.round(cx)+.5,Y(c.l));x.stroke();const bw=Math.max(1,cw*.66),y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));x.fillRect(cx-bw/2,y1,bw,Math.max(1,y2-y1));});
+ x.strokeStyle=mini?'rgba(255,255,255,.55)':'rgba(255,255,255,.4)';x.lineWidth=1.2;x.beginPath();s.ema.slice(ini,ini+v.n).forEach((e,i)=>i?x.lineTo(X(i),Y(e)):x.moveTo(X(i),Y(e)));x.stroke();x.lineWidth=1;
+ const ultc=s.cs[s.cs.length-1];
+ if(!mini){const y=Y(ultc.c);x.setLineDash([2,3]);x.strokeStyle='rgba(232,236,242,.35)';x.beginPath();x.moveTo(0,y);x.lineTo(W-pr,y);x.stroke();x.setLineDash([]);x.fillStyle=ultc.c>=ultc.o?SOBE:DESCE;x.fillRect(W-pr+2,y-10,pr-4,20);x.fillStyle='#00131c';x.textAlign='left';x.font='800 11px Manrope,sans-serif';x.fillText(fmtP(ultc.c,g),W-pr+8,y+4);}
+ if(P){/* entrada, stop loss e stop gain: desenho padrão da base, igual para qualquer agente */
+  const cs=s.cs,eixo={x:t=>{if(t<cs[ini].t)return -Infinity;let a=0,b=cs.length-1;while(a<b){const md=(a+b+1)>>1;if(cs[md].t<=t)a=md;else b=md-1;}const i=a-ini;return i>=vis.length?Infinity:X(i);},
+   y:Y,esquerda:0,direita:W-pr,topo:pt,base:H-pb,eixoX:W-pr,eixoLarg:pr};
+  HG.desenharPosicao(x,P,eixo,{retrato:RETRATOS[g.k]||null});}
+ if(v.mx!=null&&v.mx>=0&&v.mx<vis.length){const cx=X(v.mx);x.strokeStyle='rgba(255,255,255,.35)';x.setLineDash([4,4]);x.beginPath();x.moveTo(cx,0);x.lineTo(cx,H-pb);if(v.my!=null){x.moveTo(0,v.my);x.lineTo(W-pr,v.my);}x.stroke();x.setLineDash([]);
+  if(v.my!=null){const p=hi-(v.my-pt)/(H-pt-pb)*(hi-lo);x.fillStyle='#5fd6ff';x.fillRect(W-pr+2,v.my-10,pr-4,20);x.fillStyle='#00131c';x.textAlign='left';x.textBaseline='alphabetic';x.font='800 11px Manrope,sans-serif';x.fillText(fmtP(p,g),W-pr+8,v.my+4);}}}
+let det=null,CARTOES=[],redes=0;
+function agendarRedesenho(){if(redes)return;redes=requestAnimationFrame(()=>{redes=0;if(tela!=='graf')return;if(det)redesDet();else atualizarCartoes();});}
+function renderGrade(){const gs=GRAFS.filter(g=>ativo(g.k));$('#grade').hidden=!!det;$('#det').hidden=!det;document.body.classList.toggle('det',!!det);atualizarPalco();CARTOES=[];
+ $('#grade').replaceChildren(...gs.map(g=>{const b=el('button','card gcard');
+  const top=el('div','gtop'),esq=el('div');esq.append(el('b',null,g.ativo+' '),el('small',null,g.tf));const dir=el('div');const pc=el('span','preco','…'),va=el('small',null,'');dir.append(pc,va);top.append(esq,dir);
+  const cv=el('canvas');cv.setAttribute('aria-hidden','true');b.append(top,agTag(g.k),cv);b.setAttribute('aria-label','Abrir gráfico '+g.ativo+' '+g.tf+' do '+AG[g.k].nome);b.onclick=()=>abrirDet(g);
+  CARTOES.push({g,cv,pc,va});return b;}));
+ if(!gs.length)$('#grade').append(el('p','nota','Nenhum agente com gráficos está ativo.'));
+ requestAnimationFrame(atualizarCartoes);}
+function atualizarCartoes(){CARTOES.forEach(({g,cv,pc,va})=>{const s=serie(g,g.tf);if(!s)return;const u=s.cs[s.cs.length-1],a=s.cs[s.cs.length-2],vr=(u.c/a.c-1)*100;
+ pc.textContent=fmtP(u.c,g);va.className=vr>=0?'pos':'neg';va.textContent=' '+(vr>=0?'+':'')+vr.toFixed(2).replace('.',',')+'%';desenhar(cv,s,{ini:Math.max(0,s.cs.length-90),n:Math.min(90,s.cs.length),mini:true},g);});}
+function abrirDet(g){det={g,tf:g.tf,v:{ini:0,n:120,mx:null,my:null,ajustar:true}};document.body.classList.add('det');$('#grade').hidden=true;$('#det').hidden=false;$('#detNome').textContent=g.ativo;$('#detAg').replaceWith(Object.assign(agTag(g.k),{id:'detAg'}));atualizarPalco();
+ $('#tfs').replaceChildren(...TFS.map(tf=>{const b=el('button',null,tf);b.setAttribute('aria-pressed',tf===det.tf);b.onclick=()=>{det.tf=tf;det.v.ajustar=true;$$('#tfs button').forEach(x=>x.setAttribute('aria-pressed',x===b));serie(g,tf);assinaturas();redesDet();};return b;}));serie(g,g.tf);assinaturas();redesDet();}
+function redesDet(){if(!det)return;const s=serie(det.g,det.tf),cv=$('#cvDet');
+ if(!s){const reg=SERIES.get(idS(det.g,det.tf)),x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);$('#ohlc').textContent=reg&&reg.erro?'Não consegui carregar os candles: '+reg.erro:'Carregando candles…';$('#detInfo').replaceChildren();return;}
+ const v=det.v;if(v.ajustar){v.n=Math.min(120,s.cs.length);v.ini=Math.max(0,s.cs.length-v.n);v.ajustar=false;}
+ desenhar(cv,s,v,det.g);const i=v.mx!=null?Math.min(v.ini+v.mx,s.cs.length-1):s.cs.length-1,c=s.cs[i],f=p=>fmtP(p,det.g);
+ $('#ohlc').replaceChildren(el('b',null,rotTempo(c,s.tf)),'A '+f(c.o)+'  ·  Máx '+f(c.h)+'  ·  Mín '+f(c.l)+'  ·  F '+f(c.c));infoPos();}
+/* cabeçalho da posição: quem opera, entrada, stops com o valor em dinheiro, risco:retorno e resultado */
+function infoPos(){const g=det.g,P=posDe(g),box=$('#detInfo');box.style.setProperty('--c',AG[g.k].cor);
+ if(!P){box.replaceChildren(el('span','quem',AG[g.k].nome+' · sem posição aberta'));return;}
+ const a=P.ativo,f=p=>HG.formatarPreco(p,a),r=P.risco(),at=P.resultadoAtual(),it=(rot,val,cls)=>{const s2=el('span');s2.append(rot+' ',el('b',cls,val));return s2;};
+ const qtd=P.qtd.toLocaleString('pt-BR',{maximumFractionDigits:5})+' '+a.unidade,mot=P.saida?P.saida.motivo:'';
+ const est=P.estado==='aberta'?'':' · encerrada'+(mot.startsWith('stop_gain')?' no stop gain':mot.startsWith('stop_loss')?' no stop loss':'');
+ box.replaceChildren(...[el('span','quem',P.agente.nome+' · '+P.lado+' '+qtd+(P.simulada?' (simulada)':'')+est),it('entrada',f(P.entrada.preco)),
+  P.stopGain!=null&&it('stop gain',f(P.stopGain)+' ('+HG.formatarValor(r.ganho,a.moeda)+')','pos'),
+  P.stopLoss!=null&&it('stop loss',f(P.stopLoss)+' ('+HG.formatarValor(r.perda,a.moeda)+')','neg'),
+  r.retornoPorRisco!=null&&it('risco:retorno','1 : '+r.retornoPorRisco.toLocaleString('pt-BR')),
+  it(P.estado==='aberta'?'resultado':'resultado final',HG.formatarValor(at.valor,a.moeda),at.valor>=0?'pos':'neg')].filter(Boolean));}
+$('#bVolta').onclick=()=>{det=null;assinaturas();renderGrade();};
+{const cv=$('#cvDet');let arr=null;
+ cv.addEventListener('wheel',e=>{if(!det)return;const s=serie(det.g,det.tf);if(!s)return;e.preventDefault();const v=det.v,fim=v.ini+v.n;v.n=Math.round(Math.min(s.cs.length,Math.max(Math.min(30,s.cs.length),v.n*(e.deltaY>0?1.15:1/1.15))));v.ini=Math.max(0,Math.min(s.cs.length-v.n,fim-v.n));redesDet();},{passive:false});
+ cv.addEventListener('pointerdown',e=>{if(!det)return;arr={x:e.clientX,ini:det.v.ini};cv.setPointerCapture(e.pointerId);});
+ cv.addEventListener('pointerup',()=>arr=null);
+ cv.addEventListener('pointermove',e=>{if(!det)return;const s=serie(det.g,det.tf);if(!s)return;const r=cv.getBoundingClientRect(),v=det.v,cw=(r.width-70)/v.n;
+  if(arr){v.ini=Math.round(Math.max(0,Math.min(s.cs.length-v.n,arr.ini-(e.clientX-arr.x)/cw)));}
+  const mx=Math.floor((e.clientX-r.left)/cw);v.mx=mx<v.n?mx:null;v.my=e.clientY-r.top<r.height-62&&e.clientY-r.top>96?e.clientY-r.top:null;redesDet();});
+ cv.addEventListener('pointerleave',()=>{if(!det)return;det.v.mx=null;det.v.my=null;redesDet();});
+ new ResizeObserver(()=>redesDet()).observe(cv);}
+GRAFS.forEach(g=>{if(ativo(g.k))carregar(g,g.tf);});/* agentes ativos já começam a acompanhar o próprio gráfico */
+addEventListener('resize',()=>{if(tela==='graf'&&!det)renderGrade();});
+
+/* ---------- Agentes ---------- */
+const GASTO={ceo:.42,trade:.31,news:.12,cripto:.2,pesq:.55,risco:.05,macro:.9};
+/* tipos de agente (ícones próprios, traço simples) */
+const SVG=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const TIPOS={
+ pesquisa:{nome:'Pesquisa',svg:SVG('<path d="M12 6.6C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.6 2-1.6 5-2.1 8.5-1.6V5C17 4.5 14 5 12 6.6z"/><path d="M12 6.6v13"/>')},
+ operacao:{nome:'Operação',svg:SVG('<path d="M3 20.5h18"/><path d="M6 17.5v-4M10.5 17.5v-7M15 17.5v-5M19.5 17.5V8"/><path d="M4.5 10.5l5-5 4 3 6.5-5.5"/><path d="M16 3h4v4"/>')},
+ financeiro:{nome:'Financeiro',svg:SVG('<circle cx="12" cy="12" r="9"/><path d="M15 9.3c-.6-1-1.7-1.6-3-1.6-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.4 0 1.3-1.3 2.3-3 2.3-1.4 0-2.6-.6-3.2-1.6M12 5.8v1.9M12 16.6v1.7"/>')},
+ risco:{nome:'Análise de risco',svg:SVG('<path d="M12 3.3L2.3 20.3h19.4z"/><path d="M12 9.8v4.8M12 17.3v.2"/>')}};
+const NUCLEO={nome:'Núcleo (CEO)',svg:SVG('<path d="M3.5 17.5l-1-9.5 5 4 4.5-7.3 4.5 7.3 5-4-1 9.5z"/><path d="M4 20.6h16"/>')};
+const TIPO_AG={ceo:null,trade:'operacao',cripto:'operacao',news:'pesquisa',pesq:'pesquisa',risco:'risco',macro:'financeiro'};
+const tipoDe=k=>TIPO_AG[k]?TIPOS[TIPO_AG[k]]:NUCLEO;
+const DESC={
+ ceo:'O agente central da base. Lê os agentes novos e pergunta se você confia neles, divide as tarefas, junta as respostas e abre qualquer tela. Guarda segredos no cofre e trabalha só com o nome das variáveis.',
+ trade:'Opera day trade e swing trade na B3 lendo o seu MetaTrader 5. Marca suporte e resistência, publica os gráficos com entrada, stop loss e stop gain e registra cada decisão em NEWs / REG.',
+ news:'Lê as fontes de notícias que você liberou, resume o que muda o cenário do dia e registra tudo em NEWs / REG com a importância de cada item.',
+ cripto:'Acompanha cripto na Binance e na Solana: liquidez, livro de ofertas e movimentos fora do padrão. Usa só a API pública e uma chave do cofre, pelo nome.',
+ pesq:'Roda backtests sobre o histórico do MT5 e mede o que cada estratégia teria feito. Os números dele alimentam o Gain Rank.',
+ risco:'Vigia a exposição, o drawdown e os limites que você definiu. Lê posições e saldo do MT5, mas nunca envia ordens.',
+ macro:'Lê a agenda econômica e os indicadores do dia para dar contexto aos outros agentes. Agente da comunidade, sem assinatura.'};
+/* modelo de IA de cada agente (a chamada sempre passa pela base, com a chave única) */
+const MODELOS=[['','Padrão da base'],['deepseek','DeepSeek'],['claude','Claude (Anthropic)'],['gemini','Gemini (Google)'],['gpt','GPT (OpenAI)'],['llama','Llama (Meta)'],['qwen','Qwen (Alibaba)']];
+st.modelo=st.modelo||{};
+const autorDe=k=>MANIF[k].autor.replace(/^comunidade: /,'').replace(/ \(oficial\)$/,'');
+/* capa do cartão: imagem do avatar (peito para cima) gerada pelo palco 3D e guardada neste navegador */
+const CAPAS={},LS_CAPA='hidra-capas',pedidas=new Set();
+try{Object.assign(CAPAS,JSON.parse(localStorage.getItem(LS_CAPA)||'{}'));}catch(e){}
+addEventListener('hidra:capa',e=>{const {k,url}=e.detail;if(url)CAPAS[k]=url;else delete CAPAS[k];try{localStorage.setItem(LS_CAPA,JSON.stringify(CAPAS));}catch(x){}if(tela==='agentes'&&!ficha)renderAgentes();});
+const temVrm=k=>k==='ceo'?!!vrmCeo:!!st.vrmAg[k];
+let tipoFiltro=null;
+$('#agTipos').replaceChildren(...Object.entries(TIPOS).map(([id,t])=>{const b=el('button','tipo-bt');b.type='button';b.innerHTML=t.svg;b.append(t.nome);b.setAttribute('aria-pressed','false');b.title='Mostrar só agentes de '+t.nome;
+ b.onclick=()=>{tipoFiltro=tipoFiltro===id?null:id;$$('#agTipos .tipo-bt').forEach(x=>x.setAttribute('aria-pressed',x===b&&tipoFiltro?'true':'false'));renderAgentes();};return b;}));
+$('#agBusca').addEventListener('input',()=>renderAgentes());
+const semAcento=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function renderAgentes(){if(ficha){renderFicha();return;}
+ const ins=instalados(),q=semAcento($('#agBusca').value.trim()),ordem=[...Object.keys(AG).filter(k=>ins.has(k)),...Object.keys(AG).filter(k=>!ins.has(k))];
+ const lista=ordem.filter(k=>(!tipoFiltro||TIPO_AG[k]===tipoFiltro)&&(!q||semAcento([AG[k].nome,AG[k].cat,MANIF[k].autor,DESC[k],tipoDe(k).nome].join(' ')).includes(q)));
+ $('#agCards').replaceChildren(...lista.map(k=>{const a=AG[k],t=tipoDe(k),inst=ins.has(k),pausado=st.pausa.includes(k),b=el('button','agc'+(inst?'':' pend'));b.type='button';b.style.setProperty('--c',a.cor);
+  if(CAPAS[k]){const im=el('img','agc-img');im.src=CAPAS[k];im.alt='';b.append(im);}else{const s=el('div','agc-sem');s.append(el('span',null,a.nome[0]));b.append(s);}
+  const tx=el('div','agc-txt');tx.append(el('b',null,a.nome),el('small',null,'por '+autorDe(k)));const ti=el('span','agc-tipo');ti.innerHTML=t.svg;ti.title=t.nome;
+  const es=el('span','agc-est');es.append(el('span','pilula'+(inst?(pausado?' pausa':''):' esp'),inst?(pausado?'pausado':'ativo'):'aguardando aprovação'));
+  b.append(tx,ti,es);b.setAttribute('aria-label',a.nome+', '+t.nome+', '+(inst?(pausado?'pausado':'ativo'):'aguardando aprovação')+'. Abrir ficha');b.onclick=()=>abrirFicha(k);
+  if(!CAPAS[k]&&temVrm(k)&&!pedidas.has(k)){pedidas.add(k);emit('gerar-fotos',{k});}/* personagem salvo antes das capas existirem */
+  return b;}));
+ $('#agVazio').hidden=!!lista.length;badges();}
+function abrirFicha(k){ficha=k;document.body.classList.add('ficha');$('#agGrade').hidden=true;$('#ficha').hidden=false;renderFicha();atualizarPalco();$('#fVolta')?.focus();}
+function fecharFicha(){const k=ficha;ficha=null;document.body.classList.remove('ficha');$('#ficha').hidden=true;$('#agGrade').hidden=false;atualizarPalco();renderAgentes();
+ const b=[...$$('#agCards .agc')].find(x=>x.querySelector('.agc-txt b')?.textContent===AG[k]?.nome);b?.focus();}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ficha&&tela==='agentes'&&!document.querySelector('dialog[open]'))fecharFicha();});
+/* ficha: o agente aparece no palco 3D como numa tela de espera; à esquerda, quem ele é e o que pode fazer */
+function renderFicha(){const k=ficha,a=AG[k],m=MANIF[k],t=tipoDe(k),inst=instalados().has(k),pausado=st.pausa.includes(k),f=$('#ficha');f.style.setProperty('--c',a.cor);
+ const esq=el('div','ficha-esq'),volta=el('button','voltar','← Agentes');volta.id='fVolta';volta.onclick=fecharFicha;
+ const por=el('p','ficha-por');por.append('por '+autorDe(k)+' · v'+m.ver+(m.ass?'':' · sem assinatura'),el('span','pilula'+(inst?(pausado?' pausa':''):' esp'),inst?(pausado?'pausado':'ativo'):'aguardando aprovação'));
+ const nome=el('h1','ficha-nome',a.nome);nome.style.color=a.cor;
+ esq.append(volta,nome,por,el('p','ficha-desc',DESC[k]));
+ const ch=el('div','chips');m.perm.filter(p=>p[1]!=='não').forEach(p=>ch.append(el('span','chip'+(p[2]?' al':''),p[0]+': '+p[1])));if(!ch.children.length)ch.append(el('span','chip','sem permissões externas'));
+ const bts=el('div','linha-bt');
+ if(inst){esq.append(el('p','tarefa',pausado?'Parado.':'Agora: '+a.tarefa));
+  const lim=st.lim[k]||parseFloat(m.lim.replace(/[^\d,]/g,'').replace(',','.')),g=Math.min(GASTO[k],lim),br=el('div','barra'),bi=el('i');bi.style.width=Math.min(100,g/lim*100)+'%';br.append(bi);
+  esq.append(el('div','gasto','Gasto hoje: US$ '+g.toFixed(2).replace('.',',')+' de '+lim.toFixed(2).replace('.',',')),br,ch);
+  const bc=el('button','bt','Conversar');bc.onclick=()=>{conversar(k);$('#iChat').focus();};bts.append(bc);
+  if(k!=='ceo'){const bp=el('button','bt',pausado?'Reativar':'Pausar');bp.onclick=()=>{st.pausa=pausado?st.pausa.filter(x=>x!==k):[...st.pausa,k];salvar();renderFicha();};bts.append(bp);}}
+ else{esq.append(el('p','tarefa','Detectado em agentes/'+a.nome.toLowerCase()+'/ · ainda não roda: precisa da sua aprovação.'),ch);const b=el('button','bt pri','Analisar e decidir');b.onclick=()=>confianca(k);bts.append(b);}
+ esq.append(bts);
+ /* personagem próprio do agente (.vrm), salvo só neste navegador */
+ const pv=el('div','pers'),nomeP=k==='ceo'?(vrmCeo||'nenhum'):(st.vrmAg[k]||'nenhum (aparece um holograma)');if(RETRATOS[k]){const im=el('img','retrato');im.src=RETRATOS[k].src;im.alt='Rosto do personagem do '+a.nome;pv.append(im);}pv.append(el('span',null,'Personagem: '),el('b',null,nomeP));
+ const lb=el('label','bt mini-bt',temVrm(k)?'Trocar .vrm':'Escolher .vrm'),inp=el('input');inp.type='file';inp.accept='.vrm';inp.setAttribute('aria-label','Escolher personagem .vrm do '+a.nome);lb.append(inp);
+ inp.onchange=async()=>{const fl=inp.files[0];inp.value='';if(!fl)return;pv.querySelector('b').textContent='abrindo '+fl.name+'…';const buf=await fl.arrayBuffer();emit(k==='ceo'?'vrm-arquivo':'vrm-agente-arquivo',{k,buf,nome:fl.name});};
+ const lp=el('div','linha-bt');lp.append(lb);if(k!=='ceo'&&st.vrmAg[k]){const bx=el('button','bt mini-bt','Remover');bx.onclick=()=>{delete st.vrmAg[k];salvar();emit('vrm-agente-esquecer',{k});emit('retrato',{k,url:null});emit('capa',{k,url:null});renderFicha();atualizarPalco();};lp.append(bx);}
+ pv.append(lp);esq.append(pv);
+ const dir=el('div','ficha-dir'),tp=el('span','ficha-tipo'),ic=el('i');ic.innerHTML=t.svg;tp.append(t.nome,ic);
+ const md=el('label','ficha-modelo','Modelo de IA'),sel=el('select','sel');MODELOS.forEach(([v,n])=>{const o=el('option',null,n);o.value=v;sel.append(o);});sel.value=st.modelo[k]||'';sel.onchange=()=>{if(sel.value)st.modelo[k]=sel.value;else delete st.modelo[k];salvar();};md.append(sel);
+ dir.append(tp,md);f.replaceChildren(esq,dir);}
+function confianca(k){const a=AG[k],m=MANIF[k],d=$('#dlgConf'),c=$('#dcCorpo');c.replaceChildren();
+ const h=el('h2',null,'Novo agente: '+a.nome);h.id='dcTit';c.append(h,el('p','sub',a.cat+' · encontrado em agentes/'+a.nome.toLowerCase()+'/hidra.json'));
+ const duas=el('div','duas'),f=el('div','caixa'),o=el('div','caixa');f.append(el('h3',null,'Fatos do manifesto · conferidos pela base'));const ul=el('ul','fatos');
+ const li=(a2,b,cls)=>{const l=el('li');l.append(el('span',null,a2),el('span',cls,b));ul.append(l);};
+ li('Versão',m.ver);li('Autor',m.autor);li('Assinatura',m.ass?'verificada':'ausente',m.ass?'okc':'alerta');m.perm.forEach(p=>li(p[0],p[1],p[2]?'alerta':''));li('Limite de gasto',m.lim);li('Chave da LLM','nunca entregue ao agente','okc');
+ f.append(ul);o.append(el('h3',null,'Opinião do Diretor'),el('p','opiniao',m.op),el('p','nota','A opinião ajuda, mas quem decide é você, olhando os fatos ao lado.'));duas.append(f,o);
+ const rod=el('div','dlg-rod'),br=el('button','bt','Recusar'),ba=el('button','bt pri','Aprovar e ativar');br.onclick=()=>{d.close();emit('acao',{v:'olhar'});};
+ ba.onclick=()=>{d.close();if(!st.inst.includes(k))st.inst.push(k);salvar();const f2=$('#t-hab iframe');if(f2&&f2.contentWindow)f2.contentWindow.postMessage({hidra:'instalar',k},location.origin);else{try{const q=JSON.parse(localStorage.getItem(FILA)||'[]');q.push(k);localStorage.setItem(FILA,JSON.stringify(q));}catch(e){}}
+  NEWS.unshift({h:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),k:'ceo',tipo:'Registro',ativo:'—',imp:2,txt:a.nome+' aprovado e ativado; habitat aceso no mundo'});renderAgentes();emit('acao',{v:'feliz'});};
+ rod.append(br,ba);c.append(duas,rod);d.showModal();ba.focus();}
+
+/* ---------- Gain Rank ---------- */
+const RANK=[{k:'trade',res:6.8,dd:-3.1,ac:58,ops:142,per:'30 dias',fonte:'conta demo'},{k:'cripto',res:4.2,dd:-7.9,ac:51,ops:310,per:'30 dias',fonte:'backtest'},{k:'pesq',res:3.5,dd:-2.2,ac:62,ops:48,per:'90 dias',fonte:'backtest'},{k:'macro',res:1.1,dd:-4.0,ac:49,ops:12,per:'30 dias',fonte:'conta demo'},{k:'news',res:-.6,dd:-1.8,ac:46,ops:9,per:'30 dias',fonte:'conta demo'}];
+let ordem='res';
+function renderRank(){const r=[...RANK].sort((a,b)=>ordem==='dd'?b.dd-a.dd:b[ordem]-a[ordem]),top=[...RANK].sort((a,b)=>b.res-a.res);
+ $('#podio').replaceChildren(...[1,0,2].map(i=>{const x=top[i],a=AG[x.k],l=el('div','lugar');l.style.setProperty('--c',a.cor);const md=el('div','medalha',a.nome[0]);const dg=el('div','degrau',String(i+1));dg.style.height=[110,80,60][i]+'px';
+  l.append(md,el('b',null,a.nome),el('small',null,(x.res>0?'+':'')+x.res.toFixed(1).replace('.',',')+'% · '+x.fonte),dg);return l;}));
+ const pc=v=>(v>0?'+':'')+v.toFixed(1).replace('.',',')+'%';
+ $('#tbRank tbody').replaceChildren(...r.map((x,i)=>{const tr=el('tr'),td=(c,cls)=>{const t=el('td',cls);t.append(c);return t;};tr.append(td(String(i+1),'num'),td(agTag(x.k)),td(pc(x.res),'num '+(x.res>=0?'pos':'neg')),td(pc(x.dd),'num neg'),td(x.ac+'%','num'),td(String(x.ops),'num'),td(x.per),td(x.fonte));return tr;}));
+ $$('#tbRank th button').forEach(b=>{b.textContent=b.textContent.replace(/ [▾]$/,'')+(b.dataset.o===ordem?' ▾':'');b.parentNode.setAttribute('aria-sort',b.dataset.o===ordem?'descending':'none');});}
+$$('#tbRank th button').forEach(b=>b.onclick=()=>{ordem=b.dataset.o;renderRank();});
+
+/* ---------- Configurações ---------- */
+const Q='hidra-app-q';
+function renderCfg(){const cf=$('#cofre');cf.replaceChildren(...(cofre.length?cofre.map(n=>{const l=el('li');l.append(el('span','var',n),el('span',null,'•••••• nunca exibido'));return l;}):[el('li',null,'Vazio. Experimente escrever "minha senha é teste123" no chat.')]));
+ $('#qual').value=localStorage.getItem(Q)||'media';$('#tLeve').checked=!!st.leve;$('#selEsp').value=String(st.esperaS);
+ $('#limites').replaceChildren(...[...instalados()].map(k=>{const m=MANIF[k],base=parseFloat(m.lim.replace(/[^\d,]/g,'').replace(',','.')),v=st.lim[k]||base,row=el('label','lim');row.append(agTag(k));const r=el('input');r.type='range';r.min=.5;r.max=5;r.step=.5;r.value=v;r.setAttribute('aria-label','Limite diário do '+AG[k].nome);const o=el('output',null,'US$ '+v.toFixed(2).replace('.',','));
+  r.oninput=()=>{st.lim[k]=+r.value;o.textContent='US$ '+(+r.value).toFixed(2).replace('.',',');salvar();};row.append(r,o);return row;}));}
+$('#qual').onchange=e=>{try{localStorage.setItem(Q,e.target.value);}catch(x){}st.leve=false;$('#tLeve').checked=false;salvar();emit('qual',{q:e.target.value});};
+$('#tLeve').onchange=e=>{st.leve=e.target.checked;salvar();const q=st.leve?'baixa':'media';$('#qual').value=q;try{localStorage.setItem(Q,q);}catch(x){}emit('qual',{q});};
+$('#selEsp').onchange=e=>{st.esperaS=+e.target.value;salvar();ultimo=performance.now();};
+$$('.fVrm').forEach(inp=>inp.addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#vrmInfo').textContent='Abrindo '+f.name+'…';const k=tela==='ceo'?conversa:'ceo';if(k!=='ceo'){emit('vrm-agente-arquivo',{k,buf:await f.arrayBuffer(),nome:f.name});return;}emit('vrm-arquivo',{buf:await f.arrayBuffer(),nome:f.name});}));
+$('#bEsq').onclick=()=>emit('vrm-esquecer',{});
+$('#fMov').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;$('#movInfo').textContent='Lendo '+fs.length+' arquivo(s)…';
+ emit('mov-arquivos',{lista:await Promise.all(fs.map(async f=>({nome:f.name,buf:await f.arrayBuffer()})))});});
+$('#bMovEsq').onclick=()=>emit('mov-esquecer',{});
+addEventListener('hidra:mov-status',e=>{const d=e.detail,i=$('#movInfo');if(d.carregando){i.textContent='Convertendo movimentos para o personagem…';return;}
+ if(d.erro){i.textContent='Não encontrei movimentos utilizáveis nesse arquivo (precisa ter esqueleto humanoide e animações de andar, parado ou gestos).';return;}
+ i.textContent=d.total?d.total+' movimentos ('+d.andar+' de andar, '+d.parado+' parado, '+d.gesto+' gestos) de '+d.arqs.join(', ')+'.':'Sem movimentos carregados: usando a animação própria do app.';});
+let vrmCeo='';
+addEventListener('hidra:vrm-agente',e=>{const {k,ok,nome}=e.detail;if(ok){st.vrmAg[k]=nome;salvar();}if(tela==='agentes')renderAgentes();
+ if(tela==='graf'&&det&&det.g.k===k){notaDet();if(!ok)$('#detNota .det-vrm').firstChild.textContent='não consegui ler esse .vrm, tente outro';}
+ if(!ok&&tela==='agentes'&&ficha===k){const b=$('#ficha .pers b');if(b)b.textContent='não consegui ler esse .vrm';}
+ if(ok&&tela==='agentes'&&ficha===k)atualizarPalco();
+ if(tela==='graf'&&det)atualizarPalco();});
+addEventListener('hidra:vrm-status',e=>{const d=e.detail;$('#semVrm').hidden=!!d.tem||d.carregando;$('#vrmInfo').textContent=d.msg||'';if(d.tem&&d.msg)vrmCeo=d.msg.replace(/^Personagem atual: |\.$/g,'');if(!d.tem&&!d.carregando)vrmCeo='';if(tela==='agentes'&&!d.carregando)renderAgentes();
+ if(d.tem&&!CONV.ceo.length&&!d.troca){emit('acao',{v:'aceno'});falar('Olá! Eu sou o Diretor, o CEO da Hidra. Coordeno os agentes, abro qualquer tela e guardo seus segredos no cofre. Por onde começamos?',null,'ceo');}});
+
+badges();relogio();
+</script>
+
+<script type="module">
+/* ---------- Palco 3D do Diretor ---------- */
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {VRMLoaderPlugin,VRMUtils} from '@pixiv/three-vrm';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const palco=document.getElementById('palco'),aviso=document.getElementById('palcoMsg');
+const ui=(n,d)=>dispatchEvent(new CustomEvent('hidra:'+n,{detail:d}));
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});palco.appendChild(R.domElement);
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),FUNDO=0x020407;S.background=new THREE.Color(FUNDO);S.fog=new THREE.FogExp2(FUNDO,.05);
+const C=new THREE.PerspectiveCamera(30,1,.05,80);
+const ANISO=Math.min(8,R.capabilities.getMaxAnisotropy());
+function tex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t;}
+const rnd=Math.random;
+/* chão: pedra escura polida em placas grandes */
+const chaoCor=tex(512,512,(x,n)=>{x.fillStyle='#0d1219';x.fillRect(0,0,n,n);for(let i=0;i<1400;i++){x.globalAlpha=.05+rnd()*.08;x.fillStyle=rnd()<.5?'#1a2330':'#06090d';x.beginPath();x.arc(rnd()*n,rnd()*n,1+rnd()*10,0,7);x.fill();}
+ x.globalAlpha=1;x.strokeStyle='#05080b';x.lineWidth=3;for(let i=0;i<=n;i+=256){x.beginPath();x.moveTo(i,0);x.lineTo(i,n);x.moveTo(0,i);x.lineTo(n,i);x.stroke();}});
+const chaoRug=tex(512,512,(x,n)=>{x.fillStyle='#6a6a6a';x.fillRect(0,0,n,n);for(let i=0;i<900;i++){x.globalAlpha=.08+rnd()*.12;x.fillStyle=rnd()<.5?'#2a2a2a':'#b0b0b0';x.beginPath();x.arc(rnd()*n,rnd()*n,4+rnd()*26,0,7);x.fill();}
+ x.globalAlpha=1;x.strokeStyle='#d0d0d0';x.lineWidth=4;for(let i=0;i<=n;i+=256){x.beginPath();x.moveTo(i,0);x.lineTo(i,n);x.moveTo(0,i);x.lineTo(n,i);x.stroke();}},false);
+[chaoCor,chaoRug].forEach(t=>t.repeat.set(12,12));
+const chao=new THREE.Mesh(new THREE.PlaneGeometry(36,36),new THREE.MeshStandardMaterial({map:chaoCor,roughnessMap:chaoRug,roughness:.5,metalness:.55,color:0xa8b4c6}));chao.rotation.x=-Math.PI/2;chao.receiveShadow=true;S.add(chao);
+/* plataforma com anel aceso */
+const metal=new THREE.MeshStandardMaterial({color:0x1b2533,roughness:.32,metalness:.85});
+const plat=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.22,.065,72),metal);plat.position.y=.0325;plat.receiveShadow=true;S.add(plat);
+const brilho=c=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(2.6)});
+const anel=new THREE.Mesh(new THREE.TorusGeometry(1.17,.011,8,128),brilho(0x5fd6ff));anel.rotation.x=Math.PI/2;anel.position.y=.066;S.add(anel);
+const anel2=new THREE.Mesh(new THREE.RingGeometry(.74,.755,96),new THREE.MeshBasicMaterial({color:0x5fd6ff,transparent:true,opacity:.35}));anel2.rotation.x=-Math.PI/2;anel2.position.y=.067;S.add(anel2);
+/* poça de luz sob o personagem */
+const poca=new THREE.Mesh(new THREE.PlaneGeometry(4.2,4.2),new THREE.MeshBasicMaterial({map:tex(256,256,(x,n)=>{const g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'rgba(150,210,255,.75)');g.addColorStop(.35,'rgba(90,170,240,.25)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,n,n);}),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.55}));
+poca.rotation.x=-Math.PI/2;poca.position.y=.07;S.add(poca);
+/* parede curva ao fundo, com frisos de luz */
+const pCor=tex(512,256,(x,w,h)=>{x.fillStyle='#0a0f16';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=64){x.fillStyle='#070b10';x.fillRect(i,0,4,h);x.fillStyle='rgba(255,255,255,.025)';x.fillRect(i+4,0,2,h);}for(let j=0;j<h;j+=64){x.fillStyle='#070b10';x.fillRect(0,j,w,3);}});
+const pEm=tex(512,256,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#fff';for(let i=0;i<w;i+=256){x.globalAlpha=.6;x.fillRect(i+1,0,2,h);}for(let i=0;i<40;i++){x.globalAlpha=.3+rnd()*.7;x.fillRect((rnd()*8|0)*64+30,rnd()*h,3,3);}});
+[pCor,pEm].forEach(t=>t.repeat.set(5,2));
+const parede=new THREE.Mesh(new THREE.CylinderGeometry(9,9,10,96,1,true,Math.PI-1.3,2.6),new THREE.MeshStandardMaterial({map:pCor,emissiveMap:pEm,emissive:0x5fd6ff,emissiveIntensity:.28,roughness:.75,metalness:.3,side:THREE.BackSide}));parede.position.set(0,5,2);S.add(parede);
+/* colunas */
+const colMat=new THREE.MeshStandardMaterial({color:0x111925,roughness:.45,metalness:.7});
+[[-2.9,-2.6],[2.9,-2.6],[-4.6,-.6],[4.6,-.6]].forEach(([x,z])=>{const c=new THREE.Mesh(new THREE.BoxGeometry(.38,7,.38),colMat);c.position.set(x,3.5,z);c.castShadow=true;S.add(c);
+ const f=new THREE.Mesh(new THREE.BoxGeometry(.04,6.2,.02),brilho(0x3a8fd0));f.position.set(x,3.5,z+.2);S.add(f);});
+/* feixes de luz vindos do teto */
+const feixeMat=(op)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{cor:{value:new THREE.Color(0x9fd4ff)},op:{value:op},t:{value:0}},
+ vertexShader:'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+ fragmentShader:'uniform vec3 cor;uniform float op;uniform float t;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float f=abs(dot(normalize(vN),normalize(vV)));float a=op*pow(f,2.4)*(.3+.7*vUv.y)*(.88+.12*sin(t*1.3+vUv.y*7.));gl_FragColor=vec4(cor*a,a);}'});
+const feixes=[];
+/* cortina de luz atrás do personagem: raios suaves que descem do teto */
+const cortina=new THREE.Mesh(new THREE.PlaneGeometry(7,6.5),new THREE.MeshBasicMaterial({map:tex(512,512,(x,n)=>{x.fillStyle='#000';x.fillRect(0,0,n,n);x.globalCompositeOperation='lighter';
+ [[.5,.2,.9],[.42,.06,.55],[.58,.07,.5],[.33,.04,.35],[.68,.05,.35],[.24,.03,.22],[.77,.03,.2]].forEach(([c,lg,a])=>{const g=x.createLinearGradient((c-lg)*n,0,(c+lg)*n,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(150,205,255,'+a+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,n,n);});
+ x.globalCompositeOperation='destination-in';const v=x.createLinearGradient(0,0,0,n);v.addColorStop(0,'rgba(0,0,0,1)');v.addColorStop(.55,'rgba(0,0,0,.45)');v.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=v;x.fillRect(0,0,n,n);}),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.55,fog:false}));
+cortina.position.set(0,3.4,-2.2);S.add(cortina);
+[[0,0,.14,1.5,7.2,.32,0],[-.9,-.6,.05,.8,7.6,.16,.14],[.95,-.7,.05,.75,7.6,.14,-.16]].forEach(([x,z,rt,rb,h,op,tilt])=>{const g=new THREE.CylinderGeometry(rt,rb,h,48,1,true);g.translate(0,-h/2,0);const m=new THREE.Mesh(g,feixeMat(op));m.position.set(x,h,z);m.rotation.z=tilt;m.renderOrder=5;S.add(m);feixes.push(m);});
+/* partículas */
+const NP=420,pp=new Float32Array(NP*3),pv=new Float32Array(NP);for(let i=0;i<NP;i++){pp[i*3]=(rnd()-.5)*10;pp[i*3+1]=rnd()*5;pp[i*3+2]=-4+rnd()*6;pv[i]=.05+rnd()*.14;}
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const parts=new THREE.Points(pg,new THREE.PointsMaterial({size:.04,map:tex(64,64,(x,n)=>{const g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(160,225,255,.7)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,n,n);}),color:0x8fdcff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));S.add(parts);
+/* luzes */
+S.add(new THREE.HemisphereLight(0x3a5878,0x05070a,.75));
+const frente=new THREE.DirectionalLight(0xdfe9ff,.55);frente.position.set(.6,2.2,5);S.add(frente);
+const spot=new THREE.SpotLight(0xd6ecff,16,14,.36,.65,1.6);spot.position.set(0,7,.6);spot.target.position.set(0,.9,0);S.add(spot,spot.target);
+/* a sombra vem de uma luz direcional fraca: o shader MToon dos VRMs não aceita sombra de spot */
+const sol=new THREE.DirectionalLight(0xbcd8ff,.35);sol.position.set(.4,7,1.6);sol.target.position.set(0,0,0);S.add(sol,sol.target);
+{const s=sol.shadow;s.mapSize.set(1024,1024);s.bias=-.0004;s.normalBias=.02;Object.assign(s.camera,{left:-3.5,right:3.5,top:3.5,bottom:-3.5,near:2,far:12});}
+const rimA=new THREE.PointLight(0x5fd6ff,7,7,1.6);rimA.position.set(-1.7,2.3,-1.3);const rimB=new THREE.PointLight(0x8a7dff,6,7,1.6);rimB.position.set(1.7,2.1,-1.3);S.add(rimA,rimB);
+/* pós-processamento */
+const comp=new EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(S,C));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.6,.45,.85);comp.addPass(bloom);comp.addPass(new OutputPass());
+const QUAL={baixa:{pr:1,pos:false,sombra:false},media:{pr:1.5,pos:true,sombra:true,sm:1024},alta:{pr:2,pos:true,sombra:true,sm:2048}};
+let Q=localStorage.getItem('hidra-app-q');if(!QUAL[Q])Q='media';
+function setQual(q){if(!QUAL[q])return;Q=q;const c=QUAL[q];R.shadowMap.enabled=c.sombra;sol.castShadow=c.sombra;if(c.sombra&&sol.shadow.mapSize.x!==c.sm){sol.shadow.mapSize.set(c.sm,c.sm);sol.shadow.map?.dispose();sol.shadow.map=null;}
+ S.traverse(o=>{if(o.material){[].concat(o.material).forEach(m=>m.needsUpdate=true);}});tam();}
+/* placeholder sem VRM: holograma */
+const holoMat=new THREE.MeshBasicMaterial({color:0x5fd6ff,wireframe:true,transparent:true,opacity:.22});
+const holo=new THREE.Group();{const m=holoMat;const corpo=new THREE.Mesh(new THREE.CapsuleGeometry(.21,.78,6,16),m);corpo.position.y=.82;const cab=new THREE.Mesh(new THREE.IcosahedronGeometry(.14,2),m);cab.position.y=1.48;holo.add(corpo,cab);holo.position.y=.07;S.add(holo);}
+/* personagem */
+const raiz=new THREE.Group();raiz.position.y=.065;S.add(raiz);
+const loader=new GLTFLoader();loader.register(p=>new VRMLoaderPlugin(p));
+const DEDOS=[];for(const l of ['left','right']){DEDOS.push(l+'ThumbMetacarpal',l+'ThumbProximal',l+'ThumbDistal');for(const d of ['Index','Middle','Ring','Little'])for(const s of ['Proximal','Intermediate','Distal'])DEDOS.push(l+d+s);}
+const OSSOS=['hips','spine','chest','upperChest','neck','head','leftShoulder','rightShoulder','leftUpperLeg','rightUpperLeg','leftLowerLeg','rightLowerLeg','leftFoot','rightFoot','leftToes','rightToes',
+ 'leftUpperArm','rightUpperArm','leftLowerArm','rightLowerArm','leftHand','rightHand',...DEDOS];
+/* grupo de cada osso: define a mola (rigidez) e quanto o clipe de mocap manda nele */
+const GRUPO=n=>/Thumb|Index|Middle|Ring|Little/.test(n)?'dedo':/Hand/.test(n)?'mao':/LowerArm/.test(n)?'antebraco':/UpperArm|Shoulder/.test(n)?'braco':/head|neck/.test(n)?'cabeca':/Leg|Foot|Toes|hips/.test(n)?'perna':'tronco';
+const MOLA={dedo:[90,.75],mao:[110,.6],antebraco:[80,.6],braco:[55,.62],cabeca:[38,.8],tronco:[60,.85],perna:[0,0]};/* [rigidez, amortecimento]; perna = direto */
+/* ceo = personagem do Diretor; agP = personagem do agente com gráfico aberto (um por vez, para poupar memória); vis = o que está no palco */
+let fichaK=null,convK=null,ceo=null,agP=null,vis=null,agDet=null,tela=document.body.dataset.tela||'ceo',emEspera=false,estado='pronto';
+const novoEstado=()=>({peso:0,passo:0,pisca:2,feliz:0,boca:0,acao:null,est:'parado',alvo:new THREE.Vector3(),espera:1.5,rumo:0,olharCam:false});
+async function montarVRM(buf){const gltf=await loader.parseAsync(buf,'');const vrm=gltf.userData.vrm;if(!vrm)throw new Error('sem VRM');
+ VRMUtils.removeUnnecessaryVertices(gltf.scene);(VRMUtils.combineSkeletons||VRMUtils.removeUnnecessaryJoints)?.(gltf.scene);VRMUtils.rotateVRM0(vrm);
+ vrm.scene.traverse(o=>{o.frustumCulled=false;if(o.isMesh)o.castShadow=true;});
+ const cx=new THREE.Box3().setFromObject(vrm.scene),alt=cx.max.y-cx.min.y||1.6,hold=new THREE.Group();hold.scale.setScalar(1.62/alt);hold.add(vrm.scene);
+ const B={};OSSOS.forEach(n=>{B[n]=vrm.humanoid?.getNormalizedBoneNode(n)||null;});const em=vrm.expressionManager;
+ if(vrm.lookAt){vrm.lookAt.target=C;vrm.lookAt.autoUpdate=true;}
+ const cur={},vel={};OSSOS.forEach(n=>{cur[n]=[0,0,0];vel[n]=[0,0,0];});
+ /* já nasce com os braços para baixo (sem passar pela pose T ao aparecer) */
+ const rp=POSES.relaxado;cur.leftUpperArm=[...rp.uE,0];cur.rightUpperArm=[...rp.uD,0];cur.leftLowerArm=[...rp.aE];cur.rightLowerArm=[...rp.aD];
+ return Object.assign(novoEstado(),{vrm,hold,B,cur,vel,rotAnt:0,om:0,hipsRest:B.hips?B.hips.position.clone():new THREE.Vector3(),cw:{corpo:0,bracos:0},clips:{},sg:vrm.meta?.metaVersion==='0'?-1:1,exprs:new Set(em?Object.keys(em.expressionMap||{}):[]),nome:vrm.meta?.name||vrm.meta?.title||'personagem'});}
+/* retrato: foto do rosto do avatar, usada como ícone de entrada no gráfico. Renderiza só a cabeça, de frente,
+   numa cena separada com luz própria, e devolve um JPEG pequeno (fica salvo no navegador, nunca é publicado). */
+/* capa: o mesmo, mas do peito para cima e com fundo transparente, para o cartão da tela de Agentes */
+const RTS={};
+function fotoDe(p,o){const head=p.vrm.humanoid?.getRawBoneNode('head');if(!head)return null;
+  const sc=new THREE.Scene();sc.background=o.fundo!=null?new THREE.Color(o.fundo):null;sc.add(new THREE.HemisphereLight(0xeaf4ff,0x1c2836,2.2));const dl=new THREE.DirectionalLight(0xffffff,1.4);dl.position.set(.5,1.2,2);sc.add(dl);
+  const rl=new THREE.DirectionalLight(0x9fe6ff,1.2);rl.position.set(-1.5,1.8,-1.5);sc.add(rl);
+  const pai=p.hold.parent,pos=p.hold.position.clone(),rot=p.hold.quaternion.clone();sc.add(p.hold);p.hold.position.set(0,0,0);p.hold.quaternion.identity();
+  /* braços para baixo (o modelo recém-aberto está em pose T) */
+  const B=p.B,k=p.sg,rp=POSES.relaxado,guarda={},braco={leftUpperArm:rp.uE,rightUpperArm:rp.uD,leftLowerArm:rp.aE,rightLowerArm:rp.aD};
+  for(const n in braco){const b=B[n];if(!b)continue;guarda[n]=b.quaternion.clone();const v=p.cur[n]&&p.cur[n].some(x=>Math.abs(x)>1e-3)?p.cur[n]:braco[n];b.quaternion.setFromEuler(eA.set(v[0]*k,v[1],v[2]*k));}
+  try{p.vrm.update(0);}catch(x){}sc.updateMatrixWorld(true);
+  const hp=head.getWorldPosition(new THREE.Vector3()),cam=new THREE.PerspectiveCamera(o.fov,o.w/o.h,.05,10);cam.position.set(hp.x,hp.y+o.cy,hp.z+o.d);cam.lookAt(hp.x,hp.y+o.ly,hp.z);
+  const la=p.vrm.lookAt,alvoAnt=la?.target;if(la){la.target=cam;try{la.update(0);}catch(x){}}
+  const ch=o.w+'x'+o.h;if(!RTS[ch]){RTS[ch]=new THREE.WebGLRenderTarget(o.w,o.h,{samples:4});RTS[ch].texture.colorSpace=THREE.SRGBColorSpace;}
+  const antes=R.getRenderTarget(),sombra=R.shadowMap.autoUpdate,cc=R.getClearColor(new THREE.Color()),ca=R.getClearAlpha();R.shadowMap.autoUpdate=false;R.setClearColor(0x000000,0);R.setRenderTarget(RTS[ch]);R.clear();R.render(sc,cam);
+  const px=new Uint8Array(o.w*o.h*4);R.readRenderTargetPixels(RTS[ch],0,0,o.w,o.h,px);R.setRenderTarget(antes);R.setClearColor(cc,ca);R.shadowMap.autoUpdate=sombra;
+  if(la){la.target=alvoAnt;}
+  for(const n in guarda)B[n].quaternion.copy(guarda[n]);
+  if(pai)pai.add(p.hold);else sc.remove(p.hold);p.hold.position.copy(pos);p.hold.quaternion.copy(rot);
+  const cv=document.createElement('canvas');cv.width=o.w;cv.height=o.h;const cx=cv.getContext('2d'),im=cx.createImageData(o.w,o.h),L=o.w*4;
+  for(let y=0;y<o.h;y++)im.data.set(px.subarray((o.h-1-y)*L,(o.h-y)*L),y*L);/* WebGL lê de baixo para cima */
+  cx.putImageData(im,0,0);return o.fundo!=null?cv.toDataURL('image/jpeg',.9):cv.toDataURL('image/webp',.86);}
+function retratoDe(p,k){try{
+  const r=fotoDe(p,{w:160,h:160,fov:25,cy:.1,ly:.09,d:.8,fundo:0x0d1522});if(r)ui('retrato',{k,url:r});
+  const c=fotoDe(p,{w:480,h:300,fov:30,cy:-.06,ly:-.13,d:1.3});if(c)ui('capa',{k,url:c});
+ }catch(e){console.warn('[Hidra] não consegui gerar o retrato:',e);}}
+/* capas de personagens salvos antes de existir a tela nova: abre o .vrm guardado, fotografa e descarta */
+addEventListener('hidra:gerar-fotos',async e=>{const k=e.detail.k;try{if(k==='ceo'){if(ceo)retratoDe(ceo,'ceo');return;}
+ if(agP?.k===k){retratoDe(agP,k);return;}const b=await idbOp('readonly',s=>s.get('ag-'+k));if(!b)return;const p=await montarVRM(b);retratoDe(p,k);descartar(p);}catch(x){}});
+const descartar=p=>{if(!p)return;if(p.hold.parent)p.hold.parent.remove(p.hold);VRMUtils.deepDispose(p.vrm.scene);};
+/* no gráfico aberto, ao fundo fica SÓ o agente que opera aquele gráfico; sem personagem próprio, um holograma na cor dele */
+/* quem fica no palco: gráfico/ficha = o agente daquele gráfico/ficha; chat = quem está na conversa; resto = Diretor. Sem .vrm, o holograma na cor dele */
+function trocarVisivel(){const m=modo(),ag=m==='ficha'?fichaK:m==='grafico'?agDet:(m==='chat'||m==='espera')?convK:null,alvo=!ag||ag==='ceo'?ceo:(agP&&agP.k===ag?agP:null);if(vis!==alvo){if(vis)raiz.remove(vis.hold);vis=alvo;if(vis){raiz.add(vis.hold);vis.alvo.set(0,raiz.position.y,0);}}holo.visible=!vis;}
+async function vestir(buf,troca){ui('vrm-status',{tem:!!ceo,carregando:true,msg:'Abrindo o personagem…'});
+ try{const p=await montarVRM(buf);retratoDe(p,'ceo');if(vis===ceo)vis=null;descartar(ceo);ceo=p;trocarVisivel();ui('vrm-status',{tem:true,troca,msg:'Personagem atual: '+p.nome+'.'});return true;}
+ catch(e){ui('vrm-status',{tem:!!ceo,msg:'Não consegui ler esse arquivo .vrm.'});return false;}}
+async function vestirAgente(k,buf){try{const p=await montarVRM(buf);p.k=k;retratoDe(p,k);if(vis===agP)vis=null;descartar(agP);agP=p;trocarVisivel();ui('vrm-agente',{k,ok:true,nome:p.nome});return true;}
+ catch(e){ui('vrm-agente',{k,ok:false});return false;}}
+function esquecer(){if(vis===ceo)vis=null;descartar(ceo);ceo=null;trocarVisivel();ui('capa',{k:'ceo',url:null});ui('vrm-status',{tem:false,msg:'Nenhum personagem salvo.'});}
+/* IndexedDB: guarda os .vrm (Diretor = 'ceo', agentes = 'ag-<chave>') só neste navegador */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('hidra-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('vrm');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const idbOp=async(modo,f)=>{try{const db=await idb();return await new Promise(res=>{const q=f(db.transaction('vrm',modo).objectStore('vrm'));q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);});}catch(e){return null;}};
+addEventListener('hidra:vrm-arquivo',async e=>{if(await vestir(e.detail.buf,true))idbOp('readwrite',s=>s.put(e.detail.buf,'ceo'));});
+addEventListener('hidra:vrm-esquecer',()=>{idbOp('readwrite',s=>s.delete('ceo'));esquecer();});
+/* personagem próprio de um agente: valida, guarda e, se o gráfico dele estiver aberto, já mostra */
+addEventListener('hidra:vrm-agente-arquivo',async e=>{const {k,buf}=e.detail;try{const p=await montarVRM(buf);p.k=k;retratoDe(p,k);await idbOp('readwrite',s=>s.put(buf,'ag-'+k));
+  if(agDet===k){if(vis===agP)vis=null;descartar(agP);agP=p;trocarVisivel();}else descartar(p);ui('vrm-agente',{k,ok:true,nome:p.nome});}catch(x){ui('vrm-agente',{k,ok:false});}});
+addEventListener('hidra:vrm-agente-esquecer',e=>{const k=e.detail.k;idbOp('readwrite',s=>s.delete('ag-'+k));if(agP?.k===k){if(vis===agP)vis=null;descartar(agP);agP=null;trocarVisivel();}});
+async function personagemDoAgente(k){agDet=k;if(k&&agP?.k!==k){const b=await idbOp('readonly',s=>s.get('ag-'+k));if(agDet!==k)return;if(b)await vestirAgente(k,b);else{if(vis===agP)vis=null;descartar(agP);agP=null;}}trocarVisivel();}
+/* animação */
+const ACOES={
+ aceno:{dur:2.6,p:t=>({rightUpperArm:[0,0,-.32],rightLowerArm:[0,0,-.95-.42*Math.sin(t*9)],head:[0,-.05,.07]})},
+ feliz:{dur:1.8,p:t=>({spine:[-.05,0,0],head:[-.07,0,.05],leftUpperArm:[0,0,-1.05],rightUpperArm:[0,0,1.05]})},
+ pensar:{dur:1e9,ent:.6,p:t=>({head:[-.08,.14,.1],rightUpperArm:[-.9,.3,1.35],rightLowerArm:[0,2.5,0],leftUpperArm:[-.4,0,-1.25],leftLowerArm:[0,-1.6,-.9],spine:[.02,0,0]})},
+ alongar:{dur:3.4,p:t=>({leftUpperArm:[0,0,1.2],rightUpperArm:[0,0,-1.2],leftLowerArm:[0,0,0],rightLowerArm:[0,0,0],spine:[-.12,0,0],head:[-.22,0,0]})},
+ olhar:{dur:2.6,p:t=>({head:[.03,0,.09]})},
+ /* gestos calmos da rotina (ent = segundos para entrar na pose) */
+ cruzar:{dur:4.2,ent:.8,p:t=>({leftUpperArm:[-.35,0,-1.25],rightUpperArm:[-.35,0,1.25],leftLowerArm:[0,-2.1,-.9],rightLowerArm:[0,2.1,.9],spine:[-.03,0,0],head:[Math.sin(t*.5)*.04,Math.sin(t*.3)*.15,.03]})},
+ apontar:{dur:4.2,ent:.7,p:t=>({rightUpperArm:[-.75,-.25,.35],rightLowerArm:[0,.18,0],spine:[0,-.12,0],head:[.04,-.32,.02],leftUpperArm:[0,0,-1.4]})},
+ relogio:{dur:3.6,ent:.6,p:t=>({leftUpperArm:[-.45,0,-1.25],leftLowerArm:[0,-1.55,-.75],head:[.3,.1,0],spine:[.04,0,0]})},
+ queixo:{dur:3.8,ent:.8,p:t=>({rightUpperArm:[-.9,.3,1.35],rightLowerArm:[0,2.5,0],leftUpperArm:[-.4,0,-1.25],leftLowerArm:[0,-1.6,-.9],head:[-.04+Math.sin(t*.8)*.03,.12,.08]})},
+ costas:{dur:4.2,ent:.8,p:t=>({leftUpperArm:[.35,0,-1.38,1.6],rightUpperArm:[.35,0,1.38,1.6],leftLowerArm:[0,-1.5,0],rightLowerArm:[0,1.5,0],spine:[-.04,0,0],head:[Math.sin(t*.4)*.05,Math.sin(t*.25)*.25,0]})},
+ respirar:{dur:2.6,ent:1.1,p:t=>({spine:[-.07,0,0],chest:[-.05,0,0],head:[-.15,0,0],leftUpperArm:[.08,0,-1.36],rightUpperArm:[.08,0,1.36]})},
+ ajeitar:{dur:2.4,ent:.5,p:t=>({rightUpperArm:[-1.05,0,1.05],rightLowerArm:[0,2.4,0],head:[.05,0,0]})}};
+function agir(n){if(!vis||!ACOES[n])return;vis.acao={n,t0:T,dur:ACOES[n].dur};}
+function soltar(n){if(vis?.acao?.n===n)vis.acao.dur=T-vis.acao.t0+.45;}
+/* poses têm [x,y,z] e, nos braços, um 4º valor opcional: torção do braço no próprio eixo (como o ombro gira de verdade).
+   É ela que permite dobrar o cotovelo só no sentido natural e ainda levar a mão às costas ou ao quadril. */
+const lerp3=(a,b,e)=>[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e,(a[3]||0)+((b[3]||0)-(a[3]||0))*e];
+/* ruído suave: soma de senos com frequências que não se repetem; cada semente dá um movimento diferente */
+const nz=(t,s)=>Math.sin(t*.31+s)*.5+Math.sin(t*.57+s*2.3)*.3+Math.sin(t*1.13+s*4.1)*.2;
+const qA=new THREE.Quaternion(),qB=new THREE.Quaternion(),qT=new THREE.Quaternion(),eA=new THREE.Euler(),EIXO_X=new THREE.Vector3(1,0,0);
+/* conjunto de poses de descanso: o personagem troca entre elas com calma, em vez de ficar parado.
+   uE/uD = braço (x: frente−/trás+, z: abaixa), aE/aD = antebraço, ws = em qual perna apoia o peso (−1 esq … +1 dir), inc = inclinação da cabeça */
+const POSES={
+ relaxado:{uE:[0,0,-1.4],uD:[0,0,1.4],aE:[0,-.38,0],aD:[0,.38,0],ws:0,inc:0},
+ relaxado2:{uE:[-.08,0,-1.36],uD:[.06,0,1.42],aE:[0,-.55,0],aD:[0,.3,0],ws:.6,inc:-.04},
+ cinturaE:{uE:[.2,0,-.7,1.0],uD:[0,0,1.4],aE:[0,-2.1,0],aD:[0,.42,0],ws:-.7,inc:.06},
+ cinturaD:{uE:[0,0,-1.4],uD:[.2,0,.7,1.0],aE:[0,-.42,0],aD:[0,2.1,0],ws:.7,inc:-.06},
+ cintura2:{uE:[.2,0,-.7,1.0],uD:[.2,0,.7,1.0],aE:[0,-2.1,0],aD:[0,2.1,0],ws:.3,inc:0},
+ maosFrente:{uE:[-.15,0,-1.38,1.2],uD:[-.15,0,1.38,1.2],aE:[0,-1.3,0],aD:[0,1.3,0],mE:[0,0,-.25,-1.1],mD:[0,0,.25,-1.1],ws:-.3,inc:.03},
+ maosAtras:{uE:[.35,0,-1.38,1.6],uD:[.35,0,1.38,1.6],aE:[0,-1.5,0],aD:[0,1.5,0],ws:.4,inc:0},
+ cruzado:{uE:[-.35,0,-1.25],uD:[-.35,0,1.25],aE:[0,-2.1,-.9],aD:[0,2.1,.9],ws:-.5,inc:.04}};
+/* quais poses cada situação usa (peso = chance) */
+const POSES_DE={geral:[['relaxado',3],['relaxado2',2],['cinturaE',1.5],['cinturaD',1.5],['cintura2',.8],['maosFrente',2],['maosAtras',1.5],['cruzado',1.2]],
+ fala:[['relaxado',3],['relaxado2',2],['cinturaE',2]]};/* falando: braço direito livre para gesticular */
+function trocarPose(a,lista){const L=POSES_DE[lista].filter(p=>p[0]!==a.pose),tot=L.reduce((s,p)=>s+p[1],0);let r=rnd()*tot,n=L[0][0];for(const [x,pw] of L){r-=pw;if(r<=0){n=x;break;}}
+ a.poseDe=a.poseMix||POSES[a.pose||'relaxado'];a.pose=n;a.poseT=T;}
+const Z4=[0,0,0,0],mixPose=(A,B,f)=>{const o={};for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const a=A[k],b=B[k];o[k]=Array.isArray(a)||Array.isArray(b)?lerp3(a||Z4,b||Z4,f):(a||0)+((b||0)-(a||0))*f;}return o;};
+function animar(dt){const a=vis,B=a.B,k=a.sg,t=T,andando=a.est==='andar';
+ const cal=a.calmo?1:0,fala=estado==='falando',ouve=estado==='ouvindo';
+ a.peso+=((andando?1:0)-a.peso)*Math.min(1,dt*(cal?3.2:6));const w=a.peso,pa=1-w;a.passo+=dt*(cal?5.4:8)*w;const s=Math.sin(a.passo),c2=Math.cos(a.passo);
+ /* velocidade de giro do corpo: os braços "ficam para trás" quando ele vira */
+ let dr=raiz.rotation.y-a.rotAnt;dr=((dr+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;a.rotAnt=raiz.rotation.y;a.om+=((dt>0?dr/dt:0)-a.om)*Math.min(1,dt*6);const om=Math.max(-3,Math.min(3,a.om));
+ /* pose de descanso atual (com transição suave de ~1,4 s); andando, volta para "relaxado" para os braços balançarem */
+ if(!a.pose){a.pose='relaxado';a.poseT=-9;}const fp=Math.min(1,(T-a.poseT)/1.4),fs=fp*fp*(3-2*fp);
+ const PB0=a.poseDe?mixPose(a.poseDe,POSES[a.pose],fs):POSES[a.pose];a.poseMix=PB0;const PB=mixPose(PB0,POSES.relaxado,w);
+ const pl=cal?.34:.5,bal=cal?.26:.4,br=Math.sin(t*1.45),ws=Math.max(-1,Math.min(1,nz(t*.45,7)*.5+PB.ws*.8));/* br = respiração; ws = troca de apoio entre as pernas */
+ const P={};const S=(n,x,y,z,tw=0)=>{P[n]=[x,y,z,tw];};
+ /* pernas e quadril: passada + troca de apoio quando parado */
+ S('hips',0,s*.07*w,c2*.03*w+ws*.035*pa);
+ S('leftUpperLeg',-s*pl*w-Math.max(0,-ws)*.05*pa,0,-ws*.03*pa);S('rightUpperLeg',s*pl*w-Math.max(0,ws)*.05*pa,0,-ws*.03*pa);
+ S('leftLowerLeg',Math.max(0,-s)*pl*1.5*w+.04+Math.max(0,-ws)*.1*pa,0,0);S('rightLowerLeg',Math.max(0,s)*pl*1.5*w+.04+Math.max(0,ws)*.1*pa,0,0);
+ S('leftFoot',-Math.max(0,s)*.15*w,0,0);S('rightFoot',-Math.max(0,-s)*.15*w,0,0);
+ /* tronco: respiração, contra-giro do peito na passada, compensação da troca de apoio */
+ S('spine',.03*w-br*.01,-s*.05*w,-ws*.025*pa);S('chest',-br*.018,-s*.05*w,0);S('upperChest',-br*.012,0,0);
+ S('leftShoulder',0,0,br*.018);S('rightShoulder',0,0,-br*.018);
+ /* braços: pose de descanso com cotovelo levemente dobrado + ruído próprio de cada braço + balanço da passada + arrasto do giro */
+ const nL=pa*(cal?1:.7),beat=fala?Math.max(0,Math.sin(t*2.4))*Math.max(0,nz(t*1.7,11)+.3):0;
+ const solto=a.pose==='relaxado'||a.pose==='relaxado2';/* ruído maior só com os braços soltos; nas outras poses as mãos estão apoiadas */
+ const nE=nL*(solto?1:.35);
+ S('leftUpperArm',PB.uE[0]+s*bal*w+nz(t,1)*.06*nE+om*.09,PB.uE[1],PB.uE[2]+nz(t,2)*.04*nE+br*.012-Math.abs(om)*.05,PB.uE[3]||0);
+ S('rightUpperArm',PB.uD[0]-s*bal*w+nz(t,3)*.06*nE-om*.09-beat*.35,PB.uD[1],PB.uD[2]+nz(t,4)*.04*nE-br*.012+Math.abs(om)*.05+beat*.12,PB.uD[3]||0);
+ S('leftLowerArm',PB.aE[0],PB.aE[1]-Math.max(0,s)*.35*w-(nz(t,5)+1)*.06*nE-(fala&&solto?(nz(t*1.3,12)+1)*.12:0),PB.aE[2]);
+ S('rightLowerArm',PB.aD[0],PB.aD[1]+Math.max(0,-s)*.35*w+(nz(t,6)+1)*.06*nE+beat*.7,PB.aD[2]);
+ const mE=PB.mE||Z4,mD=PB.mD||Z4;/* pulso: algumas poses precisam girar a mão para a palma ficar virada para o corpo */
+ S('leftHand',mE[0]+nz(t*1.2,8)*.12,mE[1],mE[2]-.08+nz(t,9)*.08,mE[3]);S('rightHand',mD[0]+nz(t*1.2,10)*.12-beat*.2,mD[1],mD[2]+.08+nz(t,13)*.08,mD[3]);
+ /* dedos relaxados (meio fechados), com leve variação */
+ for(const l of ['left','right']){const sg=l==='left'?-1:1;['Index','Middle','Ring','Little'].forEach((d,i)=>{const cv=.3+i*.07+nz(t*.8,20+i)*.05;S(l+d+'Proximal',0,0,sg*cv);S(l+d+'Intermediate',0,0,sg*cv*1.2);S(l+d+'Distal',0,0,sg*cv*.8);});
+  S(l+'ThumbMetacarpal',0,sg*-.2,sg*.1);S(l+'ThumbProximal',0,sg*-.25,0);S(l+'ThumbDistal',0,sg*-.2,0);}
+ /* cabeça: olha em volta devagar quando calmo; acompanha a fala */
+ S('neck',0,nz(t*.5,14)*.08*pa*cal,0);
+ S('head',(fala?Math.sin(t*3.1)*.035:0)+(ouve?.05:0)+nz(t*.6,15)*.04*pa+br*.01,(fala?Math.sin(t*1.1)*.05:nz(t*.45,16)*(cal?.22:.12))*pa,(ouve?.08:0)+nz(t*.5,17)*.03*pa+PB.inc*pa);
+ /* gesto em andamento: entra por cima da pose base, mas mantém um pouco do ruído para não congelar */
+ if(a.acao){const ac=a.acao,el=T-ac.t0;if(el>ac.dur)a.acao=null;else{const en=ACOES[ac.n].ent||.35,e=Math.min(1,el/en)*Math.min(1,Math.max(0,(ac.dur-el)/Math.max(.45,en))),sm=e*e*(3-2*e),pose=ACOES[ac.n].p(t);
+  for(const n in pose){const base=P[n]||[0,0,0,0],viva=/Arm|Hand/.test(n)?[nz(t,30+n.length)*.04,0,nz(t,40+n.length)*.03]:[0,0,0];P[n]=lerp3(base,[pose[n][0]+viva[0],pose[n][1],pose[n][2]+viva[2],pose[n][3]||0],sm);}}}
+ /* molas: cada osso persegue o alvo com inércia (follow-through); pernas vão direto para não escorregar */
+ const usaClip=a.mx&&(a.cw.corpo>.001||a.cw.bracos>.001);
+ if(usaClip){a.mx.update(dt);}
+ for(const n of OSSOS){const o=B[n];if(!o)continue;const alvo=P[n]||[0,0,0,0],cu=a.cur[n],ve=a.vel[n],[kk,zz]=MOLA[GRUPO(n)];
+  if(!kk){for(let i=0;i<4;i++)cu[i]=alvo[i]||0;}
+  else{const h=Math.min(dt,.05),om2=Math.sqrt(kk),cd=2*zz*om2;for(let i=0;i<4;i++){ve[i]=(ve[i]||0)+(((alvo[i]||0)-(cu[i]||0))*kk-(ve[i]||0)*cd)*h;cu[i]=(cu[i]||0)+ve[i]*h;}}
+  qA.setFromEuler(eA.set(cu[0]*k,cu[1],cu[2]*k));if(Math.abs(cu[3])>1e-4)qA.multiply(qT.setFromAxisAngle(EIXO_X,cu[3]*k));
+  if(usaClip){const g=GRUPO(n),wc=g==='perna'||g==='tronco'?a.cw.corpo:g==='cabeca'?a.cw.corpo*.5:a.cw.bracos;
+   if(wc>.001){qB.copy(o.quaternion);o.quaternion.copy(qA.slerp(qB,wc));continue;}}
+  o.quaternion.copy(qA);}
+ if(B.hips){if(usaClip&&a.cw.corpo>.001){B.hips.position.lerpVectors(a.hipsRest,B.hips.position,a.cw.corpo);}else B.hips.position.copy(a.hipsRest);}
+ a.hold.position.y=Math.abs(Math.cos(a.passo))*(cal?.014:.022)*w*(1-a.cw.corpo);
+ const ex=(n,v)=>{if(a.exprs.has(n))a.vrm.expressionManager.setValue(n,v);};
+ a.pisca-=dt;let pb=0;if(a.pisca<0){pb=Math.min(1,-a.pisca/.06);if(a.pisca<-.16){a.pisca=2+rnd()*4;pb=0;}else if(a.pisca<-.08)pb=1-(-a.pisca-.08)/.08;}
+ const nAc=a.acao?.n,felizAlvo=nAc==='aceno'||nAc==='feliz'?.8:fala?.35:nAc==='olhar'?.4:0;a.feliz+=(felizAlvo-a.feliz)*Math.min(1,dt*5);
+ const bocaAlvo=fala?Math.max(0,Math.sin(t*13)*.55+Math.sin(t*7.3)*.45)*(Math.sin(t*2.1)>-.35?.75:0):0;a.boca+=(bocaAlvo-a.boca)*Math.min(1,dt*18);
+ ex('blink',pb*(1-a.feliz*.6));ex('happy',a.feliz);ex('aa',a.boca);ex('relaxed',emEspera&&!andando?.25:0);
+ a.vrm.update(dt);}
+/* ===== Biblioteca de movimentos (mocap) =====
+   Aceita .glb/.gltf (ex.: Universal Animation Library da Quaternius, CC0), .fbx (ex.: Mixamo) e .vrma.
+   Cada clipe é convertido uma vez para o "esqueleto humanoide normalizado" do VRM e depois montado para cada personagem. */
+const MOV={defs:[],seq:0};
+function ossoDe(nome){let n=String(nome).toLowerCase().replace(/^.*[:|]/,'');
+ let m=n.match(/^j_bip_([clr])_(.+)$/);/* VRoid: J_Bip_L_UpperArm */
+ let lado='',base;if(m){lado=m[1]==='l'?'left':m[1]==='r'?'right':'';base=m[2];}
+ else{n=n.replace(/^(mixamorig\d*|def|bip0?1|characterarmature|armature)[_\s-]*/,'');
+  if(/^left|(^|[_\s.-])l$|^l[_\s.-]|[_\s.-]l[_\s.-]/.test(n))lado='left';else if(/^right|(^|[_\s.-])r$|^r[_\s.-]|[_\s.-]r[_\s.-]/.test(n))lado='right';
+  base=n.replace(/left|right/,'').replace(/(^|[_\s.-])[lr](?=[_\s.-]|$)/g,'$1');}
+ base=base.replace(/[_\s.-]+/g,'');
+ const dm=base.match(/^(?:hand)?(thumb|index|middle|ring|pinky|little)0*(\d)$/);
+ if(dm){if(!lado)return null;const d=dm[1]==='pinky'?'little':dm[1],i=+dm[2]-1;if(i<0||i>2)return null;const seg=d==='thumb'?['Metacarpal','Proximal','Distal']:['Proximal','Intermediate','Distal'];return lado+d[0].toUpperCase()+d.slice(1)+seg[i];}
+ const T={hips:'hips',hip:'hips',pelvis:'hips',spine:'spine',spine01:'spine',spine1:'chest',spine02:'chest',spine001:'chest',chest:'chest',spine2:'upperChest',spine03:'upperChest',spine002:'upperChest',upperchest:'upperChest',
+  neck:'neck',neck01:'neck',head:'head'};
+ if(T[base])return lado?null:T[base];
+ const L={shoulder:'Shoulder',clavicle:'Shoulder',arm:'UpperArm',upperarm:'UpperArm',uparm:'UpperArm',forearm:'LowerArm',lowerarm:'LowerArm',hand:'Hand',
+  upleg:'UpperLeg',upperleg:'UpperLeg',thigh:'UpperLeg',leg:'LowerLeg',lowerleg:'LowerLeg',calf:'LowerLeg',shin:'LowerLeg',foot:'Foot',toebase:'Toes',toe:'Toes',toes:'Toes',ball:'Toes'};
+ return lado&&L[base]?lado+L[base]:null;}
+function tipoDe(nome){const n=nome.toLowerCase();if(/(gun|pistol|rifle|sword|punch|kick|attack|combat|death|die|hit|zombie|swim|crawl|crouch|sit|jump|run|sprint|jog|roll|climb|fall|torch|shoot|reload|block|dodge)/.test(n))return null;
+ if(/walk/.test(n))return /(back|left|right|strafe|carry|injur|limp)/.test(n)?null:'andar';
+ if(/(idle|breath|stand)/.test(n))return 'parado';
+ if(/(wave|talk|point|look|think|clap|shrug|yes|nod|shake|cheer|salute|stretch|check|phone|greet|bow|thumb|agree|celebrat|dance|interact|lean|scratch|text|emote|gesture|victory|fist)/.test(n))return 'gesto';return null;}
+function extrair(root,clips,arq){root.updateMatrixWorld(true);const mapa={};root.traverse(o=>{const b=ossoDe(o.name);if(b&&!mapa[b])mapa[b]=o;});
+ if(!mapa.hips||!mapa.leftUpperArm||!mapa.rightUpperArm)return [];
+ const v1=new THREE.Vector3(),v2=new THREE.Vector3(),rw=root.getWorldPosition(new THREE.Vector3());
+ const h0=Math.max(.01,mapa.hips.getWorldPosition(v1).y-rw.y);
+ const frente=mapa.leftUpperArm.getWorldPosition(v1).x>mapa.rightUpperArm.getWorldPosition(v2).x;/* esquerda em +x = olhando para +z, como o VRM */
+ const F=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),frente?0:Math.PI),Fi=F.clone().invert();
+ /* correção de pose de repouso (A-pose → T-pose) nos braços e pernas */
+ const COR={},filho={leftShoulder:'leftUpperArm',leftUpperArm:'leftLowerArm',leftLowerArm:'leftHand',rightShoulder:'rightUpperArm',rightUpperArm:'rightLowerArm',rightLowerArm:'rightHand',
+  leftUpperLeg:'leftLowerLeg',leftLowerLeg:'leftFoot',rightUpperLeg:'rightLowerLeg',rightLowerLeg:'rightFoot'};
+ for(const b in filho){const o=mapa[b],f=mapa[filho[b]];if(!o||!f)continue;const d=f.getWorldPosition(v2).sub(o.getWorldPosition(v1)).applyQuaternion(F).normalize();
+  const tp=/Leg/.test(b)?new THREE.Vector3(0,-1,0):new THREE.Vector3(b.startsWith('left')?1:-1,0,0);COR[b]=new THREE.Quaternion().setFromUnitVectors(tp,d);}
+ COR.leftHand=COR.leftLowerArm;COR.rightHand=COR.rightLowerArm;
+ const pai={leftUpperArm:'leftShoulder',leftLowerArm:'leftUpperArm',leftHand:'leftLowerArm',rightUpperArm:'rightShoulder',rightLowerArm:'rightUpperArm',rightHand:'rightLowerArm',leftLowerLeg:'leftUpperLeg',leftFoot:'leftLowerLeg',rightLowerLeg:'rightUpperLeg',rightFoot:'rightLowerLeg'};
+ const nomeDe={};for(const b in mapa)nomeDe[mapa[b].name]=b;
+ const out=[];
+ for(const clip of clips){const tipo=tipoDe(clip.name+' '+arq);if(!tipo)continue;const tracks=[];
+  for(const tr of clip.tracks){const pb=THREE.PropertyBinding.parseTrackName(tr.name),b=nomeDe[pb.nodeName];if(!b)continue;const o=mapa[b];
+   if(pb.propertyName==='quaternion'){const rInv=o.getWorldQuaternion(new THREE.Quaternion()).invert(),pW=o.parent.getWorldQuaternion(new THREE.Quaternion());
+    const cB=COR[b]||null,cP=pai[b]&&COR[pai[b]]?COR[pai[b]].clone().invert():null,vals=new Float32Array(tr.values.length),q=new THREE.Quaternion();
+    for(let i=0;i<vals.length;i+=4){q.fromArray(tr.values,i).premultiply(pW).multiply(rInv);q.premultiply(F).multiply(Fi);if(cP)q.premultiply(cP);if(cB)q.multiply(cB);q.toArray(vals,i);}
+    tracks.push({osso:b,q:true,times:Float32Array.from(tr.times),values:vals});}
+   else if(pb.propertyName==='position'&&b==='hips'){const n=tr.values.length/3,vals=new Float32Array(tr.values.length),p=new THREE.Vector3();
+    for(let i=0;i<n;i++){p.fromArray(tr.values,i*3).applyMatrix4(o.parent.matrixWorld).sub(rw).applyQuaternion(F).divideScalar(h0);p.toArray(vals,i*3);}
+    /* sem deslocamento (o comportamento é quem anda): tira a tendência em x/z e mantém o balanço */
+    const x0=vals[0],z0=vals[2],xN=vals[(n-1)*3],zN=vals[(n-1)*3+2];for(let i=0;i<n;i++){const f=n>1?i/(n-1):0;vals[i*3]-=x0+(xN-x0)*f;vals[i*3+2]-=z0+(zN-z0)*f;}
+    tracks.push({osso:b,q:false,times:Float32Array.from(tr.times),values:vals});}}
+  if(tracks.length>8)out.push({id:++MOV.seq,nome:clip.name||arq,tipo,dur:clip.duration,tracks,arq});}
+ return out;}
+async function lerMov(buf,arq){const ext=arq.toLowerCase().split('.').pop();
+ if(ext==='vrma'){const m=await import('@pixiv/three-vrm-animation');const l=new GLTFLoader();l.register(p=>new m.VRMAnimationLoaderPlugin(p));const g=await l.parseAsync(buf,'');const va=g.userData.vrmAnimations?.[0];if(!va)return [];
+  return [{id:++MOV.seq,nome:arq,tipo:tipoDe(arq)||'gesto',dur:va.duration,vrma:va,mod:m,arq}];}
+ if(ext==='fbx'){const {FBXLoader}=await import('three/addons/loaders/FBXLoader.js');const o=new FBXLoader().parse(buf,'');return extrair(o,o.animations,arq);}
+ const g=await new GLTFLoader().parseAsync(buf,'');return extrair(g.scene,g.animations,arq);}
+function clipPara(p,def){if(p.clips[def.id])return p.clips[def.id];let c;
+ if(def.vrma)c=def.mod.createVRMAnimationClip(def.vrma,p.vrm);
+ else{const tr=[];for(const t of def.tracks){const node=p.B[t.osso]||p.vrm.humanoid.getNormalizedBoneNode(t.osso);if(!node)continue;const v=Float32Array.from(t.values),st=t.q?4:3;
+   if(p.sg<0)for(let i=0;i<v.length;i+=st){v[i]*=-1;v[i+2]*=-1;}
+   if(t.q)tr.push(new THREE.QuaternionKeyframeTrack(node.name+'.quaternion',t.times,v));
+   else{const h=p.hipsRest.y||1;for(let i=0;i<v.length;i+=3){v[i]=v[i]*h+p.hipsRest.x;v[i+1]*=h;v[i+2]=v[i+2]*h+p.hipsRest.z;}tr.push(new THREE.VectorKeyframeTrack(node.name+'.position',t.times,v));}}
+  c=new THREE.AnimationClip(def.nome,def.dur,tr);}
+ return p.clips[def.id]=c;}
+function tocar(p,def,laco,fade){if(!p.mx){p.mx=new THREE.AnimationMixer(p.vrm.scene);p.acs={};}let ac=p.acs[def.id];if(!ac){ac=p.mx.clipAction(clipPara(p,def));p.acs[def.id]=ac;}
+ ac.setLoop(laco?THREE.LoopRepeat:THREE.LoopOnce,Infinity);ac.clampWhenFinished=!laco;
+ if(p.atual===ac&&ac.isRunning())return ac;ac.reset();ac.setEffectiveWeight(1);ac.play();ac.fadeIn(fade);if(p.atual&&p.atual!==ac)p.atual.fadeOut(fade);p.atual=ac;p.atualDef=def;return ac;}
+const sortear=l=>l[Math.floor(rnd()*l.length)];
+const movDe=tipo=>MOV.defs.filter(d=>d.tipo===tipo);
+/* decide, a cada quadro, qual clipe toca e quanto ele manda no corpo e nos braços */
+function dirigirClipes(a,dt){if(!MOV.defs.length){a.cw.corpo=Math.max(0,a.cw.corpo-dt*2);a.cw.bracos=Math.max(0,a.cw.bracos-dt*2);return;}
+ let def=null;
+ if(a.gestoClip){const ac=a.acs?.[a.gestoClip.id];if(ac&&ac.time<a.gestoClip.dur-.05&&ac.isRunning())def=a.gestoClip;else a.gestoClip=null;}
+ if(!def&&a.est==='andar'){const l=movDe('andar');if(l.length){if(!a.andarDef||!l.includes(a.andarDef))a.andarDef=sortear(l);def=a.andarDef;}}
+ if(!def){const l=movDe('parado');if(l.length){if(!a.paradoDef||!l.includes(a.paradoDef)||a.trocaParado<T){a.paradoDef=sortear(l);a.trocaParado=T+8+rnd()*10;}def=a.paradoDef;}}
+ let alvoC=0,alvoB=0;
+ if(def){tocar(a,def,def!==a.gestoClip,.45);if(a.atual)a.atual.timeScale=def.tipo==='andar'?(a.calmo?.85:1.1):1;alvoC=1;alvoB=a.gestoClip?1:a.acao?0:(estado==='falando'?.45:1);}
+ else if(a.atual){a.atual.fadeOut(.4);a.atual=null;}
+ a.cw.corpo+=(alvoC-a.cw.corpo)*Math.min(1,dt*3);a.cw.bracos+=(alvoB-a.cw.bracos)*Math.min(1,dt*3);}
+async function carregarMovs(lista){const defs=[];for(const {buf,nome} of lista){try{defs.push(...await lerMov(buf,nome));}catch(e){console.warn('movimento ignorado',nome,e);}}
+ MOV.defs.push(...defs);for(const p of [ceo,agP])if(p)p.clips={};return defs;}
+function resumoMovs(){const c={andar:0,parado:0,gesto:0};MOV.defs.forEach(d=>c[d.tipo]++);ui('mov-status',{total:MOV.defs.length,...c,arqs:[...new Set(MOV.defs.map(d=>d.arq))]});}
+addEventListener('hidra:mov-arquivos',async e=>{ui('mov-status',{carregando:true});const novos=await carregarMovs(e.detail.lista);
+ for(const f of e.detail.lista)if(novos.some(d=>d.arq===f.nome))await idbOp('readwrite',s=>s.put(f.buf,'mov:'+f.nome));
+ resumoMovs();if(!novos.length)ui('mov-status',{erro:true,total:MOV.defs.length});});
+addEventListener('hidra:mov-esquecer',async()=>{const ks=await idbOp('readonly',s=>s.getAllKeys())||[];for(const k of ks)if(String(k).startsWith('mov:'))await idbOp('readwrite',s=>s.delete(k));
+ MOV.defs=[];for(const p of [ceo,agP])if(p){p.mx?.stopAllAction();p.atual=null;p.gestoClip=null;p.clips={};p.acs={};}resumoMovs();});
+/* comportamento: no chat fica no centro, de frente; na espera e no gráfico segue uma rotina calma:
+   anda devagar, para, faz um gesto, respira, volta a andar. No gráfico fica à direita, atrás das velas recentes. */
+const ang=(a,b,f)=>{let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*f;};
+/* área de passeio: profundidade (z) em metros e limite lateral medido NA TELA (borda do corpo até 82% do meio para a borda),
+   assim o personagem nunca encosta nas laterais, perto ou longe da câmera. min = distância mínima de cada caminhada */
+const AREAS={espera:{x:[-2.3,2.3],z:[-2.2,.8],borda:.82,min:1.2},grafico:{x:[-2.5,2.5],z:[-3.2,.75],borda:.82,min:1},
+ chat:{x:[-2.2,2.2],z:[-2.4,.9],borda:.78,min:1},
+ /* ficha do agente: ele fica na metade direita da tela (a esquerda é do texto), andando pouco */
+ ficha:{x:[-1.5,2.5],z:[-1.6,.5],ndc:[.12,.8],min:.6}};
+const vP=new THREE.Vector3(),Cm=new THREE.PerspectiveCamera();
+/* mede com a câmera FINAL daquele modo (não a atual, que pode estar no meio de uma transição) */
+function faixaX(z,ar,m){const c=camDe(m);Cm.fov=c.f;Cm.aspect=C.aspect;Cm.updateProjectionMatrix();Cm.position.set(...c.p);Cm.lookAt(...c.l);Cm.updateMatrixWorld();
+ const f=x=>vP.set(x,.9,z).project(Cm).x,a0=f(0),k=f(1)-a0||1,meio=.3;/* meio = meia largura do corpo com braços */
+ const [n0,n1]=ar.ndc||[-ar.borda,ar.borda];let lo=(n0-a0)/k+meio,hi=(n1-a0)/k-meio;if(lo>hi){const c=(lo+hi)/2;lo=hi=c;}
+ lo=Math.max(lo,ar.x[0]);hi=Math.min(hi,ar.x[1]);if(z<-2.1){lo=Math.max(lo,-2.3);hi=Math.min(hi,2.3);}/* não atravessa as colunas do fundo */
+ return [lo,hi];}
+/* pesos de cada passo da rotina; "passear" = andar fazendo um gesto (mãos para trás, mão no queixo…); "mocap" = gesto de um clipe carregado */
+const ROTINA={espera:[['andar',6],['passear',5],['mocap',3],['cruzar',1.2],['costas',1],['relogio',.7],['queixo',.9],['respirar',.6],['alongar',.7],['olhar',.8],['ajeitar',.5]],
+ grafico:[['andar',6],['passear',5],['mocap',3],['apontar',1.8],['cruzar',1.1],['queixo',1.1],['relogio',.6],['costas',.6],['respirar',.5],['ajeitar',.5]],
+ /* Diretor sem conversa: passeia pelo palco inteiro */
+ ficha:[['andar',3],['passear',3],['mocap',3],['cruzar',1.4],['respirar',1],['olhar',1],['queixo',1],['ajeitar',.7],['relogio',.5],['aceno',.4],['alongar',.5]],
+ chat:[['andar',6],['passear',4],['mocap',2.5],['cruzar',1],['costas',.9],['relogio',.6],['queixo',.8],['respirar',.6],['alongar',.6],['olhar',.9],['ajeitar',.6],['aceno',.3]]};
+function destino(a,m){const ar=AREAS[m],p=raiz.position;let x,z,i=0;
+ do{z=ar.z[0]+rnd()*(ar.z[1]-ar.z[0]);const [lo,hi]=faixaX(z,ar,m);x=lo+rnd()*(hi-lo);}while(Math.hypot(x-p.x,z-p.z)<ar.min&&++i<24);a.alvo.set(x,p.y,z);}
+function proximo(a,m){const gm=movDe('gesto');const L=ROTINA[m].filter(r=>r[0]!==a.ultimo&&(r[0]!=='mocap'||gm.length)),tot=L.reduce((s,r)=>s+r[1],0);let r=rnd()*tot,n=L[0][0];for(const [x,pw] of L){r-=pw;if(r<=0){n=x;break;}}a.ultimo=n;a.olhaPara=null;
+ if(n==='andar'){destino(a,m);a.espera=.3+rnd()*1;return;}
+ if(n==='passear'){destino(a,m);const g=sortear(['costas','queixo','costas','relogio']);a.acao={n:g,t0:T,dur:Math.hypot(a.alvo.x-raiz.position.x,a.alvo.z-raiz.position.z)/.5+1.2};a.espera=.4+rnd()*.8;return;}
+ if(n==='mocap'){const d=sortear(gm);a.acao=null;a.gestoClip=d;tocar(a,d,false,.4);a.olhaPara=(rnd()-.5)*.5;a.espera=d.dur+.3+rnd()*.8;return;}
+ if(n==='apontar')a.olhaPara=-.55;else if(n==='costas'||n==='cruzar')a.olhaPara=(rnd()-.5)*.7;
+ agir(n);a.espera=ACOES[n].dur+.2+rnd()*.9;}
+/* CEO na tela do chat: fica de frente para você, mas não parada — dá um passo para o lado, ajeita os óculos, olha em volta, troca de pose.
+   Enquanto pensa ou fala, só troca de pose (os gestos de fala e o "pensando" já vêm do estado do chat). */
+const ROTINA_CHAT=[['passo',2.2],['nada',3],['olhar',1],['ajeitar',.8],['queixo',.6],['aceno',.25]];
+function proximoChat(a){if(estado==='pensando'||estado==='falando'){a.espera=1.5;return;}
+ const L=ROTINA_CHAT.filter(r=>r[0]!==a.ultimo),tot=L.reduce((s,r)=>s+r[1],0);let r=rnd()*tot,n=L[0][0];for(const [x,pw] of L){r-=pw;if(r<=0){n=x;break;}}a.ultimo=n;
+ if(n==='passo'){const p=raiz.position;let x,z,i=0;do{x=(rnd()-.5)*.3;z=-.12+rnd()*.2;}while(Math.hypot(x-p.x,z-p.z)<.18&&++i<10);a.alvo.set(x,p.y,z);a.espera=1.2+rnd()*2;return;}
+ if(n==='nada'){a.espera=1.5+rnd()*2;a.trocaPose=Math.min(a.trocaPose,T+.5);return;}/* "nada" = só muda de pose */
+ agir(n);a.espera=ACOES[n].dur+1+rnd()*2;}
+/* tela do Diretor: livre pelo palco; ao enviar mensagem ela vem para o centro e a câmera aproxima (foco) */
+let focoAte=0;const foco=()=>modo()==='chat'&&(T<focoAte||estado==='pensando'||estado==='falando');
+function comportar(dt){const a=vis,p=raiz.position,m=modo(),fc=foco(),calmo=m==='espera'||m==='grafico'||m==='ficha'||(m==='chat'&&!fc),chat=m==='chat'&&fc;a.calmo=calmo||chat;
+ if(chat&&!a.focando){a.focando=true;if(a.acao&&a.acao.n!=='pensar')a.acao=null;a.gestoClip=null;a.olhaPara=null;a.alvo.set(0,p.y,0);a.espera=.5;}
+ else if(!chat&&a.focando){a.focando=false;a.espera=1.5+rnd()*2;}
+ if(!calmo&&!chat){a.alvo.set(0,p.y,0);a.olhaPara=null;}
+ if(m==='grafico'&&a.acao?.n==='pensar'&&a.acao.dur>99)soltar('pensar');/* o "pensando" é do chat do Diretor, não do agente */
+ /* troca de pose de descanso a cada 5–11 s (falando: só poses que deixam um braço livre) */
+ const lista=estado==='falando'?'fala':'geral';if(!a.trocaPose||T>a.trocaPose||(lista==='fala'&&!POSES_DE.fala.some(x=>x[0]===a.pose))){trocarPose(a,lista);a.trocaPose=T+5+rnd()*6;}
+ const dx=a.alvo.x-p.x,dz=a.alvo.z-p.z,dist=Math.hypot(dx,dz);
+ if(dist>.04){a.est='andar';const v=Math.min(dist,dt*(chat?(dist>.4?1.1:.38):calmo?(m==='grafico'||m==='ficha'?.55:.6)*Math.min(1,.3+dist):1.3));p.x+=dx/dist*v;p.z+=dz/dist*v;a.rumo=Math.atan2(dx,dz);}
+ else{a.est='parado';
+  if(calmo){a.espera-=dt;a.rumo=a.olhaPara!=null?a.olhaPara:Math.atan2(C.position.x-p.x,C.position.z-p.z)*.8;if(a.espera<0&&!a.acao&&!a.gestoClip)proximo(a,m);}
+  else if(chat){a.espera-=dt;a.rumo=Math.atan2(C.position.x-p.x,C.position.z-p.z)*.9;if(a.espera<0&&!a.acao)proximoChat(a);}
+  else a.rumo=0;}
+ dirigirClipes(a,dt);
+ raiz.rotation.y=ang(raiz.rotation.y,a.rumo,Math.min(1,dt*(a.est==='andar'?(calmo?3.5:7):(calmo?2:4))));
+ poca.position.x=p.x*.25;poca.position.z=p.z*.25;}
+/* câmera: travada, de frente e na altura dos olhos */
+const CAMS={chat:{p:[0,1.32,4.6],l:[0,.98,0],f:32},foco:{p:[0,1.36,2.05],l:[0,1.18,0],f:30},espera:{p:[0,1.3,5],l:[0,.92,0],f:32},mini:{p:[0,1.5,1.25],l:[0,1.45,0],f:28},grafico:{p:[-.42,1.36,2.05],l:[-.42,1.24,0],f:34},
+ ficha:{p:[0,1.28,4.1],l:[0,.95,0],f:30}};
+let grafAberto=false;const RIM=rimA.color.clone();
+const camP=new THREE.Vector3(...CAMS.chat.p),camL=new THREE.Vector3(...CAMS.chat.l);let camF=30;
+const modo=()=>tela==='ceo'?(emEspera?'espera':'chat'):tela==='graf'&&grafAberto?'grafico':tela==='agentes'&&fichaK?'ficha':'mini';
+/* ficha: a câmera se desloca para o personagem (x = 0) cair a ~45% do meio para a direita, qualquer que seja a largura da tela */
+function camDe(m){const c=CAMS[m];if(m!=='ficha')return c;const ox=-.45*Math.tan(c.f*Math.PI/360)*(c.p[2]-c.l[2])*(C.aspect||1.6);return {p:[ox,c.p[1],c.p[2]],l:[ox,c.l[1],c.l[2]],f:c.f};}
+function camera(dt,ja){const fc=foco(),c=camDe(fc?'foco':modo()),f=ja?1:1-Math.exp(-dt*(fc?1.6:2.2));camP.lerp(new THREE.Vector3(...c.p),f);
+ const l=new THREE.Vector3(...c.l);if(modo()==='mini'||fc){l.x+=raiz.position.x;}camL.lerp(l,f);camF+=(c.f-camF)*f;C.position.copy(camP);C.lookAt(camL);if(Math.abs(C.fov-camF)>.01){C.fov=camF;C.updateProjectionMatrix();}}
+function tam(){const w=palco.clientWidth||1,h=palco.clientHeight||1,mini=modo()==='mini';R.setPixelRatio(Math.min(devicePixelRatio||1,mini?1.5:QUAL[Q].pr));R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();comp.setPixelRatio(R.getPixelRatio());comp.setSize(w,h);bloom.resolution.set(w/2,h/2);}
+new ResizeObserver(tam).observe(palco);
+addEventListener('hidra:tela',e=>{const antes=modo();tela=e.detail.t;if(tela!=='ceo'){raiz.position.set(0,raiz.position.y,0);raiz.rotation.y=0;if(vis)vis.alvo.set(0,raiz.position.y,0);}trocarVisivel();tam();camera(0,modo()!==antes);});
+addEventListener('hidra:det',e=>{const antes=modo();grafAberto=e.detail.on;rimA.color.set(e.detail.cor||RIM);holoMat.color.set(e.detail.cor||0x5fd6ff);holoMat.opacity=e.detail.on?.13:.22;holo.scale.setScalar(e.detail.on?.85:1);personagemDoAgente(e.detail.on?e.detail.k:null);tam();camera(0,modo()!==antes);});
+/* ficha de um agente na tela de Agentes: ele mesmo no palco, passeando como na espera */
+addEventListener('hidra:ficha',e=>{const d=e.detail,antes=modo();fichaK=d.on?d.k:null;
+ if(d.on){rimA.color.set(d.cor||RIM);holoMat.color.set(d.cor||0x5fd6ff);holoMat.opacity=.2;holo.scale.setScalar(1);raiz.position.set(0,raiz.position.y,0);raiz.rotation.y=-.2;personagemDoAgente(d.k==='ceo'?null:d.k);if(vis){vis.alvo.set(0,raiz.position.y,0);vis.espera=.8;}}
+ else if(antes==='ficha'){raiz.position.set(0,raiz.position.y,0);raiz.rotation.y=0;if(!grafAberto)personagemDoAgente(null);}
+ trocarVisivel();if(vis&&d.on)vis.alvo.set(0,raiz.position.y,0);tam();camera(0,modo()!==antes);});
+/* conversa direta com um agente na tela de chat */
+addEventListener('hidra:conversa',e=>{const d=e.detail;convK=d.k;if(!d.k)return;const ag=d.k!=='ceo';rimA.color.set(ag?d.cor:RIM);holoMat.color.set(ag?d.cor:0x5fd6ff);holoMat.opacity=.22;holo.scale.setScalar(1);if(ag)personagemDoAgente(d.k);else trocarVisivel();});
+addEventListener('hidra:espera',e=>{emEspera=e.detail.on;if(vis){vis.espera=1.2;vis.olharCam=false;if(!emEspera)vis.alvo.set(0,raiz.position.y,0);}});
+addEventListener('hidra:estado',e=>{const v=e.detail.v;if(v==='pensando'){if(modo()!=='grafico')agir('pensar');}else soltar('pensar');estado=v;if(v!=='pronto'||focoAte>T)focoAte=T+(v==='pronto'?20:30);});/* foco dura até ~20 s depois da resposta */
+addEventListener('hidra:acao',e=>{const v=e.detail.v;if(modo()==='grafico'&&vis?.acao)return;if(vis&&vis.acao?.n==='pensar'&&v!=='aceno')return;agir(v);});
+addEventListener('hidra:qual',e=>setQual(e.detail.q));
+/* laço */
+let T=0,ult=performance.now(),acum=0;
+function quadro(agora){requestAnimationFrame(quadro);let dt=Math.max(0,Math.min(.05,(agora-ult)/1000));ult=agora;
+ if(document.hidden||tela==='hab')return;if(modo()==='mini'||modo()==='grafico'){acum+=dt;if(acum<1/30)return;dt=Math.min(.05,acum);acum=0;}
+ T+=dt;if(vis){comportar(dt);animar(dt);}else{holo.rotation.y+=dt*.4;holo.position.y=.07+Math.sin(T*1.4)*.03;}
+ camera(dt);feixes.forEach(f=>f.material.uniforms.t.value=T);anel2.material.opacity=.25+Math.sin(T*1.6)*.1;
+ for(let i=0;i<NP;i++){pp[i*3+1]+=pv[i]*dt;pp[i*3]+=Math.sin(T*.3+i)*.002;if(pp[i*3+1]>5)pp[i*3+1]=0;}pg.attributes.position.needsUpdate=true;
+ if(QUAL[Q].pos&&(modo()==='chat'||modo()==='espera'||modo()==='ficha'))comp.render();else R.render(S,C);}
+setQual(Q);camera(0,true);aviso.remove();requestAnimationFrame(quadro);
+/* carrega o personagem salvo; no teste local, usa o primeiro .vrm da pasta */
+/* movimentos salvos neste navegador */
+(async()=>{const ks=(await idbOp('readonly',s=>s.getAllKeys())||[]).filter(k=>String(k).startsWith('mov:'));if(!ks.length){resumoMovs();return;}
+ const lista=[];for(const k of ks){const buf=await idbOp('readonly',s=>s.get(k));if(buf)lista.push({buf,nome:String(k).slice(4)});}await carregarMovs(lista);resumoMovs();})();
+(async()=>{const salvo=await idbOp('readonly',s=>s.get('ceo'));if(salvo&&await vestir(salvo))return;
+ try{const r=await fetch('vrm/lista.json');if(r.ok){const l=await r.json();if(Array.isArray(l)&&l.length){ui('vrm-status',{tem:false,carregando:true,msg:'Baixando personagem…'});const b=await fetch('vrm/'+encodeURIComponent(String(l[0])));if(b.ok&&await vestir(await b.arrayBuffer()))return;}}}catch(e){}
+ ui('vrm-status',{tem:false});})();
+</script>
+<script>setTimeout(()=>{const m=document.getElementById('palcoMsg');if(m)m.textContent='Não foi possível carregar o motor 3D. As telas funcionam mesmo assim.';},15000);</script>
+</body></html>
