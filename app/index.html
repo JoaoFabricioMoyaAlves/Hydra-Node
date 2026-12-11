@@ -141,19 +141,19 @@ body.det[data-tela=graf] #t-graf>.cab{display:none}
 .tfs button+button::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:1px;background:rgba(255,255,255,.3)}
 .tfs button:hover{color:#fff}
 .tfs [aria-pressed=true]{color:#fff}.tfs [aria-pressed=true]::after{content:"";position:absolute;inset:6px 1px;border:1.5px solid #fff;border-radius:50%}
-.ohlc{position:absolute;top:96px;left:24px;z-index:2;font-size:12.5px;color:#aab5c4;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000;pointer-events:none}
+.ohlc{position:absolute;top:calc(var(--topo,52px) + 4px);left:24px;z-index:2;font-size:12.5px;color:#aab5c4;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000;pointer-events:none}
 .ohlc b{color:var(--ink);font-weight:700;margin-right:10px}
-.det-info{position:absolute;top:96px;right:84px;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 14px;max-width:calc(100% - 480px);font-size:12.5px;color:#aab5c4;text-shadow:0 1px 6px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+.det-info{position:absolute;top:calc(var(--topo,52px) + 4px);right:84px;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 14px;max-width:calc(100% - 480px);font-size:12.5px;color:#aab5c4;text-shadow:0 1px 6px #000;pointer-events:none;font-variant-numeric:tabular-nums}
 .det-info b{color:#e8ecf2;font-weight:700}.det-info .quem{color:var(--c);font-weight:800}
 @media(max-width:900px){.det-info{display:none}}
-.boleta{position:absolute;top:52px;right:84px;z-index:3;max-width:calc(100% - 100px);display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 6px 5px 10px;border:1px solid var(--lin);border-radius:12px;background:rgba(6,10,16,.78);backdrop-filter:blur(4px);text-shadow:none}
+.boleta{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .boleta label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#9aa6b6;font-weight:600}
-.boleta input{width:84px;min-height:30px;padding:0 8px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:rgba(0,0,0,.35);color:var(--ink);font:600 12.5px Manrope,sans-serif;font-variant-numeric:tabular-nums}
+.boleta input{width:84px;min-height:30px;padding:0 8px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:transparent;color:var(--ink);font:600 12.5px Manrope,sans-serif;font-variant-numeric:tabular-nums}
 .boleta input.qtd{width:56px}.boleta input:focus{outline:none;border-color:var(--hid)}.boleta label.sl input:focus{border-color:var(--mal)}.boleta label.sg input:focus{border-color:var(--ok)}
 .boleta button{min-height:30px;padding:0 14px;border:0;border-radius:8px;font:800 12.5px Manrope,sans-serif;color:#04130a;cursor:pointer}
 .boleta .compra{background:var(--ok)}.boleta .venda{background:var(--mal);color:#1a0306}.boleta button:hover{filter:brightness(1.12)}.boleta button:disabled{opacity:.4;cursor:not-allowed}
 .boleta small{font-size:10.5px;color:#7f8a99;white-space:nowrap}
-.det-aviso{position:absolute;left:50%;top:146px;transform:translateX(-50%);z-index:3;margin:0;max-width:min(560px,80%);padding:8px 14px;border-radius:10px;background:rgba(8,12,18,.92);border:1px solid var(--lin);font-size:13px;font-weight:600;color:var(--ink);text-align:center;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.det-aviso{position:absolute;left:50%;top:calc(var(--topo,52px) + 62px);transform:translateX(-50%);z-index:3;margin:0;max-width:min(560px,80%);padding:8px 14px;border-radius:10px;background:rgba(8,12,18,.92);border:1px solid var(--lin);font-size:13px;font-weight:600;color:var(--ink);text-align:center;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .det-nota{position:absolute;left:24px;bottom:6px;z-index:2;margin:0;font-size:12px;color:#7f8a99;pointer-events:none;text-shadow:0 1px 6px #000}
 .det-vrm{pointer-events:auto;display:inline-block;margin-left:6px;padding:3px 10px;border:1px solid rgba(95,214,255,.45);border-radius:999px;color:var(--hid);cursor:pointer;text-shadow:none;background:rgba(6,12,20,.7)}
 .det-vrm:hover,.det-vrm:focus-within{background:rgba(95,214,255,.14)}
@@ -305,9 +305,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   <div id="grade" class="grade"></div>
   <div id="det" class="det" hidden>
     <canvas id="cvDet" aria-label="Gráfico de candles"></canvas>
-    <div class="det-topo"><button class="voltar" id="bVolta" aria-label="Voltar para todos os gráficos">←</button><div class="tfs" id="tfs" role="group" aria-label="Tempo gráfico"></div><span class="tit" id="detNome"></span><span class="ag" id="detAg"></span>
-      </div>
-    <form class="boleta" id="boleta" aria-label="Fazer uma operação por conta própria (simulada)"><label>Qtd <input class="qtd" id="bQtd" inputmode="decimal" autocomplete="off"></label><label class="sl">Stop loss <input id="bSL" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><label class="sg">Stop gain <input id="bSG" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><button type="button" class="compra" id="bCompra">Comprar</button><button type="button" class="venda" id="bVenda">Vender</button><small id="bInfo">simulada</small></form>
+    <div class="det-topo"><button class="voltar" id="bVolta" aria-label="Voltar para todos os gráficos">←</button><div class="tfs" id="tfs" role="group" aria-label="Tempo gráfico"></div><span class="tit" id="detNome"></span><span class="ag" id="detAg"></span><form class="boleta" id="boleta" aria-label="Fazer uma operação por conta própria (simulada)"><label>Qtd <input class="qtd" id="bQtd" inputmode="decimal" autocomplete="off"></label><label class="sl">Stop loss <input id="bSL" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><label class="sg">Stop gain <input id="bSG" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><button type="button" class="compra" id="bCompra">Comprar</button><button type="button" class="venda" id="bVenda">Vender</button><small id="bInfo">simulada</small></form></div>
     <div class="ohlc" id="ohlc" aria-live="off"></div>
     <div class="det-info" id="detInfo"></div>
     <p class="det-nota" id="detNota"></p>
@@ -625,7 +623,7 @@ addEventListener('hidra:retrato',e=>{const {k,url}=e.detail;let o={};try{o=JSON.
 function rotTempo(c,tf){const d=new Date(c.t),p=n=>String(n).padStart(2,'0'),m=HG.TEMPOS[tf];
  if(m<1440)return p(d.getHours())+':'+p(d.getMinutes());if(tf==='1A')return String(d.getFullYear());if(tf==='1M'||tf==='3M')return p(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2);return p(d.getDate())+'/'+p(d.getMonth()+1);}
 function desenhar(cv,s,v,g){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
- const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const mini=v.mini,pr=mini?0:70,pb=mini?0:62,pt=mini?6:132;/* embaixo: rodapé com a nota e o botão do personagem */
+ const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const mini=v.mini,pr=mini?0:70,pb=mini?0:62,pt=mini?6:TOPO.h+48;/* embaixo: rodapé com a nota e o botão do personagem */
  const ini=Math.max(0,Math.min(v.ini,s.cs.length-2)),vis=s.cs.slice(ini,ini+v.n);let lo=Infinity,hi=-Infinity;vis.forEach(c=>{lo=Math.min(lo,c.l);hi=Math.max(hi,c.h);});
  const P=mini?null:posDe(g);if(P)(P.saida?[P.entrada.preco,P.saida.preco]:[P.entrada.preco,P.stopLoss,P.stopGain]).forEach(p=>{if(p!=null){lo=Math.min(lo,p);hi=Math.max(hi,p);}});
  const m=(hi-lo)*.06||Math.abs(hi)*.01||1;lo-=m;hi+=m;
@@ -648,6 +646,8 @@ function desenhar(cv,s,v,g){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clien
  if(v.mx!=null&&v.mx>=0&&v.mx<vis.length){const cx=X(v.mx);x.strokeStyle='rgba(255,255,255,.35)';x.setLineDash([4,4]);x.beginPath();x.moveTo(cx,0);x.lineTo(cx,H-pb);if(v.my!=null){x.moveTo(0,v.my);x.lineTo(W-pr,v.my);}x.stroke();x.setLineDash([]);
   if(v.my!=null){const p=hi-(v.my-pt)/(H-pt-pb)*(hi-lo);x.fillStyle='#5fd6ff';x.fillRect(W-pr+2,v.my-10,pr-4,20);x.fillStyle='#00131c';x.textAlign='left';x.textBaseline='alphabetic';x.font='800 11px Manrope,sans-serif';x.fillText(fmtP(p,g),W-pr+8,v.my+4);}}}
 let det=null,CARTOES=[],redes=0,CTRL=null;
+/* altura real da linha de cima (tempos, ativo, boleta): o cabeçalho e o gráfico começam logo abaixo dela, mesmo quando ela quebra em duas linhas */
+const TOPO={h:52};new ResizeObserver(()=>{const tp=document.querySelector('.det-topo');if(!tp||!tp.offsetHeight)return;const h=tp.offsetTop+tp.offsetHeight;if(h===TOPO.h)return;TOPO.h=h;$('#det').style.setProperty('--topo',h+'px');redesDet();}).observe(document.querySelector('.det-topo'));
 function agendarRedesenho(){if(redes)return;redes=requestAnimationFrame(()=>{redes=0;if(tela!=='graf')return;if(det)redesDet();else atualizarCartoes();});}
 function renderGrade(){const gs=GRAFS.filter(g=>ativo(g.k));$('#grade').hidden=!!det;$('#det').hidden=!det;document.body.classList.toggle('det',!!det);atualizarPalco();CARTOES=[];
  $('#grade').replaceChildren(...gs.map(g=>{const b=el('button','card gcard');
@@ -693,7 +693,7 @@ $('#bVolta').onclick=()=>{det=null;assinaturas();renderGrade();};
  cv.addEventListener('pointerup',()=>arr=null);
  cv.addEventListener('pointermove',e=>{if(!det)return;const s=serie(det.g,det.tf);if(!s)return;const r=cv.getBoundingClientRect(),v=det.v,cw=(r.width-70)/v.n;
   if(arr){v.ini=limitaIni(v,s,Math.round(arr.ini-(e.clientX-arr.x)/cw));}
-  const mx=Math.floor((e.clientX-r.left)/cw);v.mx=mx<v.n?mx:null;v.my=e.clientY-r.top<r.height-62&&e.clientY-r.top>132?e.clientY-r.top:null;redesDet();});
+  const mx=Math.floor((e.clientX-r.left)/cw);v.mx=mx<v.n?mx:null;v.my=e.clientY-r.top<r.height-62&&e.clientY-r.top>TOPO.h+48?e.clientY-r.top:null;redesDet();});
  cv.addEventListener('pointerleave',()=>{if(!det)return;det.v.mx=null;det.v.my=null;redesDet();});
  new ResizeObserver(()=>redesDet()).observe(cv);
  /* entrada, stop loss e stop gain mexíveis pelo gráfico (SDK: controlarPosicao); a mudança vai à mesa com origem 'usuario' e fica registrada */
