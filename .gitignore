@@ -10,6 +10,7 @@ vrm/
 .env.*
 *.key
 cofre*
+!nucleo/cofre.js
 .claude/
 
 # Protótipo antigo do mundo (a versão atual é app/mundo.html)
@@ -21,3 +22,8 @@ Thumbs.db
 .vscode/
 *.log
 node_modules/
+
+# Instalador (Electron)
+dist/
+electron/build-info.json
+vendor/

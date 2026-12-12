@@ -1,0 +1,16 @@
+{
+  "hidra": 1,
+  "id": "modelo-python",
+  "nome": "Modelo Python",
+  "versao": "1.0.0",
+  "autor": "Seu nome",
+  "categoria": "pesquisa",
+  "cor": "#ffd479",
+  "funcao": "Exemplo em Python",
+  "descricao": "Exemplo para copiar. Diz há quanto tempo está ligado e publica um registro quando inicia. Não roda isolado: use este tipo só se precisar de uma biblioteca do computador.",
+  "execucao": { "tipo": "programa", "comando": "python", "entrada": "agente.py" },
+  "ferramentas": [
+    { "nome": "tempo_ligado", "descricao": "Há quantos segundos o agente está ligado." }
+  ],
+  "habitat": { "nome": "Garagem" }
+}

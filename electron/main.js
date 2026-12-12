@@ -1,0 +1,274 @@
+/*
+ * Hidra: programa de computador (Electron).
+ * Criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026.
+ * © 2026 João Fabrício Moya Alves. Licença MIT: este aviso deve ser mantido
+ * em todas as cópias ou partes substanciais do software (ver LICENSE e AUTORIA.md).
+ */
+'use strict';
+
+const { app, BrowserWindow, Menu, dialog, shell, protocol, net, safeStorage } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const { pathToFileURL } = require('node:url');
+const { criarNucleo } = require('../nucleo/index.js');
+const { criarExecutorPrograma } = require('../nucleo/executor-programa.js');
+const { criarExecutorSandbox, ESQUEMA_AGENTE } = require('./executor-sandbox.js');
+
+const AUTORIA = Object.freeze({
+  autor: 'João Fabrício Moya Alves',
+  local: 'Pacaembu, SP, Brasil',
+  criado: '2026',
+  repositorio: 'https://github.com/JoaoFabricioMoyaAlves/project-hidra-beta',
+});
+
+const RAIZ = path.join(__dirname, '..');
+const APP_DIR = path.join(RAIZ, 'app');
+const ESQUEMA = 'hidra';
+const ORIGEM = `${ESQUEMA}://app`;
+const CDN = 'https://cdn.jsdelivr.net/npm/';
+
+/* Bibliotecas 3D que o app pedia ao CDN: aqui vêm de dentro do programa, sem internet. */
+const PACOTES = {
+  three: path.join(RAIZ, 'vendor', 'three'),
+  '@pixiv/three-vrm': path.join(RAIZ, 'vendor', '@pixiv', 'three-vrm'),
+  '@pixiv/three-vrm-animation': path.join(RAIZ, 'vendor', '@pixiv', 'three-vrm-animation'),
+};
+
+const TIPOS = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.wasm': 'application/wasm',
+  '.vrm': 'application/octet-stream',
+};
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: ESQUEMA, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
+  { scheme: ESQUEMA_AGENTE, privileges: { standard: true, secure: true } },
+]);
+
+function lerInfoBuild() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(__dirname, 'build-info.json'), 'utf8'));
+  } catch {
+    return { data: 'versão de desenvolvimento' };
+  }
+}
+
+const pastaPersonagens = () => path.join(app.getPath('userData'), 'personagens');
+const pastaAgentes = () => path.join(app.getPath('userData'), 'agentes');
+
+/* A interface só fala com o próprio programa e com as fontes do Google: nem um erro nela consegue mandar dados para fora. */
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
+
+/* ---------- Núcleo: cofre, IA, agentes e mesa ---------- */
+let nucleo = null, principal = null;
+/* a chave-mestra do cofre é protegida pela conta do Windows (DPAPI) */
+const protetor = {
+  proteger(b) { if (!safeStorage.isEncryptionAvailable()) throw new Error('O sistema não oferece proteção para o cofre.'); return safeStorage.encryptString(b.toString('base64')); },
+  abrir: (b) => Buffer.from(safeStorage.decryptString(b), 'base64'),
+};
+function ligarNucleo() {
+  const dados = app.getPath('userData');
+  fs.mkdirSync(pastaAgentes(), { recursive: true });
+  nucleo = criarNucleo({
+    pastaDados: dados, protetor,
+    pastasAgentes: [{ caminho: path.join(RAIZ, 'agentes').replace('app.asar', 'app.asar.unpacked'), oficial: true }, { caminho: pastaAgentes(), oficial: false }],
+    executores: { js: criarExecutorSandbox(), programa: criarExecutorPrograma({ comandos: { node: { arquivo: process.execPath, env: { ELECTRON_RUN_AS_NODE: '1' } } } }) },
+    emitir: (ev) => { if (principal && !principal.isDestroyed()) principal.webContents.send('hidra:evento', ev); },
+  });
+  nucleo.iniciar().catch((e) => console.error('núcleo:', e.message));
+}
+const CHAMADAS = {
+  estado: () => nucleo.estado(), conversa: (c) => nucleo.conversa(c), conversar: (c, t) => nucleo.conversar(String(c), t), cancelar: (c) => nucleo.cancelar(String(c)), opinar: (id) => nucleo.opinar(String(id)),
+  definirChave: (v) => nucleo.definirChave(v), apagarChave: () => nucleo.apagarChave(), apagarSegredo: (n) => nucleo.apagarSegredo(n), guardarSegredo: (n, v) => nucleo.guardarSegredo(n, v),
+  modelos: () => nucleo.modelos(), definirModelo: (m) => nucleo.definirModelo(m && String(m)),
+  procurarAgentes: () => nucleo.procurarAgentes(), abrirPastaAgentes: async () => { await shell.openPath(pastaAgentes()); return true; },
+  aprovar: (id, imp) => nucleo.aprovar(String(id), String(imp)), revogar: (id) => nucleo.revogar(String(id)), pausar: (id, s) => nucleo.pausar(String(id), !!s), configurar: (id, d) => nucleo.configurar(String(id), d),
+  candles: (p) => nucleo.candles(p || {}), mesa: (m) => nucleo.mesa(m),
+};
+/* só a página principal do programa pode chamar o núcleo */
+function ligarPonte(janela) {
+  const wc = janela.webContents, confere = (e) => e.senderFrame && e.senderFrame === wc.mainFrame && e.senderFrame.url.startsWith(ORIGEM + '/');
+  wc.ipc.on('hidra:inicial', (e) => { e.returnValue = confere(e) ? nucleo.estado() : null; });
+  for (const [nome, fn] of Object.entries(CHAMADAS)) wc.ipc.handle('hidra:' + nome, async (e, ...a) => {
+    if (!confere(e)) return { erro: 'Pedido recusado.' };
+    try { const v = await fn(...a); return { valor: v === undefined ? null : v }; } catch (x) { return { erro: nucleo.filtro.limpar(String((x && x.message) || x)) }; }
+  });
+}
+
+/* Resolve um caminho dentro de uma pasta, recusando qualquer coisa que saia dela. */
+function dentro(base, relativo) {
+  const alvo = path.resolve(base, relativo);
+  return alvo === base || alvo.startsWith(base + path.sep) ? alvo : null;
+}
+
+function resposta(corpo, tipo, status = 200) {
+  return new Response(corpo, { status, headers: { 'content-type': tipo, ...(tipo === TIPOS['.html'] ? { 'content-security-policy': CSP } : {}) } });
+}
+
+async function servir(request) {
+  const url = new URL(request.url);
+  const caminho = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
+
+  /* Bibliotecas embutidas: /_npm/<pacote>@<versão>/<arquivo> */
+  if (caminho.startsWith('_npm/')) {
+    const m = caminho.slice(5).match(/^((?:@[^/]+\/)?[^@/]+)@[^/]+\/(.+)$/);
+    const base = m && PACOTES[m[1]];
+    const arquivo = base && dentro(base, m[2]);
+    if (!arquivo || !fs.existsSync(arquivo)) return resposta('', 'text/plain', 404);
+    return resposta(fs.readFileSync(arquivo), TIPOS[path.extname(arquivo)] || 'application/octet-stream');
+  }
+
+  /* Personagens .vrm do usuário: pasta "personagens" nos dados do programa */
+  if (caminho === 'vrm/lista.json') {
+    let nomes = [];
+    try { nomes = fs.readdirSync(pastaPersonagens()).filter((n) => n.toLowerCase().endsWith('.vrm')); } catch {}
+    return resposta(JSON.stringify(nomes), TIPOS['.json']);
+  }
+  if (caminho.startsWith('vrm/')) {
+    const arquivo = dentro(pastaPersonagens(), caminho.slice(4));
+    if (!arquivo || !fs.existsSync(arquivo)) return resposta('', 'text/plain', 404);
+    return resposta(fs.readFileSync(arquivo), TIPOS['.vrm']);
+  }
+
+  const arquivo = dentro(APP_DIR, caminho);
+  if (!arquivo || !fs.existsSync(arquivo) || fs.statSync(arquivo).isDirectory()) return resposta('', 'text/plain', 404);
+  const ext = path.extname(arquivo).toLowerCase();
+  if (ext === '.html') {
+    /* Troca o CDN pelas bibliotecas embutidas, sem mudar os arquivos do app. */
+    const html = fs.readFileSync(arquivo, 'utf8').split(CDN).join('/_npm/');
+    return resposta(html, TIPOS['.html']);
+  }
+  return net.fetch(pathToFileURL(arquivo).toString());
+}
+
+function mostrarSobre(janela) {
+  const info = lerInfoBuild();
+  dialog.showMessageBox(janela, {
+    type: 'info',
+    title: 'Sobre a Hidra',
+    message: `Hidra ${app.getVersion()}`,
+    detail:
+      `Criado por ${AUTORIA.autor}\n` +
+      `${AUTORIA.local} - ${AUTORIA.criado}\n\n` +
+      `Versão gerada em: ${info.data}\n\n` +
+      `© ${AUTORIA.criado} ${AUTORIA.autor}. Software livre sob a licença MIT.\n` +
+      `${AUTORIA.repositorio}`,
+    buttons: ['OK', 'Ver no GitHub'],
+    noLink: true,
+  }).then(({ response }) => { if (response === 1) shell.openExternal(AUTORIA.repositorio); });
+}
+
+function montarMenu(janela) {
+  const modelo = [
+    { label: 'Arquivo', submenu: [{ role: 'quit', label: 'Sair' }] },
+    {
+      label: 'Exibir',
+      submenu: [
+        { role: 'reload', label: 'Recarregar' },
+        { role: 'togglefullscreen', label: 'Tela cheia' },
+        { type: 'separator' },
+        { role: 'zoomIn', label: 'Aumentar' },
+        { role: 'zoomOut', label: 'Diminuir' },
+        { role: 'resetZoom', label: 'Tamanho original' },
+        { type: 'separator' },
+        { role: 'toggleDevTools', label: 'Ferramentas do desenvolvedor' },
+      ],
+    },
+    {
+      label: 'Ajuda',
+      submenu: [
+        {
+          label: 'Abrir pasta de personagens (.vrm)',
+          click: () => { fs.mkdirSync(pastaPersonagens(), { recursive: true }); shell.openPath(pastaPersonagens()); },
+        },
+        { label: 'Abrir pasta de agentes', click: () => shell.openPath(pastaAgentes()) },
+        { label: 'Procurar atualizações', click: () => procurarAtualizacoes(janela, true) },
+        { type: 'separator' },
+        { label: 'Sobre a Hidra', click: () => mostrarSobre(janela) },
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(modelo));
+}
+
+function procurarAtualizacoes(janela, avisarSeNada = false) {
+  if (!app.isPackaged) {
+    if (avisarSeNada) dialog.showMessageBox(janela, { message: 'Atualizações só funcionam no programa instalado.' });
+    return;
+  }
+  const { autoUpdater } = require('electron-updater');
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.removeAllListeners();
+  autoUpdater.on('update-downloaded', (ev) => {
+    dialog.showMessageBox(janela, {
+      type: 'info',
+      title: 'Atualização pronta',
+      message: `A Hidra ${ev.version} foi baixada.`,
+      detail: 'Ela será instalada quando você fechar o programa. Quer reiniciar agora?',
+      buttons: ['Reiniciar agora', 'Depois'],
+    }).then(({ response }) => { if (response === 0) autoUpdater.quitAndInstall(); });
+  });
+  autoUpdater.on('update-not-available', () => {
+    if (avisarSeNada) dialog.showMessageBox(janela, { message: 'Você já está na versão mais recente da Hidra.' });
+  });
+  autoUpdater.on('error', (erro) => {
+    if (avisarSeNada) dialog.showMessageBox(janela, { type: 'warning', message: 'Não foi possível procurar atualizações agora.', detail: String(erro && erro.message || erro) });
+  });
+  autoUpdater.checkForUpdates().catch(() => {});
+}
+
+function criarJanela() {
+  const janela = new BrowserWindow({
+    width: 1400,
+    height: 880,
+    minWidth: 900,
+    minHeight: 600,
+    backgroundColor: '#05080a',
+    title: 'Hidra',
+    icon: path.join(APP_DIR, 'img', 'logo.png'),
+    show: false,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'preload.js') },
+  });
+  ligarPonte(janela);
+  janela.on('closed', () => app.quit()); /* os agentes rodam em janelas invisíveis: sem isto o programa não fecharia */
+  janela.once('ready-to-show', () => janela.show());
+
+  /* Links externos abrem no navegador do usuário, nunca dentro do programa. */
+  janela.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  janela.webContents.on('will-navigate', (ev, url) => {
+    if (!url.startsWith(ORIGEM + '/')) { ev.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); }
+  });
+
+  montarMenu(janela);
+  janela.loadURL(`${ORIGEM}/index.html`);
+  return janela;
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (principal) { if (principal.isMinimized()) principal.restore(); principal.focus(); }
+  });
+  app.setAppUserModelId('br.com.joaofabriciomoyaalves.hidra');
+  app.whenReady().then(() => {
+    protocol.handle(ESQUEMA, servir);
+    try { ligarNucleo(); } catch (e) { dialog.showErrorBox('A Hidra não conseguiu abrir', 'Não consegui abrir os dados em ' + app.getPath('userData') + '.\n\n' + e.message); app.exit(1); return; }
+    principal = criarJanela();
+    setTimeout(() => procurarAtualizacoes(principal), 5000);
+  });
+  app.on('window-all-closed', () => app.quit());
+  app.on('will-quit', () => { if (nucleo) { nucleo.encerrar(); nucleo = null; } });
+}

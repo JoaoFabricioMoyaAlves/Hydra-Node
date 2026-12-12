@@ -1,0 +1,13 @@
+{
+  "hidra": 1, "id": "pesq", "nome": "Lupa", "versao": "1.0.0", "autor": "Projeto Hidra", "categoria": "pesquisa", "cor": "#a99eff",
+  "funcao": "Pesquisa e backtest",
+  "descricao": "Testa estratégias simples sobre candles reais. Ela manda só os sinais: quem simula as operações, desconta o custo e mede o resultado é a base. Os números vão para o Gain Rank.",
+  "execucao": { "tipo": "js", "entrada": "agente.js" },
+  "permissoes": { "mercado": true },
+  "limiteDiario": 1, "instrucoes": "instrucoes.md",
+  "ferramentas": [
+    { "nome": "ativos", "descricao": "Lista os ativos disponíveis para teste." },
+    { "nome": "backtest", "descricao": "Testa uma estratégia no histórico recente. Estratégias: medias (cruzamento 9/21 com stops) ou rompimento (canal de 20 candles).", "parametros": { "type": "object", "properties": { "simbolo": { "type": "string" }, "tf": { "type": "string", "enum": ["5m", "15m", "1h", "1D"] }, "estrategia": { "type": "string", "enum": ["medias", "rompimento"] } }, "required": ["simbolo", "estrategia"] } }
+  ],
+  "habitat": { "nome": "Observatório" }
+}

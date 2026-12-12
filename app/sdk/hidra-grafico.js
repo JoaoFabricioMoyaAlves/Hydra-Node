@@ -1,3 +1,4 @@
+/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 /*! Hidra · contrato do gráfico e das operações · v1.1.0 · licença MIT
  *
  * Base comum que todo agente usa para:

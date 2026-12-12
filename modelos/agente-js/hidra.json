@@ -1,0 +1,19 @@
+{
+  "hidra": 1,
+  "id": "modelo-js",
+  "nome": "Modelo JS",
+  "versao": "1.0.0",
+  "autor": "Seu nome",
+  "categoria": "pesquisa",
+  "cor": "#8fd3ff",
+  "funcao": "Exemplo: cotação do dólar",
+  "descricao": "Exemplo para copiar. Lê a cotação do dólar nos dados abertos do Banco Central e registra quando ela muda.",
+  "execucao": { "tipo": "js", "entrada": "agente.js" },
+  "permissoes": { "internet": ["api.bcb.gov.br"] },
+  "instrucoes": "instrucoes.md",
+  "limiteDiario": 0.5,
+  "ferramentas": [
+    { "nome": "dolar", "descricao": "Última cotação de venda do dólar, com a data." }
+  ],
+  "habitat": { "nome": "Oficina" }
+}
