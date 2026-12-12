@@ -2,21 +2,41 @@
 
 Um agente é uma pasta. Documentos em um padrão simples dizem de onde vêm o gráfico, a carteira e as notícias dele, e código é opcional. A base cuida do resto: chave da LLM, internet, cofre, mesa simulada, medição e telas.
 
-## Do zero ao ranking
+## O caminho normal: conversar com o Diretor
 
-1. Em **Agentes**, clique em **Criar agente**, dê um nome e escolha o modelo **Modelo Estratégia**. A Hidra copia o modelo para a sua pasta de agentes, com um id só seu, e abre a pasta. Ela nunca escreve por cima de um agente que já existe.
-2. No `hidra.json`, troque `autor` e `descricao`.
-3. Em **Agentes**, aprove o seu agente e um que forneça cotações, como o Neon.
+Em **Agentes**, clique em **Criar agente** e conte a sua ideia. O Diretor pergunta o que falta, procura as fontes de dados, escreve a pasta do agente, testa os pedidos de verdade e mostra um cartão para você aprovar. Se for preciso uma chave, ele mostra os campos na conversa, e o valor vai direto para o cofre. Para isso ele precisa da chave da OpenRouter, em **Configurações**.
+
+Para mudar um agente, peça a ele também. Este guia é para quem quer entender ou escrever a pasta à mão.
+
+## Onde os agentes moram
+
+Todos ficam na mesma pasta, a que o botão **Abrir pasta** mostra, inclusive o Diretor:
+
+```
+agentes/
+  diretor/        o agente original: skills/ e modelo3d/ dele
+  meu-agente/     um por agente
+```
+
+- **Diretor**: `agentes/diretor/skills/*.md` é o que ele sabe fazer. Mude ou acrescente um `.md` e ele vale na próxima mensagem. As regras de segurança ficam no código e não dependem desses arquivos.
+- **Agentes prontos**: Arauto, Neon, Magma e os outros vêm com a Hidra, mas só entram na pasta quando você clica em **Instalar**.
+- Quando a Hidra é atualizada, ela troca só os arquivos dela em que você não mexeu.
+
+## À mão, do zero ao ranking
+
+1. Copie [`modelos/agente-estrategia`](../modelos/agente-estrategia) para a pasta dos agentes, com outro nome.
+2. No `hidra.json`, troque `id`, `nome`, `autor` e `descricao`.
+3. Em **Agentes**, clique em **Procurar de novo**. Aprove o seu agente e um que forneça cotações, como o Neon.
 4. Em **Gráficos**, clique em **Adicionar ativo**, procure o ativo, escolha o tempo e, em "Agente que aparece no gráfico", o seu agente.
 5. Em até um minuto ele acompanha o gráfico, marca suporte e resistência e mede o backtest. Quando as médias se cruzam, opera na mesa simulada. O resultado aparece em **Gain Rank**.
 6. Para ter a sua estratégia, mude a função `sinais` do `agente.js`. Depois de salvar, clique em **Procurar de novo** e aprove outra vez.
 
-Os modelos ficam em [`modelos/`](../modelos) e também podem ser copiados à mão:
+Os exemplos, que o Diretor também consulta, ficam em [`modelos/`](../modelos):
 
-| Modelo | Mostra |
+| Exemplo | Mostra |
 |---|---|
 | [`agente-completo`](../modelos/agente-completo) | a pasta inteira, **sem código**: gráfico, notícias, skill e um exemplo de carteira |
-| [`agente-js`](../modelos/agente-js) | o mínimo: ler um site, publicar, responder no chat |
+| [`agente-js`](../modelos/agente-js) | o mínimo em código: ler um site, publicar, responder no chat |
 | [`agente-estrategia`](../modelos/agente-estrategia) | ler candles, operar na mesa com stop e alvo, marcar o gráfico, medir backtest |
 | [`fonte-js`](../modelos/fonte-js) | fornecer cotações e procurar ativos |
 | [`agente-python`](../modelos/agente-python) | o protocolo do tipo `programa` |

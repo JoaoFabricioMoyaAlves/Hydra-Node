@@ -10,7 +10,7 @@ const RESERVA = 0.02; /* US$ reservados por chamada em andamento, para várias a
 class ErroGateway extends Error { constructor(codigo, msg) { super(msg); this.codigo = codigo; } }
 
 function criarGateway({ cofre, filtro, banco, limiteDe, buscar = fetch, endereco = ENDERECO }) {
-  const reservado = new Map();
+  const reservado = new Map(), semBusca = new Set(); /* modelos que recusaram a busca na internet */
   let modelos = null, modelosEm = 0;
 
   async function explicar(r) {
@@ -23,7 +23,13 @@ function criarGateway({ cofre, filtro, banco, limiteDe, buscar = fetch, endereco
    * Uma chamada ao modelo, com resposta em pedaços.
    * @returns {Promise<{texto:string, chamadas:Array<{id,nome,args}>, usd:number}>}
    */
-  async function completar({ agente, modelo, mensagens, ferramentas, aoTexto = () => {}, sinal, maximo = 1500 }) {
+  async function completar(o) {
+    if (!o.busca || semBusca.has(o.modelo)) return chamar({ ...o, busca: false });
+    try { return await chamar(o); }
+    catch (e) { if (!['http_400', 'http_404', 'http_422'].includes(e.codigo)) throw e; const r = await chamar({ ...o, busca: false }); semBusca.add(o.modelo); return r; }
+  }
+  /* busca: a OpenRouter procura na internet quando o modelo pede, e cobra por isso junto da chamada */
+  async function chamar({ agente, modelo, mensagens, ferramentas, aoTexto = () => {}, sinal, maximo = 1500, espera = 120e3, busca }) {
     const chave = cofre.usar(CHAVE);
     if (!chave) throw new ErroGateway('sem_chave', 'Falta a chave da OpenRouter. Coloque em Configurações.');
     const limite = limiteDe(agente), emUso = reservado.get(agente) || 0;
@@ -33,7 +39,8 @@ function criarGateway({ cofre, filtro, banco, limiteDe, buscar = fetch, endereco
     try {
       const corpo = { model: modelo || 'openrouter/auto', messages: mensagens.map(m => (m.role === 'tool' ? { ...m, content: filtro.limparDados(m.content) } : filtro.limparTudo(m))), stream: true, max_tokens: maximo, usage: { include: true } };
       if (ferramentas && ferramentas.length) corpo.tools = ferramentas.map(f => ({ type: 'function', function: { name: f.nome, description: f.descricao, parameters: f.parametros || { type: 'object', properties: {} } } }));
-      const tempo = AbortSignal.timeout(120e3);
+      if (busca) corpo.tools = [...(corpo.tools || []), { type: 'openrouter:web_search', parameters: { max_results: 5 } }];
+      const tempo = AbortSignal.timeout(espera);
       let r;
       try {
         r = await buscar(endereco + '/chat/completions', { method: 'POST', redirect: 'error', signal: sinal ? AbortSignal.any([sinal, tempo]) : tempo,

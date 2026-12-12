@@ -9,6 +9,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { conferirManifesto, fatos } = require('./manifesto.js'), { lerDocumentos } = require('./pasta.js');
 
+const PASTA_DIRETOR = 'diretor'; /* mora junto dos outros, mas não é um plugin: quem o lê é o diretor.js */
 const MAX_ARQUIVOS = 2000, MAX_BYTES = 50 * 1024 * 1024, MAX_VRM = 60 * 1024 * 1024;
 
 /** Começo de um glTF binário (.vrm é um): "glTF", versão 2, o tamanho do arquivo e um bloco JSON. */
@@ -60,7 +61,7 @@ function montarAgente(arquivos, vrms) {
   return d;
 }
 
-function criarAgentes({ pastas, banco, executores, aoPedir, aoMudar = () => {}, aoDiagnostico = () => {}, esperaReinicio = 5000 }) {
+function criarAgentes({ pastas, ehOficial = () => false, banco, executores, aoPedir, aoMudar = () => {}, aoDiagnostico = () => {}, esperaReinicio = 5000 }) {
   const lista = new Map(); /* id → {id, manifesto, pasta, oficial, impressao, instrucoes, erro?, estado, motivo, proc, quedas} */
   const problemas = [];
 
@@ -69,7 +70,7 @@ function criarAgentes({ pastas, banco, executores, aoPedir, aoMudar = () => {}, 
     for (const { caminho, oficial } of pastas) {
       if (!fs.existsSync(caminho)) continue;
       for (const d of fs.readdirSync(caminho, { withFileTypes: true })) {
-        if (!d.isDirectory() || d.name.startsWith('.')) continue;
+        if (!d.isDirectory() || d.name.startsWith('.') || d.name === PASTA_DIRETOR) continue;
         const pasta = path.join(caminho, d.name);
         try {
           if (!fs.existsSync(path.join(pasta, 'hidra.json'))) throw new Error('falta o arquivo hidra.json.');
@@ -81,7 +82,7 @@ function criarAgentes({ pastas, banco, executores, aoPedir, aoMudar = () => {}, 
           const antes = lista.get(manifesto.id);
           if (antes && antes.resumo === resumo && antes.pasta === pasta) continue;
           if (antes) parar(antes);
-          const novo = { id: manifesto.id, manifesto, conexoes, skills, funcoes, credenciais, pasta, oficial: !!oficial, arquivos, vrms, resumo, impressao, instrucoes: manifesto.instrucoes ? arquivos.get(manifesto.instrucoes).toString('utf8').slice(0, 20000) : '', estado: 'parado', motivo: '', proc: null, quedas: 0 };
+          const novo = { id: manifesto.id, manifesto, conexoes, skills, funcoes, credenciais, pasta, oficial: !!oficial || ehOficial(manifesto.id, impressao), arquivos, vrms, resumo, impressao, instrucoes: manifesto.instrucoes ? arquivos.get(manifesto.instrucoes).toString('utf8').slice(0, 20000) : '', estado: 'parado', motivo: '', proc: null, quedas: 0 };
           lista.set(novo.id, novo);
           if (!impressao) novo.selando = lido.selar().then(i => { novo.impressao = i; }, e => { novo.estado = 'erro'; novo.motivo = 'Não consegui ler o personagem: ' + String(e.message || e); }).then(() => { novo.selando = null; if (lista.get(novo.id) === novo) aoMudar(); });
         } catch (e) { problemas.push({ pasta: d.name, erro: String(e.message || e) }); }
@@ -155,10 +156,10 @@ function criarAgentes({ pastas, banco, executores, aoPedir, aoMudar = () => {}, 
       return b;
     },
     ficha: a => { const d = decisao(a.id), m = a.manifesto, ok = aprovado(a); return {
-      id: a.id, nome: m.nome, versao: m.versao, autor: m.autor, oficial: a.oficial, descricao: m.descricao, funcao: m.funcao || m.descricao.slice(0, 60), categoria: m.categoria, cor: m.cor || '#8fd3ff', impressao: a.impressao,
+      id: a.id, nome: m.nome, versao: m.versao, autor: m.autor, oficial: a.oficial, pasta: path.basename(a.pasta), descricao: m.descricao, funcao: m.funcao || m.descricao.slice(0, 60), categoria: m.categoria, cor: m.cor || '#8fd3ff', impressao: a.impressao,
       aprovado: ok, conferindo: !!a.selando, mudou: !!d.impressao && !ok && !a.selando, pausado: !!d.pausado, estado: a.estado, motivo: a.motivo, tarefa: a.tarefa || '', fatos: fatos(m, a.conexoes), funcoes: a.funcoes, skills: a.skills.map(s => s.titulo), credenciais: a.credenciais, limite: limite(a.id), gasto: banco.gastoHoje(a.id), modelo: d.modelo || '',
       graficos: m.graficos || [], ativos: m.ativos || [], fonte: m.fonte || null, habitat: m.habitat || null, personagem: m.personagem || null, isolado: m.execucao.tipo !== 'programa' }; },
     encerrar() { lista.forEach(parar); },
   };
 }
-module.exports = { criarAgentes, lerPasta, montarAgente, ehGltf };
+module.exports = { criarAgentes, PASTA_DIRETOR, lerPasta, montarAgente, ehGltf };

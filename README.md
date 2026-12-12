@@ -14,7 +14,7 @@ Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO),
 - **Gain Rank**: resultado medido pela base, já com custo. O pódio é da conta simulada, separado por moeda; backtests e agentes que operam o próprio preço, ou o de outro agente do mesmo autor, levam um selo e ficam de fora.
 - **NEWs / REG** e **Habitats**: o que cada agente está fazendo de verdade.
 
-| Agente oficial | Faz | Fonte |
+| Agente pronto | Faz | Fonte |
 |---|---|---|
 | Neon | Bitcoin, Ethereum e Solana, e fornece os outros pares da Binance | Binance (pública) |
 | Arauto | notícias de economia | RSS do InfoMoney e da Agência Brasil |
@@ -26,13 +26,13 @@ Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO),
 
 ## Começar
 
-1. Abra o programa e, em **Agentes**, aprove os que quiser. Eles já trabalham sem chave.
-2. Para conversar, coloque a chave da [OpenRouter](https://openrouter.ai/keys) em **Configurações**. Cada agente tem um limite de gasto por dia.
-3. Para a B3, instale o Python 3, rode `python -m pip install MetaTrader5`, abra o MetaTrader 5 e aprove a Ponte MT5 e o Mobdick.
+1. Abra o programa e coloque a chave da [OpenRouter](https://openrouter.ai/keys) em **Configurações**. Cada agente tem um limite de gasto por dia.
+2. Converse com o Diretor. Conte uma ideia de agente, ou instale um dos prontos em **Agentes**: esses funcionam mesmo sem chave.
+3. Para a B3, instale a Ponte MT5 e o Mobdick em **Agentes**, instale o Python 3, rode `python -m pip install MetaTrader5`, abra o MetaTrader 5 e aprove os dois.
 
 ## Criar um agente
 
-Em **Agentes > Criar agente**, escolha um modelo: a Hidra copia a pasta e abre para você editar. O guia é [docs/criar-agente.md](docs/criar-agente.md), e os modelos ficam em [modelos/](modelos). Para instalar o agente de outra pessoa, use **Instalar .zip**; ele chega parado, esperando a sua aprovação. Para mexer na base, leia [CONTRIBUTING.md](CONTRIBUTING.md).
+Clique em **Criar agente** e converse com o Diretor. Ele entende a ideia, descobre as fontes e ferramentas, monta a pasta, testa e pede a sua aprovação. Cada agente, inclusive o Diretor, tem a sua pasta em `agentes/`. Para escrever uma à mão, veja [docs/criar-agente.md](docs/criar-agente.md) e os exemplos em [modelos/](modelos). Para instalar o agente de outra pessoa, use **Instalar .zip**; ele chega parado, esperando a sua aprovação. Para mexer na base, leia [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## SDK de gráficos
 
@@ -71,6 +71,7 @@ Criado por João Fabrício Moya Alves, em Pacaembu, SP, Brasil, em 2026. Veja [A
 
 ## Regras de segurança do projeto
 
+- O Diretor só lê pastas, abre arquivos ou roda comandos neste computador depois que você permite, num cartão que mostra o comando inteiro. A pasta do cofre nunca é lida.
 - A chave da LLM fica num único lugar e nunca é entregue aos agentes.
 - Senhas digitadas no chat viram variáveis no cofre local; chat, logs e modelo só veem o nome.
 - Nenhum agente roda antes da aprovação do usuário; mudar um arquivo dele pede aprovação de novo.

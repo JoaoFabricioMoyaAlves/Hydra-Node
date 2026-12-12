@@ -79,8 +79,8 @@ function ligarNucleo() {
   fs.mkdirSync(pastaAgentes(), { recursive: true });
   nucleo = criarNucleo({
     pastaDados: dados, protetor,
-    pastasAgentes: [{ caminho: path.join(RAIZ, 'agentes').replace('app.asar', 'app.asar.unpacked'), oficial: true }, { caminho: pastaAgentes(), oficial: false }],
-    pastaModelos: path.join(RAIZ, 'modelos'), lixeira: (pasta) => shell.trashItem(pasta),
+    /* todos moram na mesma pasta, a do usuário. A que vem no programa é só a origem do Diretor e dos agentes prontos */
+    pastasAgentes: [{ caminho: pastaAgentes(), oficial: false }], pastaProntos: path.join(RAIZ, 'agentes'), pastaModelos: path.join(RAIZ, 'modelos'), lixeira: (pasta) => shell.trashItem(pasta),
     executores: { js: criarExecutorSandbox(), programa: criarExecutorPrograma({ comandos: { node: { arquivo: process.execPath, env: { ELECTRON_RUN_AS_NODE: '1' } } } }) },
     emitir: (ev) => { if (principal && !principal.isDestroyed()) principal.webContents.send('hidra:evento', ev); },
   });
@@ -92,12 +92,13 @@ const CHAMADAS = {
   estado: () => nucleo.estado(), conversa: (c) => nucleo.conversa(c), conversar: (c, t) => nucleo.conversar(String(c), t), cancelar: (c) => nucleo.cancelar(String(c)), opinar: (id) => nucleo.opinar(String(id)),
   definirChave: (v) => nucleo.definirChave(v), apagarChave: () => nucleo.apagarChave(), apagarSegredo: (n) => nucleo.apagarSegredo(n), guardarSegredo: (n, v) => nucleo.guardarSegredo(n, v),
   modelos: () => nucleo.modelos(), definirModelo: (m) => nucleo.definirModelo(m && String(m)),
-  procurarAgentes: () => nucleo.procurarAgentes(), abrirPastaAgentes: async () => { await shell.openPath(pastaAgentes()); return true; },
+  procurarAgentes: () => nucleo.procurarAgentes(), abrirPastaAgentes: async (id) => { await shell.openPath(id === 'ceo' ? path.join(pastaAgentes(), 'diretor') : id == null ? pastaAgentes() : nucleo.agentes.pega(String(id)).pasta); return true; },
   aprovar: (id, imp) => nucleo.aprovar(String(id), String(imp)), revogar: (id) => nucleo.revogar(String(id)), pausar: (id, s) => nucleo.pausar(String(id), !!s), configurar: (id, d) => nucleo.configurar(String(id), d),
   candles: (p) => nucleo.candles(p || {}), mesa: (m) => nucleo.mesa(m),
   procurarAtivos: (p) => nucleo.procurarAtivos(textos(p, 'texto', 'fonte')), adicionarGrafico: (p) => nucleo.adicionarGrafico(textos(p, 'fonte', 'simbolo', 'tf', 'agente')),
   mudarGrafico: (id, p) => nucleo.mudarGrafico(String(id), textos(p, 'agente')), removerGrafico: (id) => nucleo.removerGrafico(String(id)),
-  criarAgente: async (p) => { const id = await nucleo.criarAgente(textos(p, 'nome', 'modelo')); await shell.openPath(path.join(pastaAgentes(), id)); return id; },
+  instalarPronto: (id) => nucleo.instalarPronto(String(id)),
+  responder: (id, r) => nucleo.responder(String(id), { sim: !!(r && r.sim === true), ...(r && typeof r.comentario === 'string' ? { comentario: r.comentario } : {}) }),
   instalarZip: async () => {
     const r = await dialog.showOpenDialog(principal, { title: 'Instalar agente', properties: ['openFile'], filters: [{ name: 'Agente da Hidra (.zip)', extensions: ['zip'] }] });
     return r.canceled || !r.filePaths[0] ? null : nucleo.instalarZip(r.filePaths[0]);
@@ -142,10 +143,11 @@ async function servir(request) {
   if (caminho === 'vrm/lista.json') {
     let nomes = [];
     try { nomes = fs.readdirSync(pastaPersonagens()).filter((n) => n.toLowerCase().endsWith('.vrm')); } catch {}
+    if (nucleo && nucleo.corpoDoDiretor()) nomes.unshift('@diretor'); /* o que está em agentes/diretor/modelo3d vem antes */
     return resposta(JSON.stringify(nomes), TIPOS['.json']);
   }
   if (caminho.startsWith('vrm/')) {
-    const arquivo = dentro(pastaPersonagens(), caminho.slice(4));
+    const arquivo = caminho === 'vrm/@diretor' ? nucleo && nucleo.corpoDoDiretor() : dentro(pastaPersonagens(), caminho.slice(4));
     if (!arquivo || !fs.existsSync(arquivo)) return resposta('', 'text/plain', 404);
     return resposta(fs.readFileSync(arquivo), TIPOS['.vrm']);
   }

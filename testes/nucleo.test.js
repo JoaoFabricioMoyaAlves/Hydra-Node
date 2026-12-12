@@ -141,3 +141,8 @@ test('modelos: as pastas para copiar são agentes válidos', async () => {
     const { arquivos, vrms } = lerPasta(path.join(RAIZ, 'modelos', d)); assert.doesNotThrow(() => montarAgente(arquivos, vrms), d);
   }
 });
+
+test('agentes prontos têm fim de linha fixo: a impressão é a mesma em qualquer máquina, e a atualização não derruba aprovações', () => {
+  const fs = require('node:fs'), path = require('node:path'), { RAIZ } = require('./apoio.js');
+  for (const f of fs.readdirSync(path.join(RAIZ, 'agentes'), { recursive: true }).map(String).filter(f => /\.(json|md|js|py)$/.test(f))) assert.ok(!fs.readFileSync(path.join(RAIZ, 'agentes', f)).includes(13), f);
+});

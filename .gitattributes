@@ -1,0 +1,4 @@
+# a aprovação de um agente vale para os bytes exatos da pasta: o fim de linha não pode mudar de uma máquina para outra
+agentes/** text=auto eol=lf
+modelos/** text=auto eol=lf
+*.vrm binary

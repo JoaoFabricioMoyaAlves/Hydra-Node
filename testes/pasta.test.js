@@ -2,7 +2,7 @@
 /* A pasta do agente: documentos de gráfico, carteira, notícias, skills e credenciais, cumpridos pela base sem código. */
 const { test } = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto');
 const fs = require('node:fs'), path = require('node:path'), { DatabaseSync } = require('node:sqlite');
-const { montar, ate, pastaNova, RAIZ } = require('./apoio.js'), C = require('../nucleo/conexoes.js'), { lerDocumentos } = require('../nucleo/pasta.js'), { criarBanco } = require('../nucleo/banco.js');
+const { doModelo, montar, ate, pastaNova, RAIZ } = require('./apoio.js'), C = require('../nucleo/conexoes.js'), { lerDocumentos } = require('../nucleo/pasta.js'), { criarBanco } = require('../nucleo/banco.js');
 
 const CHAVE = 'sk-or-v1-' + 'a'.repeat(40), DIA = 864e5;
 const base = extra => ({ hidra: 1, id: 'meu', nome: 'Meu', versao: '1.0.0', autor: 'eu', descricao: 'Teste.', ...extra });
@@ -153,7 +153,7 @@ test('modelo completo: criado pelo botão, vira fonte com o próprio nome; o exe
   const dia = t => new Date(t).toISOString().slice(0, 10).split('-').reverse().join('/'), pedidos = [];
   const m = montar({ rede: async u => { pedidos.push(u); return u.includes('bcb.gov.br') ? json(Array.from({ length: 60 }, (_, i) => ({ data: dia(Date.now() - (59 - i) * DIA), valor: (5 + i / 100).toFixed(4) }))) : new Response(RSS([['Dólar sobe', 'https://agenciabrasil.ebc.com.br/1']])); } });
   try {
-    await m.n.iniciar(); const id = await m.n.criarAgente({ nome: 'Meu Câmbio', modelo: 'agente-completo' }); await m.aprovar(id); const f = m.n.estado().agentes[0]; assert.deepEqual([f.fonte.id, f.fonte.nome, f.graficos[0].fonte], [id, 'Meu Câmbio', id]);
+    await m.n.iniciar(); const { id } = await m.n.montarAgente({ nome: 'Meu Câmbio', arquivos: doModelo('agente-completo') }); await m.aprovar(id); const f = m.n.estado().agentes[0]; assert.deepEqual([f.fonte.id, f.fonte.nome, f.graficos[0].fonte], [id, 'Meu Câmbio', id]);
     const c = await m.n.candles({ fonte: id, simbolo: 'USDBRL', tf: '1D', n: 30 }); assert.equal(c.length, 30); assert.equal(c[29].o, c[28].c); assert.match(pedidos.find(u => u.includes('bcb')), /sgs\.1\/dados\?formato=json&dataInicial=\d\d%2F\d\d%2F\d{4}/); await ate(() => soNoticias(m.n)[0]); assert.equal(soNoticias(m.n)[0].ativo, 'USDBRL');
     const [cred, con] = [...fs.readFileSync(path.join(RAIZ, 'modelos/agente-completo/carteira/LEIA-ME.md'), 'utf8').matchAll(/```json\r?\n([\s\S]*?)```/g)].map(x => x[1]); assert.deepEqual(ler({ 'hidra.json': base(), 'carteira/conexao.json': con, 'carteira/credenciais.json': cred }).erros, []);
   } finally { m.fim(); }

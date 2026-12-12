@@ -15,7 +15,7 @@ const { criarDiretor } = require('./diretor.js');
 const { criarFuncoes } = require('./funcoes.js'), { resumirMovimentos } = require('./conexoes.js');
 require('../app/sdk/hidra-indicadores.js'); require('../app/sdk/hidra-analise.js'); /* os dois se apresentam como globais, como no navegador */
 const A = globalThis.HidraAnalise;
-const { criarInstalador } = require('./instalador.js');
+const { criarInstalador } = require('./instalador.js'), { criarMaquina } = require('./maquina.js');
 const { conferirAtivo: conferirEspec } = require('./manifesto.js');
 const { backtest, criarConta, liquido, piorPreco, nocional, custoDe } = require('./medidor.js');
 
@@ -28,7 +28,7 @@ const doisDig = n => String(n).padStart(2, '0');
 const quando = t => { const d = new Date(t); return doisDig(d.getDate()) + '/' + doisDig(d.getMonth() + 1) + ' às ' + doisDig(d.getHours()) + ':' + doisDig(d.getMinutes()); };
 const curto = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]+/g, ' ').trim().slice(0, n);
 
-function criarNucleo({ pastaDados, pastasAgentes, pastaModelos, lixeira, protetor, executores, emitir = () => {}, buscar, endereco, resolver, intervaloMesa = 10e3 }) {
+function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, lixeira, protetor, executores, emitir = () => {}, buscar, endereco, resolver, intervaloMesa = 10e3 }) {
   const cofre = criarCofre({ arquivo: path.join(pastaDados, 'cofre.json'), protetor });
   const filtro = criarFiltro(cofre);
   const banco = criarBanco({ arquivo: path.join(pastaDados, 'hidra.db'), limpar: filtro.limpar, limparItem: v => filtro.limparTudo(v, filtro.limparDados) });
@@ -37,13 +37,14 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaModelos, lixeira, proteto
   let avisoAgentes = null, fechado = false, pronto = false;
   /* agente sem código: quem trabalha é a base, pelos documentos da pasta */
   executores = { ...executores, base: { iniciar: async () => ({ chamar: async m => { if (m === 'iniciar') return true; throw new Error('Este agente não tem código para isso.'); }, avisar() {}, parar() {} }) } };
-  const agentes = criarAgentes({ pastas: pastasAgentes, banco, executores, aoPedir: atender, aoDiagnostico: (a, tipo, texto) => diagnosticar(a.id, tipo, texto), aoMudar: () => { if (!avisoAgentes) avisoAgentes = setImmediate(() => { avisoAgentes = null; if (!fechado) { emitir({ canal: 'agentes', agentes: fichas(), ceo: fichaCeo() }); if (pronto) funcoes.volta(); } }); } });
+  const pastaUsuario = (pastasAgentes.find(p => !p.oficial) || {}).caminho;
+  const agentes = criarAgentes({ pastas: pastasAgentes, ehOficial: (id, imp) => instalador.ehOficial(id, imp), banco, executores, aoPedir: atender, aoDiagnostico: (a, tipo, texto) => diagnosticar(a.id, tipo, texto), aoMudar: () => { if (!avisoAgentes) avisoAgentes = setImmediate(() => { avisoAgentes = null; if (!fechado) { emitir({ canal: 'agentes', agentes: fichas(), ceo: fichaCeo() }); if (pronto) funcoes.volta(); } }); } });
   const gateway = criarGateway({ cofre, filtro, banco, limiteDe: id => agentes.limite(id), buscar, endereco });
   const fichas = () => agentes.todos().map(a => { const f = agentes.ficha(a); f.credenciais = f.credenciais.map(c => ({ ...c, tem: cofre.tem(c.nome) })); return f; });
   const mudouCofre = () => { emitir({ canal: 'agentes', agentes: fichas(), ceo: fichaCeo() }); };
-  const fichaCeo = () => ({ limite: agentes.limite('ceo'), gasto: banco.gastoHoje('ceo'), modelo: (banco.agente('ceo') || {}).modelo || '' });
+  const fichaCeo = () => ({ limite: agentes.limite('ceo'), gasto: banco.gastoHoje('ceo'), modelo: (banco.agente('ceo') || {}).modelo || '', ...(d => ({ skills: d.skills.map(s => s.titulo), erroPasta: d.erro }))(diretor.daPasta()) });
 
-  const instalador = criarInstalador({ pastaUsuario: (pastasAgentes.find(p => !p.oficial) || {}).caminho, pastaModelos, agentes, banco, lixeira });
+  const instalador = criarInstalador({ pastaUsuario, pastaProntos, pastaModelos, agentes, banco, lixeira });
 
   /* ---------- diagnóstico: o que deu errado em cada agente. Só em memória, e sempre sem segredos ---------- */
   const diag = new Map(); /* id → {lista: [{t, tipo, texto, vezes}], horas: [], aviso} */
@@ -469,21 +470,22 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaModelos, lixeira, proteto
     return l;
   }
 
-  const diretor = criarDiretor({ gateway, banco, filtro, agentes, emitir, posicoes, ranking, ferramentasDaBase });
+  const diretor = criarDiretor({ gateway, banco, filtro, agentes, emitir, posicoes, ranking, ferramentasDaBase, pastaUsuario, instalador, funcoes, rede, maquina: criarMaquina({ fechada: pastaDados, aberta: pastaUsuario }), diagnosticoDe: id => (diag.get(id) || { lista: [] }).lista, faltam: a => a.credenciais.filter(c => !cofre.tem(c.nome)).map(c => c.nome), mudou: () => mudouCofre() });
   let relogio = null, faxineiro = null, ponteiro = null;
   const faxina = () => { if (!fechado && banco.apagarAntigos()) setTimeout(faxina, 50).unref(); };
 
+  const prontosLivres = () => instalador.prontos().filter(p => !agentes.todos().some(a => a.id === p.id)).map(({ arquivos, impressao, pasta, ...p }) => p);
   return {
     cofre, filtro, banco, agentes, /* para testes e para quem hospeda */
     async iniciar() {
-      instalador.limparRestos(); agentes.varrer(); refazerMesa(); await agentes.ligarTodos(); if (fechado) return;
+      instalador.preparar(); agentes.varrer(); refazerMesa(); await agentes.ligarTodos(); if (fechado) return;
       pronto = true; funcoes.volta(); ponteiro = setInterval(() => funcoes.volta(), 30e3); if (ponteiro.unref) ponteiro.unref();
       const conferir = () => conferirMesa().catch(() => {}); relogio = setInterval(conferir, intervaloMesa); if (relogio.unref) relogio.unref(); conferir();
       faxina(); faxineiro = setInterval(faxina, 6 * 36e5); if (faxineiro.unref) faxineiro.unref();
     },
-    estado: () => ({ temChave: gateway.temChave(), modelo: banco.ajuste('modelo') || '', cofre: cofre.nomes().filter(n => n !== CHAVE), agentes: fichas(), problemas: agentes.problemas(), ceo: fichaCeo(), registros: banco.registros(100), mesa: recentes(200).flatMap(mensagensDe), posicoes: [...abertas].map(resumo), avisos, posicoesSemAtivo: semAtivo, marcas: [...marcas.values()], ranking: ranking(), graficos, modelosAgente: instalador.modelos(), diagnostico: Object.fromEntries([...diag].map(([id, d]) => [id, d.lista])) }),
+    estado: () => ({ temChave: gateway.temChave(), modelo: banco.ajuste('modelo') || '', cofre: cofre.nomes().filter(n => n !== CHAVE), agentes: fichas(), problemas: agentes.problemas(), ceo: fichaCeo(), registros: banco.registros(100), mesa: recentes(200).flatMap(mensagensDe), posicoes: [...abertas].map(resumo), avisos, posicoesSemAtivo: semAtivo, marcas: [...marcas.values()], ranking: ranking(), graficos, pedidos: diretor.pedidos(), prontos: prontosLivres(), diagnostico: Object.fromEntries([...diag].map(([id, d]) => [id, d.lista])) }),
     conversa: c => banco.conversa(String(c), 40),
-    conversar: diretor.conversar, cancelar: diretor.cancelar, opinar: diretor.opinar,
+    conversar: diretor.conversar, cancelar: diretor.cancelar, opinar: diretor.opinar, responder: diretor.responder, corpoDoDiretor: () => diretor.daPasta().corpo,
     async definirChave(v) {
       v = String(v || '').trim(); if (!/^[\x21-\x7e]{16,300}$/.test(v)) throw new Error('Isso não parece uma chave da OpenRouter.');
       const antes = cofre.usar(CHAVE); cofre.guardar(CHAVE, v);
@@ -491,14 +493,15 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaModelos, lixeira, proteto
     },
     apagarChave: () => cofre.apagar(CHAVE),
     apagarSegredo(n) { if (n === CHAVE) throw new Error('Use o campo da chave.'); const ok = cofre.apagar(String(n)); mudouCofre(); return ok; },
-    guardarSegredo(n, v) { if (n === CHAVE) throw new Error('Use o campo da chave.'); cofre.guardar(String(n), String(v).trim()); mudouCofre(); for (const a of agentes.todos()) if (a.credenciais.some(c => c.nome === n)) funcoes.volta(a.id); /* quem esperava por ela tenta agora */ return true; },
+    guardarSegredo(n, v) { if (n === CHAVE) throw new Error('Use o campo da chave.'); cofre.guardar(String(n), String(v).trim()); mudouCofre(); for (const a of agentes.todos()) if (a.credenciais.some(c => c.nome === n)) { funcoes.volta(a.id); /* quem esperava por ela tenta agora */ if (a.credenciais.every(c => cofre.tem(c.nome))) diretor.resolver('credenciais', a.id); } return true; },
     modelos: gateway.listarModelos,
     definirModelo(m) { if (m && !/^[\w.:~\/-]{1,100}$/.test(m)) throw new Error('Modelo inválido.'); banco.ajuste('modelo', m || ''); return true; },
     procurarAgentes: async () => { agentes.varrer(); await agentes.ligarTodos(); return { agentes: fichas(), problemas: agentes.problemas() }; },
-    aprovar: agentes.aprovar, revogar: agentes.revogar, pausar: agentes.pausar,
+    async aprovar(id, impressao) { await agentes.aprovar(id, impressao); diretor.resolver('agente', id); },
+    revogar: agentes.revogar, pausar: agentes.pausar,
     configurar(id, d) { if (id !== 'ceo') agentes.pega(id); agentes.configurar(id, d || {}); },
     procurarAtivos, adicionarGrafico, mudarGrafico, removerGrafico, personagem: agentes.personagem,
-    criarAgente: p => instalador.criar(p || {}), instalarZip: c => instalador.instalarZip(c), removerAgente: id => instalador.remover(id),
+    montarAgente: p => instalador.montar(p), async instalarPronto(id) { await instalador.instalarPronto(id); mudouCofre(); return id; }, instalarZip: c => instalador.instalarZip(c), removerAgente: id => instalador.remover(id),
     carteiras, atualizarFuncoes: id => { agentes.pega(String(id)); return funcoes.volta(String(id)); },
     candles: p => candles(p), mesa: m => operar('voce', m), conferirMesa,
     encerrar() { fechado = true; clearInterval(relogio); clearInterval(faxineiro); clearInterval(ponteiro); agentes.encerrar(); banco.fechar(); },
