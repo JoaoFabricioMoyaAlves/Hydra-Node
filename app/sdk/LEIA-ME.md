@@ -1,4 +1,4 @@
-# Hidra · contrato do gráfico e das operações (protocolo v1 · SDK 1.1)
+# Hidra · contrato do gráfico e das operações (protocolo v1 · SDK 1.3)
 
 Este é o padrão que **todo agente da Hidra** segue para:
 
@@ -54,7 +54,11 @@ A base também aceita os formatos mais comuns e converte tudo para o formato aci
 | `unidade` | nome da quantidade | contratos | ações | BTC |
 | `passoQtd` | menor fração de quantidade | 1 | 1 | 0,00001 |
 
-`resultado = (preço − entrada) × direção ÷ tick × valorTick × quantidade`, arredondado a centavos. Os preços são arredondados ao tick.
+`resultado = (preço − entrada) × direção ÷ tick × valorTick × quantidade`, arredondado a centavos. Os preços são arredondados ao tick, com até 12 casas decimais (`1e-8` é um tick válido). Um preço de entrada que o tick arredonda para zero é recusado.
+
+Esse resultado é **bruto**. `custoDe(p, precoDeSaida)` devolve o custo simulado que a base desconta no Gain Rank: `CUSTO_PCT` (0,05%) do valor da operação em cada lado.
+
+A identidade de um ativo é **fonte + símbolo**: o mesmo símbolo em duas fontes são dois ativos.
 
 ## 3. Fonte de dados: o adaptador
 
@@ -87,13 +91,16 @@ Toda posição entra pela **mesa** por meio de 4 mensagens. Elas são a interfac
 {"v":1, "tipo":"encerrar",  "id":"op-42", "preco":127000, "t":1765289100000}
 ```
 
-**Quem mudou.** `stop_loss`, `stop_gain` e `encerrar` aceitam `"origem":"usuario"` quando foi a pessoa que mudou (arrastando a linha no gráfico, por exemplo). Sem `origem`, vale `"agente"`. A origem fica registrada no evento da posição, junto com o valor anterior (`antes`), e a base mostra as mudanças da pessoa em NEWs / REG. O agente dono da posição recebe essas mensagens e deve respeitá-las: a decisão final sobre o stop é de quem é dono do dinheiro.
+**Campos que a base acrescenta.** Ao gravar um `abrir`, o programa junta `fonte`, `fonteDe` (o agente que fornece a fonte), `espec` (o ativo completo da seção 2) e `dono` (`{nome, cor}`). Assim a posição pode ser refeita mesmo sem a fonte ou sem o agente. `mesmoAutor` marca que a fonte é de outro agente do mesmo autor. Todos são opcionais: mensagens antigas, sem eles, continuam valendo. `stop_loss` e `stop_gain` levam `t`, a hora da mudança. Em `encerrar`, `precoDe` é a hora do preço, quando ele era antigo.
+
+**Quem mudou.** `stop_loss`, `stop_gain` e `encerrar` aceitam `"origem":"usuario"` quando foi a pessoa que mudou (arrastando a linha no gráfico, por exemplo). Sem `origem`, vale `"agente"`. A origem fica registrada no evento da posição, junto com o valor anterior (`antes`), e a base mostra as mudanças da pessoa em NEWs / REG. O agente dono da posição é avisado por `hidra.aoMudarPosicao(fn)` (no tipo `programa`, pela notificação `posicao`), também quando um stop é tocado, e deve respeitar a mudança: a decisão final sobre o stop é de quem é dono do dinheiro. Com o agente desligado o aviso se perde: ao ligar, leia `hidra.posicoes()`.
 
 Regras que a base garante, iguais para todos os agentes:
 
 - **Lado do stop.** Numa compra, o stop loss fica **abaixo** do preço atual e o stop gain **acima**; numa venda, o contrário. Um stop do lado errado é recusado com o erro `stop_lado`. O stop pode passar da entrada (subir o stop loss para garantir lucro, por exemplo), desde que fique do lado certo do preço atual. `p.validarStop(tipo, preco)` confere sem aplicar.
 - **Execução.** A cada candle, a posição confere se algum stop foi tocado e encerra sozinha (`stop_loss` / `stop_gain`).
-- **Candle da entrada.** Ele não dispara stop, porque não dá para saber a ordem dos preços dentro dele.
+- **Candle da entrada.** Vale só o fechamento dele, ou seja, o preço atual: a máxima e a mínima podem ser de antes da entrada. Isso exige o tempo do candle em `p.atualizar(candle, ms)`; sem `ms`, ele não dispara stop.
+- **Candle da mudança de um stop.** Vale só o fechamento dele, ou seja, o preço atual: a máxima e a mínima podem ser de antes da mudança. Os candles seguintes contam inteiros. Passe `t` na mensagem (ou `p.definirStopLoss(preco, origem, t)`) e o tempo do candle em `p.atualizar(candle, ms)`.
 - **Stop e alvo no mesmo candle.** Vale o **stop loss**, por ser a hipótese conservadora. O motivo fica registrado.
 - **Gap.** Se o candle abre além do stop, a saída acontece na **abertura** do candle.
 - **Erros.** Todo erro tem um `codigo` estável (`stop_lado`, `posicao_qtd`, `agente_desconhecido`, `protocolo`…) e uma mensagem em português.
@@ -107,7 +114,7 @@ const p = HidraGrafico.abrirPosicao({ agente:{k:'trade', nome:'Mobdick'}, ativo,
                                       entrada:{preco:124145, t:Date.now()} });
 p.definirStopLoss(123525); p.definirStopGain(128145);
 p.risco();          // { perda: -620, ganho: 4000, retornoPorRisco: 6.45 }
-p.atualizar(candle) // confere os stops
+p.atualizar(candle, ms) // confere os stops; ms: duração do candle
 p.resultadoAtual(); p.encerrar(preco, t); p.paraJSON();
 ```
 
@@ -204,4 +211,4 @@ Dois arquivos novos, independentes do app, para quem quiser usar em outro gráfi
 - **`sdk/hidra-desenhos.js` → `HidraDesenhos`.** 35 ferramentas em 6 grupos: Linhas (tendência, raio, estendida, informação, ângulo, horizontal, raio horizontal, vertical, cruzada, canal paralelo, canal de regressão, garfo de Andrews), Fibonacci e Gann (retração, extensão, zonas de tempo, leque de Fibonacci, leque de Gann), Formas (retângulo, elipse, triângulo, seta, pincel), Padrões (XABCD, ombro-cabeça-ombro, impulso de Elliott, correção ABC), Previsão e medição (posição comprada/vendida, faixa de preço, de datas, de datas e preço) e Anotações (texto, rótulo de preço, marcadores de alta e de baixa).
   Um desenho é `{ id, tipo, pts: [{ t, p }], txt?, tam?, ang? }` (nos marcadores de alta e baixa, `tam` é o tamanho, de 0,6 a 10, e `ang` o giro em radianos em volta do ponto; selecionado, o marcador mostra uma alça quadrada no canto da diagonal para o tamanho e uma alça redonda depois do fim da seta para girar, com Shift de 15 em 15 graus): guardado por **tempo e preço**, vale em qualquer tempo gráfico. `HidraDesenhos.controlar(canvas, {...})` cuida dos cliques: escolher a ferramenta, clicar os pontos, selecionar, arrastar um ponto ou o desenho inteiro, Delete apaga, duplo clique edita o texto, Esc cancela. Ímã, travar e ocultar ficam nas utilidades.
 
-No app, os botões ficam no centro da linha de cima do gráfico ampliado: **caixa de ferramentas** (desenhos) e **π** (indicadores). Indicadores escolhidos valem para todos os gráficos; desenhos ficam por ativo. Tudo é guardado neste navegador. Referências usadas: [ferramentas de desenho do TradingView](https://www.tradingview.com/support/solutions/43000703396-drawing-tools/), [indicadores embutidos do TradingView](https://www.tradingview.com/support/folders/43000587405-built-in-indicators/).
+No app, os botões ficam no centro da linha de cima do gráfico ampliado: **caixa de ferramentas** (desenhos) e **π** (indicadores). Indicadores escolhidos valem para todos os gráficos; desenhos ficam por ativo (fonte + símbolo). Tudo é guardado neste navegador. Referências usadas: [ferramentas de desenho do TradingView](https://www.tradingview.com/support/solutions/43000703396-drawing-tools/), [indicadores embutidos do TradingView](https://www.tradingview.com/support/folders/43000587405-built-in-indicators/).

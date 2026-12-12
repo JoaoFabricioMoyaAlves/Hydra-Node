@@ -21,4 +21,5 @@ jobs:
         with:
           python-version: '3.13'
       - run: npm test
-      - run: python -m py_compile agentes/ponte-mt5/ponte.py modelos/agente-python/agente.py
+      - run: python -m py_compile agentes/ponte-mt5/ponte.py modelos/agente-python/agente.py testes/ponte_mt5_test.py
+      - run: python -m unittest testes/ponte_mt5_test.py

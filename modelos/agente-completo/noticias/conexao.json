@@ -1,0 +1,11 @@
+{
+  "conexao": "api",
+  "aCada": 15,
+  "fontes": [
+    { "nome": "Agência Brasil", "tipo": "rss", "url": "https://agenciabrasil.ebc.com.br/rss/economia/feed.xml" }
+  ],
+  "ignorar": ["loteria", "mega-sena"],
+  "importancia": { "3": ["dólar", "copom", "selic"], "2": ["inflação", "exportações"] },
+  "ativos": { "USDBRL": ["dólar", "câmbio"] },
+  "interpretar": false
+}

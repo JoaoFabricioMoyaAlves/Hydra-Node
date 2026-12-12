@@ -1,0 +1,7 @@
+{
+  "conexao": "fonte",
+  "graficos": [
+    { "simbolo": "WIN$N", "fonte": "mt5", "tf": "5m", "qtd": 5 },
+    { "simbolo": "PETR4", "fonte": "mt5", "tf": "1D", "qtd": 100 }
+  ]
+}

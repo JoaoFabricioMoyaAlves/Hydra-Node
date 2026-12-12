@@ -1,0 +1,19 @@
+{
+  "conexao": "api",
+  "tempos": { "1D": "diario" },
+  "codigos": { "USDBRL": 1, "EURBRL": 21619 },
+  "pedidosPorMinuto": 20,
+  "candles": {
+    "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{simbolo}/dados?formato=json&dataInicial={de}&dataFinal={ate}",
+    "datas": "dd/mm/aaaa",
+    "folga": 1.6,
+    "campos": { "t": "data", "c": "valor" }
+  },
+  "ativos": [
+    { "simbolo": "USDBRL", "nome": "Dólar comercial (venda)", "tick": 0.0001, "valorTick": 0.0001, "moeda": "BRL", "unidade": "dólares", "passoQtd": 1 },
+    { "simbolo": "EURBRL", "nome": "Euro (venda)", "tick": 0.0001, "valorTick": 0.0001, "moeda": "BRL", "unidade": "euros", "passoQtd": 1 }
+  ],
+  "graficos": [
+    { "simbolo": "USDBRL", "tf": "1D", "qtd": 1000 }
+  ]
+}

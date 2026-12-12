@@ -1,0 +1,19 @@
+{
+  "hidra": 1,
+  "id": "modelo-estrategia",
+  "nome": "Modelo Estratégia",
+  "versao": "1.0.0",
+  "autor": "Seu nome",
+  "categoria": "operacao",
+  "cor": "#7be0a4",
+  "funcao": "Exemplo: cruzamento de médias",
+  "descricao": "Exemplo para copiar. Nos gráficos que você entregar a ele, compra ou vende na mesa simulada quando as médias de 9 e 21 se cruzam, com stop e alvo pelo ATR, e mede a mesma regra no histórico.",
+  "execucao": { "tipo": "js", "entrada": "agente.js" },
+  "permissoes": { "mercado": true, "mesa": "simulada" },
+  "limiteDiario": 0.5,
+  "ferramentas": [
+    { "nome": "minhas_posicoes", "descricao": "As operações simuladas deste agente, abertas e encerradas." },
+    { "nome": "backtest", "descricao": "Mede a estratégia no histórico de cada gráfico deste agente: resultado, drawdown e acerto." }
+  ],
+  "habitat": { "nome": "Sala da Estratégia" }
+}

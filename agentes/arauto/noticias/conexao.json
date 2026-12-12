@@ -1,0 +1,22 @@
+{
+  "conexao": "api",
+  "aCada": 10,
+  "fontes": [
+    { "nome": "InfoMoney", "tipo": "rss", "url": "https://www.infomoney.com.br/feed/" },
+    { "nome": "Agência Brasil", "tipo": "rss", "url": "https://agenciabrasil.ebc.com.br/rss/economia/feed.xml" }
+  ],
+  "ignorar": ["loteria", "lotofácil", "lotomania", "quina", "mega-sena", "dia de sorte", "dupla sena", "timemania", "loteca", "milionária", "super sete"],
+  "importancia": {
+    "3": ["copom", "selic", "ipca", "fomc", "fed", "banco central", "inflação", "pib", "payroll", "ibovespa", "dólar", "juros"],
+    "2": ["petrobras", "vale", "bitcoin", "ações", "bolsa", "fiscal", "tesouro", "petróleo", "banco", "bancos"]
+  },
+  "ativos": {
+    "PETR4": ["petrobras", "petróleo"],
+    "VALE3": ["vale", "minério"],
+    "WIN": ["ibovespa", "bolsa"],
+    "WDO": ["dólar", "câmbio"],
+    "BTC": ["bitcoin", "cripto", "criptomoedas"],
+    "Juros": ["selic", "copom", "juros", "ipca", "inflação"]
+  },
+  "interpretar": true
+}

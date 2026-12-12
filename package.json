@@ -44,6 +44,8 @@
       "app/**/*",
       "nucleo/**/*",
       "agentes/**/*",
+      "modelos/**/*",
+      "docs/**/*",
       "vendor/**/*",
       "LICENSE",
       "AUTORIA.md",

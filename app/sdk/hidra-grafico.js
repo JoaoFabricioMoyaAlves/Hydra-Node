@@ -1,5 +1,5 @@
 /*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
-/*! Hidra · contrato do gráfico e das operações · v1.1.0 · licença MIT
+/*! Hidra · contrato do gráfico e das operações · v1.3.0 · licença MIT
  *
  * Base comum que todo agente usa para:
  *   1. entregar candles ao gráfico (contrato mínimo de dados + adaptadores de fonte);
@@ -16,7 +16,7 @@
   else raiz.HidraGrafico = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSAO = '1.1.0';
+  const VERSAO = '1.3.0';
   const PROTOCOLO = 1;
 
   /* ------------------------------------------------------------------ erros */
@@ -133,12 +133,14 @@
    *   unidade    nome da quantidade: "contratos", "ações", "unidades"
    *   passoQtd   menor fração de quantidade (contratos = 1; cripto = 0,00001)
    */
+  /** Casas decimais de um número, inclusive quando o JavaScript o escreve como 1e-8. */
+  function casasDe(v) { const m = /^\d*(?:\.(\d+))?(?:e([-+]?\d+))?$/.exec(String(v)) || []; return (m[1] || '').length - Number(m[2] || 0); }
   function definirAtivo(a) {
     if (!a || typeof a.simbolo !== 'string' || !a.simbolo.trim()) throw erro('ativo_simbolo', 'O ativo precisa de "simbolo" (texto).');
     const tick = numero(a.tick), valorTick = numero(a.valorTick);
     if (!(tick > 0)) throw erro('ativo_tick', 'O ativo ' + a.simbolo + ' precisa de "tick" maior que zero.');
     if (!(valorTick > 0)) throw erro('ativo_valor_tick', 'O ativo ' + a.simbolo + ' precisa de "valorTick" maior que zero.');
-    const casas = finito(a.casas) ? a.casas : Math.max(0, Math.min(8, (String(tick).split('.')[1] || '').length));
+    const casas = Math.max(0, Math.min(12, finito(a.casas) ? Math.round(a.casas) : casasDe(tick)));
     return Object.freeze({ simbolo: a.simbolo.trim(), tick, valorTick, moeda: a.moeda || 'BRL', unidade: a.unidade || 'unidades', passoQtd: numero(a.passoQtd) > 0 ? numero(a.passoQtd) : 1, casas, nome: a.nome || a.simbolo });
   }
   /** Arredonda um preço para o tick do ativo, sem resíduo de ponto flutuante. */
@@ -188,17 +190,25 @@
       historico: (s, tf, opc) => { const cs = normalizarCandles(porTf[tf] || []).candles.filter(c => !opc.ate || c.t <= opc.ate); return cs.slice(-opc.n); } });
   }
 
+  /** Custo simulado, em % por lado (entrada e saída). É o mesmo na conta simulada e no backtest. */
+  const CUSTO_PCT = 0.05;
+  /** Valor em dinheiro de uma posição naquele preço, e o custo simulado de entrar e sair nela. */
+  function nocional(preco, qtd, ativo) { return preco / ativo.tick * ativo.valorTick * qtd; }
+  function custoDe(p, saida, pct) { return (nocional(p.entrada.preco, p.qtd, p.ativo) + nocional(saida, p.qtd, p.ativo)) * (pct == null ? CUSTO_PCT : pct) / 100; }
+
   /* --------------------------------------------- 4. posições e resultado */
   const LADOS = { compra: 1, venda: -1 };
   let seq = 0;
   /** Valor em moeda de um movimento de preço, para a quantidade da posição. Arredondado a centavos. */
-  function valorDe(ativo, pontos, qtd) { return Math.round(pontos / ativo.tick * ativo.valorTick * qtd * 100) / 100; }
+  /** Dinheiro arredondado: centavos a partir de 1; abaixo disso, 8 casas, para não sumir em par cotado em BTC ou em preço minúsculo. */
+  function dinheiro(v) { return Math.abs(v) >= 1 ? Math.round(v * 100) / 100 : Number(v.toFixed(8)); }
+  function valorDe(ativo, pontos, qtd) { return dinheiro(pontos / ativo.tick * ativo.valorTick * qtd); }
 
   /**
    * Abre uma posição (marca a entrada). Não envia ordem a corretora nenhuma: isto é a representação
    * que a base desenha e acompanha. O agente que envia ordens de verdade publica aqui o que fez.
    * @param {{agente:{k,nome,cor?,retrato?}, ativo:Object, lado:'compra'|'venda', qtd:number,
-   *          entrada:{preco:number,t:number}, stopLoss?:number, stopGain?:number, id?:string, simulada?:boolean}} o
+   *          entrada:{preco:number,t:number}, stopLoss?:number, stopGain?:number, id?:string, simulada?:boolean, fonte?:string}} o
    */
   function abrirPosicao(o) {
     if (!o || !o.agente || !o.agente.k) throw erro('posicao_agente', 'Informe o agente dono da posição ({k, nome}).');
@@ -210,13 +220,14 @@
     const passos = qtd / ativo.passoQtd;
     if (Math.abs(passos - Math.round(passos)) > 1e-6) throw erro('posicao_qtd', 'Quantidade ' + qtd + ' não é múltipla de ' + ativo.passoQtd + ' ' + ativo.unidade + '.');
     if (!o.entrada || !finito(numero(o.entrada.preco)) || !finito(tempo(o.entrada.t))) throw erro('posicao_entrada', 'A entrada precisa de preco e t (ms).');
-    const ouvintes = new Set();
+    if (noTick(numero(o.entrada.preco), ativo) === 0) throw erro('posicao_entrada', 'O preço de entrada de ' + ativo.simbolo + ' fica em zero com o tick ' + ativo.tick + '.');
+    const ouvintes = new Set(); let visto = null; /* início do último candle recebido */
     const p = {
       id: o.id || ('pos-' + Date.now().toString(36) + '-' + (++seq)),
       agente: { k: o.agente.k, nome: o.agente.nome || o.agente.k, cor: o.agente.cor || '#5fd6ff', retrato: o.agente.retrato || null },
-      ativo, lado: o.lado, dir, qtd, simulada: o.simulada !== false,
+      ativo, fonte: o.fonte || null, lado: o.lado, dir, qtd, simulada: o.simulada !== false,
       entrada: { preco: noTick(numero(o.entrada.preco), ativo), t: tempo(o.entrada.t) },
-      stopLoss: null, stopGain: null, estado: 'aberta', saida: null, ultimo: null, eventos: []
+      stopLoss: null, stopGain: null, stopDesde: { stop_loss: null, stop_gain: null }, estado: 'aberta', saida: null, ultimo: null, eventos: []
     };
     const avisar = tipo => { ouvintes.forEach(fn => { try { fn(p, tipo); } catch (e) { if (typeof console !== 'undefined') console.error(e); } }); };
     const reg = (tipo, d) => { p.eventos.push(Object.assign({ tipo, em: Date.now() }, d)); avisar(tipo); };
@@ -240,15 +251,18 @@
       if (abaixo ? v >= ref : v <= ref) return erro('stop_lado', 'Numa ' + p.lado + ', o ' + nome + ' fica ' + (abaixo ? 'abaixo' : 'acima') + ' do preço atual (' + formatarPreco(ref, ativo) + ').', { preco: v, referencia: ref });
       return null;
     };
-    /** Define ou remove (null) um stop. origem: 'agente' (padrão) ou 'usuario'; fica registrada no evento, com o valor anterior. */
-    p.definirStop = function (tipo, preco, origem) {
+    /**
+     * Define ou remove (null) um stop. origem: 'agente' (padrão) ou 'usuario'; fica registrada no evento, com o valor anterior.
+     * t: hora da mudança (ms). Sem ela, vale o último candle recebido. O stop novo não olha preços anteriores a essa hora.
+     */
+    p.definirStop = function (tipo, preco, origem, t) {
       exigeAberta();
       const e = p.validarStop(tipo, preco); if (e) throw e;
       const v = preco == null ? null : noTick(numero(preco), ativo), campo = tipo === 'stop_loss' ? 'stopLoss' : 'stopGain', antes = p[campo];
-      p[campo] = v; reg(tipo, { preco: v, antes, origem: origem || 'agente' }); return p;
+      p[campo] = v; p.stopDesde[tipo] = finito(tempo(t)) ? tempo(t) : visto; reg(tipo, { preco: v, antes, origem: origem || 'agente' }); return p;
     };
-    p.definirStopLoss = function (preco, origem) { return p.definirStop('stop_loss', preco, origem); };
-    p.definirStopGain = function (preco, origem) { return p.definirStop('stop_gain', preco, origem); };
+    p.definirStopLoss = function (preco, origem, t) { return p.definirStop('stop_loss', preco, origem, t); };
+    p.definirStopGain = function (preco, origem, t) { return p.definirStop('stop_gain', preco, origem, t); };
     /** Resultado se a posição saísse no preço dado. */
     p.resultadoEm = function (preco) { const pontos = (numero(preco) - p.entrada.preco) * dir; return { pontos: Number(pontos.toFixed(ativo.casas)), ticks: Math.round(pontos / ativo.tick), valor: valorDe(ativo, pontos, qtd) }; };
     /** Quanto perde no stop loss e quanto ganha no stop gain (null se o stop não existe). */
@@ -268,25 +282,35 @@
     };
     /**
      * Passa um candle pela posição: atualiza o preço e executa stop loss / stop gain se forem tocados.
-     * O candle onde a entrada aconteceu é ignorado para stops (não dá para saber a ordem dentro dele).
+     * No candle da entrada, a máxima e a mínima podem ser de antes dela: se "ms" for informado, conta só o preço atual; sem ele, o candle é ignorado.
      * Se stop loss e stop gain forem tocados no mesmo candle, vale o stop loss (hipótese conservadora).
      * Com gap (abertura além do stop), a saída é na abertura do candle.
+     * No candle em que o stop foi mudado conta só o preço atual (fechamento): a máxima e a mínima podem ser de antes.
+     * ms: duração do candle, se conhecida; com ela, candles que terminaram antes da mudança não disparam o stop novo.
      */
-    p.atualizar = function (bruto) {
+    p.atualizar = function (bruto, ms) {
       if (p.estado !== 'aberta' || !bruto) return p;
       const c = normalizarCandles([bruto]).candles[0]; /* aceita qualquer formato do contrato (t em s ou ms, arrays…) */
       if (!c) return p;
-      if (c.t > p.entrada.t) {
-        const tocouSL = p.stopLoss != null && (dir > 0 ? c.l <= p.stopLoss : c.h >= p.stopLoss);
-        const tocouSG = p.stopGain != null && (dir > 0 ? c.h >= p.stopGain : c.l <= p.stopGain);
-        if (tocouSL) { const gap = (c.o - p.stopLoss) * dir < 0; return p.encerrar(gap ? c.o : p.stopLoss, c.t, tocouSG ? 'stop_loss (stop gain no mesmo candle)' : 'stop_loss'); }
-        if (tocouSG) { const gap = (c.o - p.stopGain) * dir > 0; return p.encerrar(gap ? c.o : p.stopGain, c.t, 'stop_gain'); }
+      if (c.t > p.entrada.t || (ms && c.t + ms > p.entrada.t)) {
+        /* preço da saída se o stop foi tocado, ou null. d > 0: dispara quando o preço cai até ele */
+        const toca = (stop, desde, d) => {
+          if (stop == null) return null;
+          const de = Math.max(p.entrada.t, desde == null ? 0 : desde);
+          if (c.t <= de) return (ms && c.t + ms <= de) || (c.c - stop) * d > 0 ? null : { preco: c.c, t: ms ? Math.max(de, Math.min(Date.now(), c.t + ms)) : de };
+          if (d > 0 ? c.l > stop : c.h < stop) return null;
+          return { preco: (c.o - stop) * d < 0 ? c.o : stop, t: c.t };
+        };
+        const sl = toca(p.stopLoss, p.stopDesde.stop_loss, dir), sg = toca(p.stopGain, p.stopDesde.stop_gain, -dir);
+        if (sl) return p.encerrar(sl.preco, sl.t, sg ? 'stop_loss (stop gain no mesmo candle)' : 'stop_loss');
+        if (sg) return p.encerrar(sg.preco, sg.t, 'stop_gain');
       }
-      if (c.t >= p.entrada.t) { p.ultimo = c.c; avisar('preco'); }
+      visto = c.t;
+      if (c.t + (ms || 1) > p.entrada.t) { p.ultimo = c.c; avisar('preco'); }
       return p;
     };
     p.aoMudar = function (fn) { ouvintes.add(fn); return () => ouvintes.delete(fn); };
-    p.paraJSON = function () { const { agente, ativo: a, lado, qtd: q, simulada, entrada, stopLoss, stopGain, estado, saida, ultimo, id } = p; return { v: PROTOCOLO, id, agente: { k: agente.k, nome: agente.nome, cor: agente.cor }, ativo: Object.assign({}, a), lado, qtd: q, simulada, entrada, stopLoss, stopGain, estado, saida, ultimo }; };
+    p.paraJSON = function () { const { agente, ativo: a, fonte: f, lado, qtd: q, simulada, entrada, stopLoss, stopGain, estado, saida, ultimo, id } = p; return { v: PROTOCOLO, id, agente: { k: agente.k, nome: agente.nome, cor: agente.cor }, ativo: Object.assign({}, a), fonte: f, lado, qtd: q, simulada, entrada, stopLoss, stopGain, estado, saida, ultimo }; };
 
     if (o.stopLoss != null) p.definirStopLoss(o.stopLoss);
     if (o.stopGain != null) p.definirStopGain(o.stopGain);
@@ -297,14 +321,15 @@
   /* ---------------------------------------------------- 5. mesa (protocolo) */
   /*
    * A mesa guarda as posições de todos os agentes e entende as MENSAGENS do protocolo (v = 1):
-   *   {v:1, tipo:'abrir',     agente:'trade', simbolo:'WIN$', lado:'compra', qtd:5, preco:124145, t:..., stopLoss?:..., stopGain?:..., id?:...}
-   *   {v:1, tipo:'stop_loss', id:'...', preco:123800}      (preco null remove)
+   *   {v:1, tipo:'abrir',     agente:'trade', simbolo:'WIN$', lado:'compra', qtd:5, preco:124145, t:..., stopLoss?:..., stopGain?:..., id?:...,
+   *        fonte?:'mt5', espec?:{simbolo,tick,valorTick,...}, dono?:{nome,cor}}   a base grava os três: a posição se refaz sem depender de quem está instalado
+   *   {v:1, tipo:'stop_loss', id:'...', preco:123800, t?:...}      (preco null remove; t = hora da mudança)
    *   {v:1, tipo:'stop_gain', id:'...', preco:128500}
    *   {v:1, tipo:'encerrar',  id:'...', preco:127000, t?:..., motivo?:'...'}
    * Em stop_loss, stop_gain e encerrar, origem:'usuario' marca que foi a pessoa (arrastando a linha no gráfico)
    * e não o agente; sem origem, vale 'agente'. O agente dono da posição recebe a mudança e deve respeitá-la.
    * Qualquer agente, em qualquer linguagem, só precisa produzir esses JSON.
-   * @param {{ativo:(simbolo)=>Ativo, agente:(k)=>{k,nome,cor,retrato?}}} ctx  como a base resolve símbolos e agentes
+   * @param {{ativo:(simbolo,msg)=>Ativo, agente:(k,msg)=>{k,nome,cor,retrato?}}} ctx  como a base resolve símbolos e agentes
    */
   function criarMesa(ctx) {
     const pos = new Map(), ouvintes = new Set();
@@ -317,13 +342,13 @@
         switch (msg.tipo) {
           case 'abrir': {
             if (msg.id && pos.has(msg.id)) throw erro('posicao_repetida', 'Já existe posição com id "' + msg.id + '".');
-            const ag = ctx.agente(msg.agente); if (!ag) throw erro('agente_desconhecido', 'Agente "' + msg.agente + '" não está instalado.');
-            const at = ctx.ativo(msg.simbolo); if (!at) throw erro('ativo_desconhecido', 'Símbolo "' + msg.simbolo + '" sem especificação de ativo.');
-            const p = abrirPosicao({ id: msg.id, agente: ag, ativo: at, lado: msg.lado, qtd: msg.qtd, entrada: { preco: msg.preco, t: msg.t != null ? msg.t : Date.now() }, stopLoss: msg.stopLoss, stopGain: msg.stopGain, simulada: msg.simulada });
+            const ag = ctx.agente(msg.agente, msg); if (!ag) throw erro('agente_desconhecido', 'Agente "' + msg.agente + '" não está instalado.');
+            const at = ctx.ativo(msg.simbolo, msg); if (!at) throw erro('ativo_desconhecido', 'Símbolo "' + msg.simbolo + '" sem especificação de ativo.');
+            const p = abrirPosicao({ id: msg.id, agente: ag, ativo: at, lado: msg.lado, qtd: msg.qtd, entrada: { preco: msg.preco, t: msg.t != null ? msg.t : Date.now() }, stopLoss: msg.stopLoss, stopGain: msg.stopGain, simulada: msg.simulada, fonte: msg.fonte });
             pos.set(p.id, p); p.aoMudar(avisar); avisar(p, 'entrada'); return p;
           }
-          case 'stop_loss': return pega(msg.id).definirStopLoss(msg.preco, msg.origem);
-          case 'stop_gain': return pega(msg.id).definirStopGain(msg.preco, msg.origem);
+          case 'stop_loss': return pega(msg.id).definirStopLoss(msg.preco, msg.origem, msg.t);
+          case 'stop_gain': return pega(msg.id).definirStopGain(msg.preco, msg.origem, msg.t);
           case 'encerrar': return pega(msg.id).encerrar(msg.preco, msg.t, msg.motivo || 'manual', msg.origem);
           default: throw erro('mensagem_tipo', 'Tipo de mensagem desconhecido: "' + msg.tipo + '".');
         }
@@ -331,7 +356,7 @@
       /** Leva um candle novo/atualizado a todas as posições abertas daquele símbolo. */
       candle(simbolo, c) { pos.forEach(p => { if (p.ativo.simbolo === simbolo) p.atualizar(c); }); },
       posicao: id => pos.get(id) || null,
-      posicoes: filtro => [...pos.values()].filter(p => !filtro || ((!filtro.simbolo || p.ativo.simbolo === filtro.simbolo) && (!filtro.agente || p.agente.k === filtro.agente) && (!filtro.estado || p.estado === filtro.estado))),
+      posicoes: filtro => [...pos.values()].filter(p => !filtro || ((!filtro.simbolo || p.ativo.simbolo === filtro.simbolo) && (!filtro.fonte || p.fonte === filtro.fonte) && (!filtro.agente || p.agente.k === filtro.agente) && (!filtro.estado || p.estado === filtro.estado))),
       aoMudar(fn) { ouvintes.add(fn); return () => ouvintes.delete(fn); }
     };
     return mesa;
@@ -340,7 +365,7 @@
   /* ------------------------------------------------------------ formatos */
   const SIMBOLO_MOEDA = { BRL: 'R$', USD: 'US$', EUR: '€', USDT: 'USDT', USDC: 'USDC', BTC: '₿' };
   function formatarValor(v, moeda, opc) {
-    const s = SIMBOLO_MOEDA[moeda] || moeda || '', abs = Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const s = SIMBOLO_MOEDA[moeda] || moeda || '', x = Math.abs(v), abs = x.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: x > 0 && x < 0.01 ? 8 : 2 });
     const sinal = opc && opc.semSinal ? '' : v > 0 ? '+' : v < 0 ? '−' : '';
     return sinal + s + ' ' + abs;
   }
@@ -591,7 +616,7 @@
     normalizarCandles, lerCSV,
     definirAtivo, noTick,
     definirFonte, registrarFonte, fonte, fontes, fonteDeLista,
-    abrirPosicao, criarMesa,
+    abrirPosicao, criarMesa, CUSTO_PCT, nocional, custoDe, dinheiro,
     formatarValor, formatarPreco, desenharPosicao, controlarPosicao
   });
 });

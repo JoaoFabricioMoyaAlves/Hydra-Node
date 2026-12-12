@@ -1,0 +1,14 @@
+{
+  "hidra": 1,
+  "id": "modelo-fonte",
+  "nome": "Modelo Fonte",
+  "versao": "1.0.0",
+  "autor": "Seu nome",
+  "categoria": "pesquisa",
+  "cor": "#ffd27a",
+  "funcao": "Exemplo: fornece cotações",
+  "descricao": "Exemplo para copiar. Fornece o preço diário do dólar e do euro, dos dados abertos do Banco Central, para gráficos e outros agentes.",
+  "execucao": { "tipo": "js", "entrada": "agente.js" },
+  "permissoes": { "internet": ["api.bcb.gov.br"] },
+  "habitat": { "nome": "Casa de Câmbio" }
+}

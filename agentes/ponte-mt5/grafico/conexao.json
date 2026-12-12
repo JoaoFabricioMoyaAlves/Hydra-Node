@@ -1,0 +1,11 @@
+{
+  "conexao": "codigo",
+  "fonte": { "id": "mt5", "nome": "MetaTrader 5" },
+  "busca": "codigo",
+  "ativos": [
+    { "simbolo": "WIN$N", "nome": "Mini Índice", "tick": 5, "valorTick": 1, "moeda": "BRL", "unidade": "contratos" },
+    { "simbolo": "WDO$N", "nome": "Mini Dólar", "tick": 0.5, "valorTick": 5, "moeda": "BRL", "unidade": "contratos" },
+    { "simbolo": "PETR4", "nome": "Petrobras PN", "tick": 0.01, "valorTick": 0.01, "moeda": "BRL", "unidade": "ações" },
+    { "simbolo": "VALE3", "nome": "Vale ON", "tick": 0.01, "valorTick": 0.01, "moeda": "BRL", "unidade": "ações" }
+  ]
+}

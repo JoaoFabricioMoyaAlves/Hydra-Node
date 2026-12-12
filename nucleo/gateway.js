@@ -31,7 +31,7 @@ function criarGateway({ cofre, filtro, banco, limiteDe, buscar = fetch, endereco
     reservado.set(agente, emUso + RESERVA);
     let texto = '', uso = null; const partes = [];
     try {
-      const corpo = { model: modelo || 'openrouter/auto', messages: filtro.limparTudo(mensagens), stream: true, max_tokens: maximo, usage: { include: true } };
+      const corpo = { model: modelo || 'openrouter/auto', messages: mensagens.map(m => (m.role === 'tool' ? { ...m, content: filtro.limparDados(m.content) } : filtro.limparTudo(m))), stream: true, max_tokens: maximo, usage: { include: true } };
       if (ferramentas && ferramentas.length) corpo.tools = ferramentas.map(f => ({ type: 'function', function: { name: f.nome, description: f.descricao, parameters: f.parametros || { type: 'object', properties: {} } } }));
       const tempo = AbortSignal.timeout(120e3);
       let r;

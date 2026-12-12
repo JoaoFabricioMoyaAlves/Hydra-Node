@@ -73,7 +73,7 @@ button:disabled{opacity:.45;cursor:default}
   <div class="ctl">
     <div class="seg" role="group" aria-label="Modo"><button id="bExp" aria-pressed="true">Explorar</button><button id="bEd" aria-pressed="false">Editar</button></div>
     <button id="bInst" class="pri">+ Instalar agente</button>
-    <label class="arq">Carregar personagens .vrm<input id="fVrm" type="file" accept=".vrm" multiple></label>
+    <label class="arq" id="lVrm">Carregar personagens .vrm<input id="fVrm" type="file" accept=".vrm" multiple></label>
     <label class="arq">Qualidade<select id="qual" aria-label="Qualidade gráfica"><option value="baixa">Leve</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
     <button id="bGir" hidden>Girar habitat</button>
     <button id="bReset">Recomeçar</button>
@@ -262,7 +262,7 @@ function criarAg(h){const c=CAT[h.k],g=new THREE.Group(),bo=new THREE.Group();g.
  const aura=new THREE.Mesh(new THREE.RingGeometry(.27,.33,32),new THREE.MeshBasicMaterial({color:c.cor,transparent:true,opacity:.75}));aura.rotation.x=-Math.PI/2;aura.position.y=.015;g.add(aura);
  S.add(g);const tag=document.createElement('div');tag.className='tag';tag.style.setProperty('--c',c.css);const b=document.createElement('b');b.textContent=c.agente;const tx=document.createElement('span');tag.append(b,tx);tags.appendChild(tag);
  const a={k:h.k,h,em:h,g,bo,tag,tx,loc:interior(h),est:'dentro',t:1+Math.random()*3,wp:[],y:.22,alvoY:.22,fase:Math.random()*9,tarefa:pick(TAREFAS[h.k]),vrm:null,passo:0,peso:0,pisca:2+Math.random()*3,rosto:{}};
- g.position.copy(h.g.position).add(a.loc);ags.push(a);atribuir();}
+ g.position.copy(h.g.position).add(a.loc);ags.push(a);vestirDe(a).then(atribuir);}
 
 function planejar(a,ini){const pd=porta(a.dest),rota=astar(bloq(),ini[0],ini[1],pd[0],pd[1]),wp=[];
  if(rota)rota.slice(1).forEach(c=>wp.push({p:cw(c)}));else wp.push({p:cw(pd)});a.ultLoc=interior(a.dest);wp.push({h:a.dest,loc:a.ultLoc});return wp;}
@@ -286,11 +286,21 @@ function replanejar(){const bl=bloq();ags.forEach(a=>{if(a.est!=='andando'||a.de
  if(bl[c[1]*G+c[0]]){const[W,D]=dims(a.em);if(dentro(c,a.em.gx,a.em.gz,W,D)){const ps=porta(a.em);a.wp=[{p:cw(ps)},...planejar(a,ps)];return;}c=livrePerto(bl,c);a.g.position.x=c[0]+.5-HALF;a.g.position.z=c[1]+.5-HALF;}
  a.wp=planejar(a,c);});}
 
-/* ---- Personagens VRM ---- */
+/* ---- Personagens VRM ----
+   Cada personagem é do seu agente: a escolha feita na ficha dele, depois o que veio no pacote (programa instalado), depois o holograma. */
+const guardado=k=>new Promise(res=>{const nada=()=>res(null);try{const r=indexedDB.open('hidra-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('vrm');r.onerror=nada;
+ r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('vrm').objectStore('vrm').get(k);q.onsuccess=()=>{res(q.result||null);db.close();};q.onerror=nada;}catch(e){nada();}};}catch(e){nada();}});
+async function corpoDe(k){const meu=await guardado(k==='ceo'?'ceo':'ag-'+k);if(meu||!P)return meu;
+ if(P().some(a=>a.k===k&&a.pacote)){const r=await fetch('personagem/'+k);if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}
+ if(k==='ceo'){const l=await fetch('vrm/lista.json').then(r=>r.ok?r.json():[],()=>[]);if(l.length)return (await fetch('vrm/'+encodeURIComponent(String(l[0])))).arrayBuffer();}/* o mesmo do palco */
+ return null;}
+let fila=Promise.resolve();/* um por vez, para não travar o mundo */
+const vestirDe=a=>fila=fila.then(async()=>{if(a.vrm||!ags.includes(a))return;try{const b=await corpoDe(a.k);if(b)await vestir(a,b);}catch(e){estado.textContent='Não consegui ler o personagem de '+CAT[a.k].agente+'. Ele aparece como holograma.';}});
+function trocarCorpo(k){const a=ags.find(x=>x.k===k);if(!a)return;fila=fila.then(()=>{if(!a.vrm)return;a.g.remove(a.hold);VRMUtils.deepDispose(a.vrm.scene);a.vrm=a.hold=a.exprs=null;a.bo.visible=true;});vestirDe(a);}
 const loader=new GLTFLoader();loader.register(p=>new VRMLoaderPlugin(p));
 const vrmBufs=[],estado=$('#estado');
 const OSSOS=['hips','spine','chest','neck','head','leftUpperLeg','rightUpperLeg','leftLowerLeg','rightLowerLeg','leftUpperArm','rightUpperArm','leftLowerArm','rightLowerArm'];
-function atribuir(){const lista=[...ags].sort((x,y)=>ORDEM.indexOf(x.k)-ORDEM.indexOf(y.k));
+function atribuir(){if(P)return;/* só na demonstração: os que sobram, por ordem */const lista=[...ags].sort((x,y)=>ORDEM.indexOf(x.k)-ORDEM.indexOf(y.k));
  lista.forEach((a,i)=>{if(!a.vrm&&!a.carregando&&vrmBufs[i])vestir(a,vrmBufs[i]);});}
 async function vestir(a,buf){a.carregando=true;
  try{const gltf=await loader.parseAsync(buf,'');const vrm=gltf.userData.vrm;if(!vrm)throw new Error('sem VRM');
@@ -302,7 +312,7 @@ async function vestir(a,buf){a.carregando=true;
   a.vrm=vrm;a.hold=hold;a.sg=vrm.meta?.metaVersion==='0'?-1:1;a.ossos={};OSSOS.forEach(n=>{a.ossos[n]=vrm.humanoid?.getNormalizedBoneNode(n)||null;});
   const em=vrm.expressionManager;a.exprs=new Set(em?Object.keys(em.expressionMap||{}):[]);
   estado.textContent='Personagem aplicado em '+CAT[a.k].agente+'.';registrar(CAT[a.k].agente,'ganhou um corpo VRM',CAT[a.k].css);}
- catch(e){estado.textContent='Não foi possível ler um dos arquivos .vrm.';}
+ catch(e){estado.textContent=P?'Não consegui ler o personagem de '+CAT[a.k].agente+'. Ele aparece como holograma.':'Não foi possível ler um dos arquivos .vrm.';}
  finally{a.carregando=false;}}
 function expr(a,n,v){if(a.exprs&&a.exprs.has(n))a.vrm.expressionManager.setValue(n,v);}
 function animarVRM(a,dt){const k0=a.sg,rot=(o,x,y,z)=>{if(o)o.rotation.set(x*k0,y,z*k0);},B=a.ossos,andando=a.est==='andando'&&a.vel>0,t=T+a.fase;
@@ -334,7 +344,7 @@ function registrar(nome,txt,css){const d=new Date(),p=n=>String(n).padStart(2,'0
 function salvar(){try{localStorage.setItem(KEY,JSON.stringify(habs.map(h=>({k:h.k,gx:h.gx,gz:h.gz,rot:h.rot}))));}catch(e){}}
 /* inventário: habitats coletados do chão. O agente continua instalado, só fica guardado até o habitat voltar ao mapa */
 const KINV=KEY+'-inv';
-let inv=(()=>{try{const v=JSON.parse(localStorage.getItem(KINV)||'[]');return Array.isArray(v)?[...new Set(v.filter(k=>CAT[k]))]:[];}catch(e){return [];}})();
+let inv=(()=>{try{const v=JSON.parse(localStorage.getItem(KINV)||'[]');return Array.isArray(v)?[...new Set(v.filter(k=>P||CAT[k]))]:[];}catch(e){return [];}})();
 function salvarInv(){try{localStorage.setItem(KINV,JSON.stringify(inv));}catch(e){}}
 const temK=k=>habs.some(h=>h.k===k)||inv.includes(k);
 /* tarefa real: aparece no registro e, se envolve outro agente, quem trabalha vai até ele */
@@ -354,7 +364,7 @@ function instalarK(k){if(!CAT[k]||temK(k))return;const c=CAT[k],l=lugarLivre({w:
  if(parent!==window)parent.postMessage({hidra:'instalado',k},location.origin);}
 bInst.onclick=()=>{if(P){parent.postMessage({hidra:'verAgentes'},location.origin);return;}const k=ORDEM.find(k=>!temK(k));if(!k)return;if(parent!==window)parent.postMessage({hidra:'pedir',k},location.origin);else instalarK(k);};
 const FILA='hidra-fila';function filaPendente(){if(P)return;try{const f=JSON.parse(localStorage.getItem(FILA)||'[]');localStorage.removeItem(FILA);if(Array.isArray(f))f.forEach(instalarK);}catch(e){}}
-addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(P){if(d&&d.hidra==='agentes')sincronizarN();else if(d&&d.hidra==='tarefa')tarefaReal(d);return;}if(d&&d.hidra==='instalar')instalarK(d.k);});
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(d&&d.hidra==='personagem'){trocarCorpo(d.k);return;}if(P){if(d&&d.hidra==='agentes')sincronizarN();else if(d&&d.hidra==='tarefa')tarefaReal(d);return;}if(d&&d.hidra==='instalar')instalarK(d.k);});
 /* todo agente instalado no app ganha um habitat: lê a lista do app ao abrir o mundo e sempre que ela muda (outra aba ou a tela de Agentes) */
 const APP='hidra-app-v1';
 function instaladosApp(){try{const s=JSON.parse(localStorage.getItem(APP)||'null');return s&&Array.isArray(s.inst)?s.inst:[];}catch(e){return [];}}
@@ -406,7 +416,7 @@ function desenharInv(){const ul=$('#invLista');ul.replaceChildren();$('#invQt').
   b.onclick=()=>{if(colocando&&colocando.k===k)cancelarColocar();else iniciarColocar(k);};li.appendChild(b);ul.appendChild(li);});}
 function iniciarColocar(k){const c=CAT[k];fecharBalao();if(modo!=='editar')setModo('editar');sel=null;marca();
  colocando={k,w:c.w,d:c.d,rot:0,c:celDe(cam.alvo),ok:false};atualizarFant();desenharInv();
- $('#ajuda').innerHTML='<b>Clique no chão</b> para colocar: '+c.nome+' · <b>R</b> gira · <b>Esc</b> cancela';estado.textContent='Escolha onde colocar: '+c.nome+'.';}
+ const B=t=>Object.assign(document.createElement('b'),{textContent:t});$('#ajuda').replaceChildren(B('Clique no chão'),' para colocar: '+c.nome+' · ',B('R'),' gira · ',B('Esc'),' cancela');/* o nome vem do agente: só como texto */estado.textContent='Escolha onde colocar: '+c.nome+'.';}
 function cancelarColocar(){if(!colocando)return;colocando=null;fant.visible=fantPorta.visible=false;$('#ajuda').innerHTML=AJ[modo];estado.textContent='';desenharInv();}
 function atualizarFant(){const t=colocando;if(!t||!t.c)return;const[W,D]=dims(t,t.rot),gx=t.c[0]-(W>>1),gz=t.c[1]-(D>>1);t.gx=gx;t.gz=gz;t.ok=valido(t,gx,gz,t.rot);
  const cor=t.ok?CAT[t.k].cor:0xff4a4a;fant.material.color.set(cor);fant.scale.set(W,D,1);fant.position.x=gx+W/2-HALF;fant.position.z=gz+D/2-HALF;fant.visible=true;
@@ -461,8 +471,8 @@ function temaMundo(t){const p=new THREE.Color(t.pri);ceu.color.copy(p).multiplyS
  for(let i=0;i<a.count;i++){const c=Math.abs(o[i*3]-centro.r)<.01&&Math.abs(o[i*3+2]-centro.b)<.01?c1:c2;a.setXYZ(i,c.r,c.g,c.b);}a.needsUpdate=true;marca();}
 temaMundo(HidraTema.atual());addEventListener('hidra:tema',e=>temaMundo(e.detail));
 let q0='media';try{q0=localStorage.getItem(KEY+'-q')||'media';}catch(e){}setQual(q0);
-if(P){lerAgentes();inv=inv.filter(k=>CAT[k]);document.querySelectorAll('.marca p').forEach(p=>{p.textContent='Mundo dos agentes';});document.querySelectorAll('.nota').forEach(p=>{if(/Agentes de exemplo/.test(p.textContent))p.textContent='Os .vrm abrem só neste computador.';});}
+if(P){lerAgentes();$('#lVrm').hidden=true;inv=inv.filter(k=>CAT[k]);document.querySelectorAll('.marca p').forEach(p=>{p.textContent='Mundo dos agentes';});document.querySelectorAll('.nota').forEach(p=>{if(/Agentes de exemplo/.test(p.textContent))p.textContent='Para trocar um personagem, abra a ficha do agente na tela Agentes.';});}
 tam();montar(carregar(),true);desenharInv();setModo('explorar');registrar('Diretor','a Hidra acordou','#5fd6ff');filaPendente();sincronizar();$('#carga').remove();requestAnimationFrame(quadro);
-vrmLocais();
+if(!P)fila.then(vrmLocais);
 </script>
 </body></html>

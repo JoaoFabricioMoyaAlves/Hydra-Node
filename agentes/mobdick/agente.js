@@ -22,7 +22,7 @@ async function acompanhar(g) {
   const aberta = (await hidra.posicoes()).find(p => p.simbolo === g.simbolo && p.estado === 'aberta');
   if (aberta && aberta.lado === s.lado) return;
   if (aberta) await hidra.mesa({ tipo: 'encerrar', id: aberta.id, motivo: 'cruzamento contrário' });
-  await hidra.mesa({ tipo: 'abrir', simbolo: g.simbolo, lado: s.lado, qtd: g.qtd, stopLoss: s.stopLoss, stopGain: s.stopGain });
+  await hidra.mesa({ tipo: 'abrir', fonte: 'mt5', simbolo: g.simbolo, lado: s.lado, qtd: g.qtd, stopLoss: s.stopLoss, stopGain: s.stopGain });
 }
 hidra.aoIniciar(() => {
   hidra.aCada(60000, async () => {
