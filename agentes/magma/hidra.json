@@ -1,0 +1,10 @@
+{
+  "hidra": 1, "id": "macro", "nome": "Magma", "versao": "1.0.0", "autor": "Projeto Hidra", "categoria": "financeiro", "cor": "#ff9a45",
+  "funcao": "Indicadores do Banco Central",
+  "descricao": "Lê os dados abertos do Banco Central (Selic, IPCA, dólar e desemprego) e registra em NEWs / REG quando sai um número novo.",
+  "execucao": { "tipo": "js", "entrada": "agente.js" },
+  "permissoes": { "internet": ["api.bcb.gov.br"] },
+  "limiteDiario": 0.5, "instrucoes": "instrucoes.md",
+  "ferramentas": [ { "nome": "indicadores", "descricao": "Últimos valores de Selic, IPCA mensal, dólar e desemprego, com a data de cada um." } ],
+  "habitat": { "nome": "Vulcão Macro" }
+}

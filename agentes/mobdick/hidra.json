@@ -1,0 +1,17 @@
+{
+  "hidra": 1, "id": "trade", "nome": "Mobdick", "versao": "1.0.0", "autor": "Projeto Hidra", "categoria": "operacao", "cor": "#3ddc84",
+  "funcao": "Day e swing trade na B3 via MetaTrader 5",
+  "descricao": "Lê os candles da B3 pela Ponte MT5, marca suporte e resistência, registra mudanças de tendência e testa uma estratégia simples com operações simuladas. Nunca envia ordens à corretora.",
+  "execucao": { "tipo": "js", "entrada": "agente.js" },
+  "permissoes": { "mercado": true, "mesa": "simulada" },
+  "limiteDiario": 1, "instrucoes": "instrucoes.md",
+  "graficos": [
+    { "simbolo": "WIN$N", "fonte": "mt5", "tf": "5m", "qtd": 5 },
+    { "simbolo": "PETR4", "fonte": "mt5", "tf": "1D", "qtd": 100 }
+  ],
+  "ferramentas": [
+    { "nome": "analisar", "descricao": "Preço, tendência, IFR, ATR, suporte e resistência de um ativo da B3, calculados sobre candles do MetaTrader 5.", "parametros": { "type": "object", "properties": { "simbolo": { "type": "string", "enum": ["WIN$N", "WDO$N", "PETR4", "VALE3"] }, "tf": { "type": "string", "enum": ["5m", "15m", "1h", "1D"] } }, "required": ["simbolo"] } },
+    { "nome": "minhas_posicoes", "descricao": "As operações simuladas deste agente, abertas e encerradas." }
+  ],
+  "habitat": { "nome": "Sala de Operações" }
+}

@@ -97,7 +97,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 const $=s=>document.querySelector(s);
-const G=40,HALF=G/2,KEY='hidra-mundo-v1';
+const G=40,HALF=G/2,KEY=(()=>{try{return parent!==window&&parent.Hidra&&parent.Hidra.mundo?'hidra-mundo-n1':'hidra-mundo-v1';}catch(e){return 'hidra-mundo-v1';}})();
 const CAT={
  ceo:{nome:'Salão da Hidra',agente:'Diretor',cor:0x5fd6ff,css:'#5fd6ff',w:5,d:5},
  trade:{nome:'Sala de Operações',agente:'Mobdick',cor:0x3ddc84,css:'#3ddc84',w:4,d:3},
@@ -106,6 +106,10 @@ const CAT={
  pesq:{nome:'Observatório',agente:'Lupa',cor:0x8a7dff,css:'#a99eff',w:3,d:3},
  risco:{nome:'Torre de Vigia',agente:'Sentinela',cor:0xff5a4f,css:'#ff7a70',w:3,d:3},
  macro:{nome:'Vulcão Macro',agente:'Magma',cor:0xff8a2a,css:'#ff9a45',w:4,d:4}};
+/* no programa instalado, a lista de agentes e o que cada um faz vêm do núcleo, pela página principal */
+const P=(()=>{try{return parent!==window&&parent.Hidra&&parent.Hidra.mundo||null;}catch(e){return null;}})();
+function lerAgentes(){if(!P)return;const l=P();Object.keys(CAT).forEach(k=>{if(!l.some(a=>a.k===k)&&!habs.some(h=>h.k===k))delete CAT[k];});
+ l.forEach(a=>{const c=CAT[a.k]||(CAT[a.k]={w:3,d:3});c.nome=a.habitat||c.nome||'Habitat '+a.nome;c.agente=a.nome;c.css=a.cor;c.cor=parseInt(a.cor.slice(1),16);TAREFAS[a.k]=[a.tarefa];if(!ORDEM.includes(a.k))ORDEM.push(a.k);});}
 const ORDEM=Object.keys(CAT);
 const INICIAL=[{k:'ceo',gx:17,gz:17,rot:0},{k:'trade',gx:10,gz:18,rot:1},{k:'news',gx:24,gz:16,rot:3}];
 const TAREFAS={ceo:['revisando a equipe','planejando o dia','respondendo você'],trade:['analisando WIN 5m','calculando indicadores','marcando zonas no gráfico'],news:['lendo fontes','registrando evento','classificando notícias'],cripto:['lendo o livro da Binance','medindo liquidez','checando a rede Solana'],pesq:['rodando backtest','comparando estratégias','estudando o histórico'],risco:['vigiando a exposição','medindo o drawdown','conferindo stops'],macro:['lendo a agenda econômica','medindo a volatilidade','acompanhando juros']};
@@ -178,6 +182,8 @@ function velas(tl){const x=tl.cv.getContext('2d'),W=tl.cv.width,H=tl.cv.height;t
  tl.tx.needsUpdate=true;}
 
 const BUILD={
+ /* habitat padrão, para agentes que não têm um desenho próprio */
+ padrao(g,c){tubo(.7,.9,.5,metalM(0x4a5670,.4),0,.47,-.3,g,8);const n=new THREE.Mesh(new THREE.IcosahedronGeometry(.45),M(0x20303c,c.cor,1.2));n.position.set(0,1.45,-.3);g.add(n);return t=>{n.rotation.y=t*.6;n.position.y=1.45+Math.sin(t*1.4)*.08;};},
  ceo(g,c){tubo(1.1,1.3,.45,metalM(0x5a6a88,.35),0,.45,0,g,24);
   const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.5),M(0x9fe9ff,c.cor,1.4));cr.position.y=1.55;g.add(cr);
   const cab=[];for(let i=0;i<7;i++){const a=(40+i*280/6)*Math.PI/180,x=Math.sin(a)*1.95,z=Math.cos(a)*1.95;
@@ -213,7 +219,7 @@ const BUILD={
  macro(g,c,h){const rm=new THREE.MeshStandardMaterial({map:TX.rocha,roughness:.9,emissive:c.cor,emissiveMap:TX.rocha,emissiveIntensity:.25});tubo(.45,1.5,1.8,rm,0,1.12,-.3,g,20);const lava=new THREE.Mesh(new THREE.CircleGeometry(.42,20),M(0,c.cor,2));lava.rotation.x=-Math.PI/2;lava.position.set(0,2.03,-.3);g.add(lava);
   const ps=[];for(let i=0;i<14;i++){const p=bola(.07,M(0,c.cor,2),0,2,-.3,g);p.visible=false;ps.push({m:p,v:new THREE.Vector3(),vida:0});}
   let prox=4;return(t,dt)=>{lava.material.emissiveIntensity=1.6+Math.sin(t*3)*.5;
-   if(t>prox&&h.pronto){prox=t+8+Math.random()*8;registrar(c.agente,'detectou volatilidade em alta',c.css);ps.forEach(p=>{p.m.visible=true;p.m.position.set(0,2.05,-.3);p.v.set((Math.random()-.5)*1.6,2+Math.random()*2,(Math.random()-.5)*1.6);p.vida=1.6;});}
+   if(t>prox&&h.pronto){prox=t+8+Math.random()*8;if(!P)registrar(c.agente,'detectou volatilidade em alta',c.css);ps.forEach(p=>{p.m.visible=true;p.m.position.set(0,2.05,-.3);p.v.set((Math.random()-.5)*1.6,2+Math.random()*2,(Math.random()-.5)*1.6);p.vida=1.6;});}
    ps.forEach(p=>{if(p.vida<=0){p.m.visible=false;return;}p.vida-=dt;p.v.y-=4*dt;p.m.position.addScaledVector(p.v,dt);if(p.m.position.y<.25)p.vida=0;});};}};
 
 const habs=[],ags=[],tags=$('#tags');
@@ -245,7 +251,7 @@ function interior(h){const xr=Math.min(h.w/2-.75,1),z0=h.d/2-1.15,z1=h.d/2-.4;co
 function criarHab(k,gx,gz,rot,nasc){const c=CAT[k],h={k,w:c.w,d:c.d,gx,gz,rot,nasc,pronto:false},g=new THREE.Group();g.userData.hab=h;h.g=g;
  const pt=TX.placa.clone();pt.repeat.set(c.w/1.5,c.d/1.5);pt.needsUpdate=true;
  box(c.w-.15,.22,c.d-.15,new THREE.MeshStandardMaterial({map:pt,roughness:.55,metalness:.45}),0,.11,0,g);box(c.w-.04,.04,c.d-.04,M(0,c.cor,.35),0,.02,0,g);box(1,.05,.12,M(0,c.cor,1.3),0,.23,c.d/2-.14,g);
- h.anim=BUILD[k](g,c,h);const L=new THREE.PointLight(c.cor,0,11,1.4);L.position.set(0,2.9,0);g.add(L);h.luz=L;
+ h.anim=(BUILD[k]||BUILD.padrao)(g,c,h);const L=new THREE.PointLight(c.cor,0,11,1.4);L.position.set(0,2.9,0);g.add(L);h.luz=L;
  g.traverse(o=>{if(o.isMesh&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true;}});
  S.add(g);habs.push(h);colocar(h,gx,gz,rot);
  h.placa=document.createElement('div');h.placa.className='placa';h.placa.style.setProperty('--c',c.css);h.placa.textContent=c.nome;h.placa.style.display='none';tags.appendChild(h.placa);
@@ -264,8 +270,8 @@ function partir(a,d,txt){a.tarefa=txt;a.dest=d;a.est='andando';const ps=porta(a.
 function decidir(a){const c=CAT[a.k];
  if(a.em!==a.h){partir(a,a.h,'voltando para casa');return;}
  const outros=habs.filter(h=>h!==a.em&&h.pronto);
- if(outros.length&&Math.random()<.4){const d=pick(outros);partir(a,d,VISITA[d.k]);registrar(c.agente,a.tarefa,c.css);return;}
- a.tarefa=pick(TAREFAS[a.k]);if(Math.random()<.5)registrar(c.agente,a.tarefa,c.css);
+ if(!P&&outros.length&&Math.random()<.4){const d=pick(outros);partir(a,d,VISITA[d.k]);registrar(c.agente,a.tarefa,c.css);return;}
+ a.tarefa=pick(TAREFAS[a.k]);if(!P&&Math.random()<.5)registrar(c.agente,a.tarefa,c.css);
  a.dest=a.em;a.ultLoc=interior(a.em);a.est='andando';a.wp=[{h:a.em,loc:a.ultLoc}];}
 function chegou(a){a.est='dentro';a.em=a.dest;a.loc=a.ultLoc;a.t=3+Math.random()*4;
  if(a.em!==a.h)a.tarefa='conversando com '+CAT[a.em.k].agente;else if(a.tarefa==='voltando para casa')a.tarefa=pick(TAREFAS[a.k]);}
@@ -331,24 +337,29 @@ const KINV=KEY+'-inv';
 let inv=(()=>{try{const v=JSON.parse(localStorage.getItem(KINV)||'[]');return Array.isArray(v)?[...new Set(v.filter(k=>CAT[k]))]:[];}catch(e){return [];}})();
 function salvarInv(){try{localStorage.setItem(KINV,JSON.stringify(inv));}catch(e){}}
 const temK=k=>habs.some(h=>h.k===k)||inv.includes(k);
+/* tarefa real: aparece no registro e, se envolve outro agente, quem trabalha vai até ele */
+function tarefaReal(d){const a=ags.find(x=>x.k===d.k),c=CAT[d.k];if(!c||!d.texto)return;const nova=!TAREFAS[d.k]||TAREFAS[d.k][0]!==d.texto;TAREFAS[d.k]=[d.texto];if(nova)registrar(c.agente,d.texto,c.css);if(!a)return;a.tarefa=d.texto;
+ const h=d.com&&habs.find(x=>x.k===d.com&&x.pronto);if(h&&h!==a.em&&a.est==='dentro')partir(a,h,d.texto);}
+function sincronizarN(){lerAgentes();const l=P().map(a=>a.k);l.forEach(k=>{if(!temK(k))instalarK(k);});const tira=habs.filter(h=>!l.includes(h.k));tira.forEach(coletar);const n=inv.length;inv=inv.filter(k=>l.includes(k));if(inv.length!==n||tira.length){salvarInv();desenharInv();}
+ if(tira.length)lerAgentes();P().forEach(t=>{const a=ags.find(x=>x.k===t.k);if(a&&a.est==='dentro')a.tarefa=t.tarefa;});}
 function carregar(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v)&&(v.length||inv.length))return v;}catch(e){}return INICIAL;}
 function montar(lista,anim){const vistos=new Set();lista.forEach(i=>{if(!CAT[i.k]||vistos.has(i.k)||inv.includes(i.k))return;const r=[0,1,2,3].includes(i.rot)?i.rot:0;
  const tmp={w:CAT[i.k].w,d:CAT[i.k].d};if(!Number.isInteger(i.gx)||!Number.isInteger(i.gz)||!valido(tmp,i.gx,i.gz,r))return;vistos.add(i.k);criarHab(i.k,i.gx,i.gz,r,anim?performance.now()+vistos.size*350:0);});atualizarInst();}
 function limpar(){habs.forEach(h=>{S.remove(h.g);h.placa.remove();});ags.forEach(a=>{S.remove(a.g);a.tag.remove();if(a.vrm)VRMUtils.deepDispose(a.vrm.scene);});habs.length=0;ags.length=0;sel=null;marca();}
 function lugarLivre(h){const cx=HALF-(h.w>>1),cz=HALF-(h.d>>1);for(let f=1;f>=0;f--)for(let r=0;r<HALF;r++)for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;if(valido(h,cx+dx,cz+dz,0,f))return[cx+dx,cz+dz];}return null;}
 const bInst=$('#bInst');
-function atualizarInst(){const falta=ORDEM.find(k=>!temK(k));bInst.disabled=!falta;bInst.textContent=falta?'+ Instalar '+CAT[falta].agente:'Todos instalados';}
+function atualizarInst(){if(P){bInst.disabled=false;bInst.textContent='+ Agentes';return;}const falta=ORDEM.find(k=>!temK(k));bInst.disabled=!falta;bInst.textContent=falta?'+ Instalar '+CAT[falta].agente:'Todos instalados';}
 function instalarK(k){if(!CAT[k]||temK(k))return;const c=CAT[k],l=lugarLivre({w:c.w,d:c.d});if(!l){registrar('Hidra','sem espaço livre no mapa','#8f9aab');return;}
  const h=criarHab(k,l[0],l[1],0,performance.now());registrar(c.agente,'chegou · '+c.nome+' acendeu',c.css);cam.alvo.copy(h.g.position);salvar();atualizarInst();replanejar();
  if(parent!==window)parent.postMessage({hidra:'instalado',k},location.origin);}
-bInst.onclick=()=>{const k=ORDEM.find(k=>!temK(k));if(!k)return;if(parent!==window)parent.postMessage({hidra:'pedir',k},location.origin);else instalarK(k);};
-const FILA='hidra-fila';function filaPendente(){try{const f=JSON.parse(localStorage.getItem(FILA)||'[]');localStorage.removeItem(FILA);if(Array.isArray(f))f.forEach(instalarK);}catch(e){}}
-addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(d&&d.hidra==='instalar')instalarK(d.k);});
+bInst.onclick=()=>{if(P){parent.postMessage({hidra:'verAgentes'},location.origin);return;}const k=ORDEM.find(k=>!temK(k));if(!k)return;if(parent!==window)parent.postMessage({hidra:'pedir',k},location.origin);else instalarK(k);};
+const FILA='hidra-fila';function filaPendente(){if(P)return;try{const f=JSON.parse(localStorage.getItem(FILA)||'[]');localStorage.removeItem(FILA);if(Array.isArray(f))f.forEach(instalarK);}catch(e){}}
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(P){if(d&&d.hidra==='agentes')sincronizarN();else if(d&&d.hidra==='tarefa')tarefaReal(d);return;}if(d&&d.hidra==='instalar')instalarK(d.k);});
 /* todo agente instalado no app ganha um habitat: lê a lista do app ao abrir o mundo e sempre que ela muda (outra aba ou a tela de Agentes) */
 const APP='hidra-app-v1';
 function instaladosApp(){try{const s=JSON.parse(localStorage.getItem(APP)||'null');return s&&Array.isArray(s.inst)?s.inst:[];}catch(e){return [];}}
-function sincronizar(){instaladosApp().forEach(k=>{if(CAT[k]&&!temK(k))instalarK(k);});}
-addEventListener('storage',e=>{if(e.key===APP||e.key===FILA){filaPendente();sincronizar();}});
+function sincronizar(){if(P){sincronizarN();return;}instaladosApp().forEach(k=>{if(CAT[k]&&!temK(k))instalarK(k);});}
+addEventListener('storage',e=>{if(!P&&(e.key===APP||e.key===FILA)){filaPendente();sincronizar();}});
 if(parent!==window)document.body.classList.add('emb');
 $('#bReset').onclick=()=>{try{localStorage.removeItem(KEY);}catch(e){}cancelarColocar();fecharBalao();inv=[];salvarInv();desenharInv();limpar();itens.length=0;montar(INICIAL,true);registrar('Diretor','a Hidra acordou','#5fd6ff');cam.alvo.set(0,0,0);sincronizar();};
 
@@ -450,6 +461,7 @@ function temaMundo(t){const p=new THREE.Color(t.pri);ceu.color.copy(p).multiplyS
  for(let i=0;i<a.count;i++){const c=Math.abs(o[i*3]-centro.r)<.01&&Math.abs(o[i*3+2]-centro.b)<.01?c1:c2;a.setXYZ(i,c.r,c.g,c.b);}a.needsUpdate=true;marca();}
 temaMundo(HidraTema.atual());addEventListener('hidra:tema',e=>temaMundo(e.detail));
 let q0='media';try{q0=localStorage.getItem(KEY+'-q')||'media';}catch(e){}setQual(q0);
+if(P){lerAgentes();inv=inv.filter(k=>CAT[k]);document.querySelectorAll('.marca p').forEach(p=>{p.textContent='Mundo dos agentes';});document.querySelectorAll('.nota').forEach(p=>{if(/Agentes de exemplo/.test(p.textContent))p.textContent='Os .vrm abrem só neste computador.';});}
 tam();montar(carregar(),true);desenharInv();setModo('explorar');registrar('Diretor','a Hidra acordou','#5fd6ff');filaPendente();sincronizar();$('#carga').remove();requestAnimationFrame(quadro);
 vrmLocais();
 </script>

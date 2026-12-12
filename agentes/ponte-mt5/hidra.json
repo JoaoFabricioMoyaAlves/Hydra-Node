@@ -1,0 +1,15 @@
+{
+  "hidra": 1, "id": "mt5", "nome": "Ponte MT5", "versao": "0.1.0", "autor": "Projeto Hidra", "categoria": "financeiro", "cor": "#6fb7ff",
+  "funcao": "Cotações do seu MetaTrader 5",
+  "descricao": "Entrega à base os candles do MetaTrader 5 aberto neste computador. Só chama funções de leitura: não pede senha e não envia ordens. Precisa do Python e do pacote MetaTrader5 instalados.",
+  "execucao": { "tipo": "programa", "comando": "python", "entrada": "ponte.py" },
+  "fonte": { "id": "mt5", "nome": "MetaTrader 5" },
+  "ativos": [
+    { "simbolo": "WIN$N", "nome": "Mini Índice", "tick": 5, "valorTick": 1, "moeda": "BRL", "unidade": "contratos" },
+    { "simbolo": "WDO$N", "nome": "Mini Dólar", "tick": 0.5, "valorTick": 5, "moeda": "BRL", "unidade": "contratos" },
+    { "simbolo": "PETR4", "nome": "Petrobras PN", "tick": 0.01, "valorTick": 0.01, "moeda": "BRL", "unidade": "ações" },
+    { "simbolo": "VALE3", "nome": "Vale ON", "tick": 0.01, "valorTick": 0.01, "moeda": "BRL", "unidade": "ações" }
+  ],
+  "ferramentas": [ { "nome": "situacao", "descricao": "Diz se o MetaTrader 5 está aberto e conectado e se a conta é demo." } ],
+  "habitat": { "nome": "Cabine de Dados" }
+}

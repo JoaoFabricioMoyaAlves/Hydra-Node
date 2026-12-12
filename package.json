@@ -1,7 +1,7 @@
 {
   "name": "hidra",
   "productName": "Hidra",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Hidra: plataforma open source de agentes de IA. Criado por João Fabrício Moya Alves, Pacaembu - SP, Brasil.",
   "author": {
     "name": "João Fabrício Moya Alves",
@@ -16,6 +16,7 @@
   "main": "electron/main.js",
   "scripts": {
     "start": "node electron/vendor.js && electron .",
+    "test": "node --test testes/*.test.js",
     "prebuild": "node electron/build-info.js && node electron/vendor.js",
     "build": "electron-builder --win --publish never",
     "release": "node electron/build-info.js && node electron/vendor.js && electron-builder --win --publish always"
@@ -41,6 +42,8 @@
     "files": [
       "electron/**/*",
       "app/**/*",
+      "nucleo/**/*",
+      "agentes/**/*",
       "vendor/**/*",
       "LICENSE",
       "AUTORIA.md",
@@ -49,6 +52,9 @@
       "!app/**/*.vrma",
       "!app/**/*.fbx",
       "!app/**/*.glb"
+    ],
+    "asarUnpack": [
+      "agentes/**/*"
     ],
     "win": {
       "target": [
