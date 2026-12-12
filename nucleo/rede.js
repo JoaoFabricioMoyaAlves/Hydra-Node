@@ -17,7 +17,8 @@ function enderecoPrivado(ip) {
 
 function criarRede({ cofre, filtro, buscar = fetch, resolver = h => dns.lookup(h, { all: true }), porMinuto = 120 }) {
   const uso = new Map();
-  async function pedir(id, manifesto, p) {
+  /** livre: só o Diretor, para ler uma página pública a pedido do usuário. Vale qualquer domínio, mas nunca com variáveis do cofre. */
+  async function pedir(id, manifesto, p, { livre = false } = {}) {
     const perm = manifesto.permissoes || {}, dominios = perm.internet || [];
     const agora = Date.now(), ult = (uso.get(id) || []).filter(t => agora - t < 60e3);
     if (ult.length >= porMinuto) throw new Error('Muitos pedidos de internet por minuto.');
@@ -28,7 +29,7 @@ function criarRede({ cofre, filtro, buscar = fetch, resolver = h => dns.lookup(h
     let url = new URL(p.url);
     for (let salto = 0; salto < 4; salto++) {
       if (url.protocol !== 'https:' || url.port || url.username || url.password) throw new Error('Só endereços https comuns são aceitos.');
-      if (!dominios.includes(url.hostname)) throw new Error('O domínio ' + url.hostname + ' não está entre os aprovados para este agente.');
+      if (!livre && !dominios.includes(url.hostname)) throw new Error('O domínio ' + url.hostname + ' não está entre os aprovados para este agente.');
       const ips = await resolver(url.hostname);
       if (!ips.length || ips.some(i => enderecoPrivado(i.address))) throw new Error('O domínio ' + url.hostname + ' aponta para um endereço interno.');
       /* variáveis do cofre: a base troca {{NOME}} pelo valor só no cabeçalho ou depois do "?", e só para o domínio declarado */
@@ -60,7 +61,7 @@ function criarRede({ cofre, filtro, buscar = fetch, resolver = h => dns.lookup(h
       }
       const partes = []; let n = 0;
       if (r.body) for await (const b of r.body) { n += b.length; if (n > MAXIMO) throw new Error('A resposta passou de 3 MB.'); partes.push(b); }
-      return { status: r.status, texto: filtro.limparDados(Buffer.concat(partes).toString('utf8'), (perm.cofre || []).map(c => c.nome)) };
+      return { status: r.status, ...(livre ? { tipo: r.headers.get('content-type') || '', url: String(url) } : {}), texto: filtro.limparDados(Buffer.concat(partes).toString('utf8'), (perm.cofre || []).map(c => c.nome)) };
     }
     throw new Error('Redirecionamentos demais.');
   }

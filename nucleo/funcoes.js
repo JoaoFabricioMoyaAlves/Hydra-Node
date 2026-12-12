@@ -28,9 +28,9 @@ function criarFuncoes({ agentes, banco, rede, gateway, filtro, registrar, precoD
   /* ---------- gráfico ---------- */
   const doc = (a, f) => a.conexoes && a.conexoes[f];
   const pelaBase = (a, campo) => { const g = doc(a, 'grafico'); return g && C.obj(g[campo]) ? g : null; };
-  async function candles(a, { simbolo, tf, n }) {
-    const g = pelaBase(a, 'candles'); if (!g) return agentes.chamar(a.id, 'candles', { simbolo, tf, n }, 30e3);
-    exigeLigado(a); const como = C.comoPedir(g, tf), p = g.candles, quantos = Math.min(p.maximo || 1000, n * como.vezes), ms = HG.msDoTempo(como.tf), agora = Date.now();
+  async function candles(a, p) { if (!pelaBase(a, 'candles')) return agentes.chamar(a.id, 'candles', { simbolo: p.simbolo, tf: p.tf, n: p.n }, 30e3); exigeLigado(a); return candlesDoDocumento(a, p); }
+  async function candlesDoDocumento(a, { simbolo, tf, n }) {
+    const g = pelaBase(a, 'candles'), como = C.comoPedir(g, tf), p = g.candles, quantos = Math.min(p.maximo || 1000, n * como.vezes), ms = HG.msDoTempo(como.tf), agora = Date.now();
     const l = C.lerCandles(p, await json(a, p, { simbolo: g.codigos && Object.hasOwn(g.codigos, simbolo) ? g.codigos[simbolo] : simbolo, tf: g.tempos[como.tf], n: quantos, de: agora - quantos * ms * (p.folga || 1) - ms, ate: agora }));
     return (como.vezes > 1 ? C.juntar(l, tf) : l).slice(-n);
   }
@@ -97,6 +97,26 @@ function criarFuncoes({ agentes, banco, rede, gateway, filtro, registrar, precoD
     banco.guardarCarteira(a.id, { nome: d.nome, moeda: d.moeda, saldos: (saldos || []).slice(0, 200), temSaldos: !!saldos }, movimentos.sort((x, y) => x.t - y.t).slice(-5000));
   }
 
+  /**
+   * Faz de verdade os pedidos dos documentos, sem registrar nada, para o Diretor saber se a pasta funciona. Pode rodar antes da
+   * aprovação porque são só leituras públicas: um pedido que usa uma variável do cofre fica de fora até o usuário aprovar.
+   */
+  async function testar(a) {
+    const r = [], aprovado = agentes.aprovado(a.id), curto = e => filtro.limpar(String(e.message || e)).slice(0, 300);
+    const um = async (o, p, f) => { const v = C.variaveisDe(p); if (v.length && !aprovado) return r.push({ o, ok: null, motivo: 'usa ' + v.join(', ') + ': só dá para testar depois da aprovação e da credencial.' }); try { r.push({ o, ...(await f()) }); } catch (e) { r.push({ o, ok: false, erro: curto(e) }); } };
+    const g = pelaBase(a, 'candles'), n = doc(a, 'noticias'), c = doc(a, 'carteira');
+    if (g) for (const x of [...(a.manifesto.graficos || []), ...(a.manifesto.ativos || []).map(i => ({ simbolo: i.simbolo, tf: a.manifesto.fonte.tempos[0] }))].filter((x, i, l) => l.findIndex(y => y.simbolo === x.simbolo) === i).slice(0, 4))
+      await um('gráfico ' + x.simbolo + ' ' + x.tf, g.candles, async () => { const l = HG.normalizarCandles(await candlesDoDocumento(a, { simbolo: x.simbolo, tf: x.tf, n: 50 }), { tf: x.tf }).candles, u = l[l.length - 1]; return u ? { ok: true, candles: l.length, ultimo: { quando: new Date(u.t).toISOString(), fechamento: u.c } } : { ok: false, erro: 'a resposta veio sem nenhum candle' }; });
+    if (n && n.conexao === 'api') for (const f of n.fontes) await um('notícias ' + f.nome, f, async () => { const l = C.lerNoticias(f, await pedir(a, f, { agora: Date.now(), de: Date.now() - VALE })); return l.length ? { ok: true, noticias: l.length, exemplos: l.slice(0, 3).map(x => x.titulo.slice(0, 120)) } : { ok: false, erro: 'a resposta veio sem nenhuma notícia' }; });
+    if (c && c.conexao === 'api') {
+      if (c.saldos) await um('carteira, saldos', c.saldos, async () => ({ ok: true, saldos: C.lerSaldos(c.saldos, await json(a, c.saldos, { agora: Date.now() })).length }));
+      for (const [i, m] of c.movimentos.entries()) await um('carteira, movimentos ' + (i + 1), m, async () => ({ ok: true, movimentos: C.lerMovimentos(m, await json(a, m, { agora: Date.now(), de: Date.now() - 30 * 864e5 })).length }));
+    }
+    if (a.manifesto.execucao.tipo !== 'base') r.push({ o: 'código', ok: null, motivo: aprovado ? 'veja o estado e o diagnóstico em ver_agente.' : 'o código do agente só roda depois da aprovação.' });
+    if (!r.length) r.push({ o: 'documentos', ok: null, motivo: 'a pasta não tem nenhum pedido para testar.' });
+    return r;
+  }
+
   /* ---------- relógio ---------- */
   const TAREFAS = { noticias: { rodar: noticias, fazendo: 'lendo as notícias', pronto: 'acompanhando as notícias' }, carteira: { rodar: carteira, fazendo: 'atualizando a carteira', pronto: 'acompanhando a carteira' } };
   async function rodar(a, f) {
@@ -117,6 +137,6 @@ function criarFuncoes({ agentes, banco, rede, gateway, filtro, registrar, precoD
     }
     return Promise.all(l);
   }
-  return { candles, procurar, volta, situacao: (id, f) => { const x = agenda.get(id + '|' + f); return x ? { em: x.em, erro: x.erro, indo: !!x.indo } : { em: 0, erro: '', indo: false }; } };
+  return { candles, procurar, testar, volta, situacao: (id, f) => { const x = agenda.get(id + '|' + f); return x ? { em: x.em, erro: x.erro, indo: !!x.indo } : { em: 0, erro: '', indo: false }; } };
 }
 module.exports = { criarFuncoes };

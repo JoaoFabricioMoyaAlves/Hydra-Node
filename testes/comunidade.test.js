@@ -1,7 +1,7 @@
 'use strict';
 /* Personagem no pacote, diagnóstico, modelos, instalação por .zip e remoção. */
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'), zlib = require('node:zlib');
-const { montar, manifesto, pastaNova, protetor, RAIZ, dorme, ate } = require('./apoio.js');
+const { doModelo, montar, manifesto, pastaNova, protetor, RAIZ, dorme, ate } = require('./apoio.js');
 
 /* ---------- L3 ---------- */
 /** glTF binário mínimo com a extensão de VRM; recheio: bytes a mais no fim. */
@@ -56,15 +56,15 @@ test('L13: stderr e saída errada de um programa aparecem no diagnóstico, e avi
 });
 
 /* ---------- L12 ---------- */
-test('L12: do zero ao ranking com os dois modelos, criados pelo botão', async () => {
+test('L12: do zero ao ranking com os dois exemplos', async () => {
   const DIA = 864e5, hoje = Math.floor(Date.now() / DIA) * DIA, N = 400;
   /* ondas lentas, uma queda e um salto no último dia fechado: as médias cruzam exatamente ali */
   const preco = i => (i >= N - 2 ? 5.6 : 5 + 0.1 * Math.sin(i / 15) - (i > N - 40 ? (i - N + 40) * 0.005 : 0));
   const rede = async u => { assert.ok(u.startsWith('https://api.bcb.gov.br/')); return new Response(JSON.stringify(Array.from({ length: N }, (_, i) => ({ data: new Date(hoje - (N - 1 - i) * DIA).toISOString().slice(0, 10).split('-').reverse().join('/'), valor: preco(i).toFixed(4) })))); };
   const m = montar({ rede });
   try {
-    await m.n.iniciar(); assert.deepEqual(m.n.estado().modelosAgente.map(x => x.id), ['agente-completo', 'agente-estrategia', 'agente-js', 'agente-python', 'fonte-js']);
-    const f = await m.n.criarAgente({ nome: 'Câmbio do Zé', modelo: 'fonte-js' }), e = await m.n.criarAgente({ nome: 'Câmbio do Zé', modelo: 'agente-estrategia' }); assert.deepEqual([f, e], ['cambio-do-ze', 'cambio-do-ze-2']);
+    await m.n.iniciar(); 
+    const f = (await m.n.montarAgente({ nome: 'Câmbio do Zé', arquivos: doModelo('fonte-js') })).id, e = (await m.n.montarAgente({ nome: 'Câmbio do Zé', arquivos: doModelo('agente-estrategia') })).id; assert.deepEqual([f, e], ['cambio-do-ze', 'cambio-do-ze-2']);
     assert.ok(m.n.estado().agentes.every(a => !a.aprovado && a.estado === 'parado')); assert.ok(fs.existsSync(path.join(m.pasta, e, 'agente.js')));
     await m.aprovar(f); await m.aprovar(e); assert.equal((await m.n.procurarAtivos({ texto: 'euro' })).itens[0].ativo.simbolo, 'EURBRL'); await m.n.adicionarGrafico({ fonte: f, simbolo: 'USDBRL', tf: '1D', agente: e });
     await m.n.pausar(e, true); await m.n.pausar(e, false); const r = await ate(() => { const l = m.n.estado().ranking.filter(x => x.agente === e); return l.length === 2 && l; });
@@ -75,9 +75,9 @@ test('L12: do zero ao ranking com os dois modelos, criados pelo botão', async (
 test('L12: criar nunca sobrescreve, e nomes estranhos viram ids válidos', async () => {
   const m = montar({ agentes: { ocupada: { 'nota.txt': 'minha' } } });
   try {
-    await m.n.iniciar(); assert.equal(await m.n.criarAgente({ nome: 'Ocupada', modelo: 'agente-js' }), 'ocupada-2'); assert.equal(fs.readFileSync(path.join(m.pasta, 'ocupada', 'nota.txt'), 'utf8'), 'minha');
-    assert.equal(await m.n.criarAgente({ nome: '日本 ../..', modelo: 'agente-js' }), 'agente'); assert.notEqual(await m.n.criarAgente({ nome: 'CEO', modelo: 'agente-js' }), 'ceo'); assert.notEqual(await m.n.criarAgente({ nome: 'Con', modelo: 'agente-js' }), 'con');
-    await assert.rejects(m.n.criarAgente({ nome: '', modelo: 'agente-js' })); await assert.rejects(m.n.criarAgente({ nome: 'x y', modelo: '../agentes' }), /Modelo/);
+    await m.n.iniciar(); assert.equal((await m.n.montarAgente({ nome: 'Ocupada', arquivos: doModelo('agente-js') })).id, 'ocupada-2'); assert.equal(fs.readFileSync(path.join(m.pasta, 'ocupada', 'nota.txt'), 'utf8'), 'minha');
+    assert.equal((await m.n.montarAgente({ nome: '日本 ../..', arquivos: doModelo('agente-js') })).id, 'agente'); assert.notEqual((await m.n.montarAgente({ nome: 'CEO', arquivos: doModelo('agente-js') })).id, 'ceo'); assert.notEqual((await m.n.montarAgente({ nome: 'Con', arquivos: doModelo('agente-js') })).id, 'con');
+    await assert.rejects(m.n.montarAgente({ nome: '', arquivos: doModelo('agente-js') }));
   } finally { m.fim(); }
 });
 
@@ -117,6 +117,6 @@ test('L16: um oficial ou uma pasta ligada para fora nunca é removido', async ()
   const m = montar({ oficiais: true, ...comLixeira }), fora = pastaNova(); lixo.length = 0;
   try {
     fs.writeFileSync(path.join(fora, 'hidra.json'), JSON.stringify(manifesto({ id: 'fora' }))); fs.writeFileSync(path.join(fora, 'agente.js'), ''); fs.symlinkSync(fora, path.join(m.pasta, 'fora'), 'junction');
-    await m.n.iniciar(); await assert.rejects(m.n.removerAgente('cripto'), /oficial/); await assert.rejects(m.n.removerAgente('fora')); assert.deepEqual(lixo, []); assert.ok(fs.existsSync(path.join(fora, 'hidra.json')) && fs.existsSync(path.join(RAIZ, 'agentes/neon/hidra.json')));
+    await m.n.iniciar(); await assert.rejects(m.n.removerAgente('cripto'), /sua pasta/); await assert.rejects(m.n.removerAgente('fora')); assert.deepEqual(lixo, []); assert.ok(fs.existsSync(path.join(fora, 'hidra.json')) && fs.existsSync(path.join(RAIZ, 'agentes/neon/hidra.json')));
   } finally { fs.unlinkSync(path.join(m.pasta, 'fora')); assert.ok(fs.existsSync(path.join(fora, 'hidra.json'))); fs.rmSync(fora, { recursive: true }); m.fim(); }
 });

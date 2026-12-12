@@ -293,6 +293,8 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 .ficha .funcs{flex-wrap:wrap;gap:8px;margin:0 0 14px}.ficha .funcs span{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#e3e8ef;margin-right:6px}
 .cred{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;color:#b9c3d0}.cred h3{margin:0 0 4px;font-size:15px;color:#fff}.cred p{margin:0 0 8px}
 .cred form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.cred form>div{flex-basis:100%}.cred input{flex:1 1 160px;min-width:0;min-height:40px;border-radius:10px;border:1px solid var(--lin);background:var(--pan2);color:var(--ink);padding:0 12px}.cred small{display:block;margin-top:2px}
+.bolha.ped{border-left:4px solid #12b97d}.bolha.ped.perigo{border-left-color:#e0a030}.bolha.ped p{margin:4px 0}.bolha.ped pre{margin:8px 0;padding:10px 12px;border-radius:8px;background:#0b1016;color:#e8eef5;font:12.5px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto}.bolha.ped .nota{color:#46525f;font-size:12.5px}.bolha.ped .linha-bt{margin-top:10px;gap:8px}.bolha.ped .linha-bt button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #0b1016;background:transparent;color:#0b1016;font-weight:700;font-size:13px}.bolha.ped .linha-bt .sim{background:#0b1016;color:var(--hid)}.bolha.ped .cred{border:0;margin:0;padding:0;color:#25303b}.bolha.ped .cred h3{display:none}.bolha .passo{display:block;margin-top:6px;font-size:12.5px;color:#46525f}.bolha .passo::before{content:"⚙ "}
+.prontos{margin-top:34px}.prontos h2{margin:0 0 4px;font-size:20px}.prontos ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.prontos li{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--lin);border-left:3px solid var(--c);border-radius:12px;background:var(--pan)}.prontos li p{margin:0;font-size:13.5px;color:var(--mut);flex:1}.prontos li .bt{align-self:flex-start}
 /* carteiras */
 .cart-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:20px}
 .cart-b{display:block;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--lin);border-left:3px solid var(--c);background:var(--pan);color:var(--ink);cursor:pointer;font:inherit}
@@ -503,9 +505,9 @@ const CONV={ceo:[]},cofre=[];let conversa='ceo',msgs=CONV.ceo,ceoEst='pronto',fi
 const EST={pronto:'pronto',ouvindo:'ouvindo…',pensando:'pensando…',falando:'falando'};
 function estado(v){ceoEst=v;$('#ceoEst').textContent=EST[v];$('#miniEst').textContent=EST[v];emit('estado',{v});}
 const ACAO={cart:'Abrir Carteiras',graf:'Abrir Gráficos',news:'Abrir NEWs / REG',agentes:'Abrir Agentes',rank:'Abrir Gain Rank',hab:'Abrir Habitats',cfg:'Abrir Configurações'};
-function comVars(p,txt){txt.split(/(\{\{[A-Z_0-9]+\}\})/).forEach(parte=>{const m=parte.match(/^\{\{([A-Z_0-9]+)\}\}$/);p.append(m?el('span','var',m[1]):parte);});}
+function comVars(p,txt){txt.split(/(\{\{[A-Z_0-9]+\}\})/).forEach(parte=>{const m=parte.match(/^\{\{([A-Z_0-9]+)\}\}$/);if(m)p.append(el('span','var',m[1]));else parte.split(/\*\*([^*\n]+)\*\*/).forEach((t,i)=>p.append(i%2?el('strong',null,t):t));});}
 function bolha(m){const a=el('article','bolha '+m.de);if(m.de==='ceo')a.append(el('b',null,AG[m.quem||'ceo'].nome));const p=el('p');a.append(p);m.p=p;m.a=a;
- if(m.de==='eu'||m.pronto)comVars(p,m.txt);if(m.acao&&m.pronto)botaoAcao(m);return a;}
+ if(m.pedido){pedidoN(m,a);return a;}if(m.de==='eu'||m.pronto)comVars(p,m.txt);if(m.acao&&m.pronto)botaoAcao(m);return a;}
 function botaoAcao(m){if(m.a.querySelector('.ir'))return;const b=el('button','ir',ACAO[m.acao]+' →');b.onclick=()=>ir(m.acao);m.a.append(b);}
 function desenharCols(){for(const [de,col] of [['ceo',$('#colCeo')],['eu',$('#colEu')]]){const ult=msgs.filter(m=>m.de===de).slice(-2);col.replaceChildren(...ult.map((m,i)=>{const a=m.a||bolha(m);a.classList.toggle('velha',i<ult.length-1);return a;}));}}
 function falar(txt,acao,quem=conversa){const lista=CONV[quem];fila=fila.then(()=>new Promise(res=>{const aqui=()=>lista===msgs;if(aqui())estado('pensando');setTimeout(()=>{const m={de:'ceo',quem,txt,acao,pronto:false};lista.push(m);bolha(m);if(aqui()){desenharCols();estado('falando');}
@@ -1023,7 +1025,7 @@ function renderFicha(){const k=ficha,a=AG[k],m=MANIF[k],t=tipoDe(k),inst=instala
   const bc=el('button','bt','Conversar');bc.onclick=()=>{conversar(k);$('#iChat').focus();};bts.append(bc);
   if(k!=='ceo'){const bp=el('button','bt',pausado?'Reativar':'Pausar');bp.onclick=()=>{if(N){bp.disabled=true;N.pausar(k,!pausado).catch(()=>{});return;}st.pausa=pausado?st.pausa.filter(x=>x!==k):[...st.pausa,k];salvar();renderFicha();};bts.append(bp);}}
  else{esq.append(el('p','tarefa',N?(FN[k].motivo?FN[k].motivo:FN[k].conferindo?'Conferindo o personagem 3D deste agente. Leva alguns instantes.':FN[k].mudou?'Os arquivos deste agente mudaram desde a sua aprovação. Ele não roda até você aprovar de novo.':'Ainda não roda: precisa da sua aprovação.'):'Detectado em agentes/'+a.nome.toLowerCase()+'/ · ainda não roda: precisa da sua aprovação.'),ch);const b=el('button','bt pri','Analisar e decidir');if(N&&!FN[k].impressao)b.disabled=true;b.onclick=()=>confianca(k);bts.append(b);}
- esq.append(bts);if(N&&inst)fichaN(esq,bts,k);if(N)removerN(bts,k);if(N&&inst)credenciaisN(esq,k);
+ esq.append(bts);if(N&&inst)fichaN(esq,bts,k);if(N){const b=el('button','bt','Abrir pasta');b.type='button';b.title='agentes/'+(k==='ceo'?'diretor':FN[k].pasta);b.onclick=()=>N.abrirPastaAgentes(k).catch(()=>{});bts.append(b);removerN(bts,k);if(k==='ceo')skillsCeoN(esq);}if(N&&inst)credenciaisN(esq,k);
  /* personagem próprio do agente (.vrm), salvo só neste navegador */
  const pv=el('div','pers'),nomeP=k==='ceo'?(vrmCeo||'nenhum'):(st.vrmAg[k]||(pacote(k)?RUIM.has(k)?'holograma: não consegui ler o .vrm que veio com o agente':'o que veio com o agente':'nenhum (aparece um holograma)'));if(RETRATOS[k]){const im=el('img','retrato');im.src=RETRATOS[k].src;im.alt='Rosto do personagem do '+a.nome;pv.append(im);}pv.append(el('span',null,'Personagem: '),el('b',null,nomeP));
  if(N&&k!=='ceo'&&FN[k].personagem){const p=FN[k].personagem,cr=el('p','nota','Personagem do pacote: de '+p.autor+' · licença: '+p.licenca+' ');if(p.link)cr.append(linkDe(p.link));pv.append(cr);}
@@ -1188,7 +1190,7 @@ const abrirMundo=d=>{const f=$('#t-hab iframe');if(f&&f.contentWindow)f.contentW
 function aplicarFichas(lista,ceo){const vivos=new Set(['ceo',...lista.map(f=>f.id)]);
  Object.keys(AG).forEach(k=>{if(!vivos.has(k)){delete AG[k];delete FN[k];delete MANIF[k];delete DESC[k];delete TIPO_AG[k];}});
  if(ceo)FN.ceo={aprovado:true,estado:'ativo',...ceo};
- MANIF.ceo={ver:NEST.versao||'0.1.0',autor:'Projeto Hidra (oficial)',ass:true,perm:[]};
+ MANIF.ceo={ver:NEST.versao||'0.1.0',autor:'Projeto Hidra (oficial)',ass:true,perm:[['Computador','só com a sua permissão, a cada uso',1],['Internet','lê páginas públicas'],['Cofre','não']]};DESC.ceo='O agente original da Hidra. Conversa com você sobre a sua ideia, monta a pasta do agente, testa e pede a sua aprovação. Coordena a equipe e usa este computador quando você permite. Senhas e chaves ele só conhece pelo nome.';
  lista.forEach(f=>{FN[f.id]=f;AG[f.id]={nome:f.nome,cat:f.funcao,cor:f.cor,tarefa:f.tarefa||(f.estado==='ativo'?'em espera':'parado')};DESC[f.id]=f.descricao;TIPO_AG[f.id]=f.categoria;
   MANIF[f.id]={ver:f.versao,autor:f.autor+(f.oficial?' (oficial)':''),ass:f.oficial,perm:f.fatos};
   if(f.fonte)f.ativos.forEach(a=>{try{ESPEC[idA(f.fonte.id,a.simbolo)]=HG.definirAtivo(a);}catch(e){}});
@@ -1229,7 +1231,7 @@ function meuGraficoN(g){const box=$('#detMeu');box.hidden=!g.gid;if(!g.gid)retur
 function graficosN(l){NEST.graficos=l;grafsN(Object.values(FN).filter(f=>f.graficos));if(det&&!GRAFS.includes(det.g))det=null;if(tela!=='graf')return;
  if(!det){assinaturas();renderGrade();return;}$('#detAg').replaceWith(Object.assign(agTag(det.g.k),{id:'detAg'}));meuGraficoN(det.g);atualizarPalco();redesDet();}
 
-/* ---- janelas: adicionar ativo e criar agente ---- */
+/* ---- janela: adicionar ativo ---- */
 function janelaN(tit,sub){const d=$('#dlgConf'),c=$('#dcCorpo'),h=el('h2',null,tit);h.id='dcTit';c.replaceChildren(h,el('p','sub',sub));const campo=(t,x)=>{const l=el('label','campo',t);l.append(x);return l;};
  const rod=el('div','dlg-rod'),bx=el('button','bt','Cancelar'),ok=el('button','bt pri'),info=el('p','nota');bx.type=ok.type='button';bx.onclick=()=>d.close();info.setAttribute('role','status');rod.append(bx,ok);return {d,c,campo,rod,ok,info};}
 function adicionarN(){const {d,c,campo,rod,ok,info}=janelaN('Adicionar ativo','Procure pelo nome ou pelo código. O preço é real e as operações são simuladas.');
@@ -1246,15 +1248,10 @@ function adicionarN(){const {d,c,campo,rod,ok,info}=janelaN('Adicionar ativo','P
  q.oninput=()=>{clearTimeout(espera);espera=setTimeout(buscar,350);};q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(espera);buscar();}};sf.onchange=buscar;
  ok.onclick=async()=>{ok.disabled=true;try{await N.adicionarGrafico({fonte:esc.fonte,simbolo:esc.ativo.simbolo,tf:st2.value,agente:sa.value});d.close();}catch(e){info.textContent=e.message;ok.disabled=false;}};
  duas.append(campo('Tempo gráfico',st2),campo('Agente que aparece no gráfico',sa));c.append(campo('Ativo',q),campo('Fonte',sf),info,lista,duas,el('p','nota','O agente escolhido recebe este gráfico. Um agente de operação com permissão de mercado pode operar nele, sempre na conta simulada.'),rod);
- if(!fs.length)info.textContent='Nenhuma fonte de cotações aprovada. Aprove o Neon (cripto) ou a Ponte MT5 em Agentes.';d.showModal();q.focus();}
-function criarN(){const {d,c,campo,rod,ok,info}=janelaN('Criar agente','Copia um modelo pronto para a sua pasta de agentes e abre a pasta. Ele só roda depois que você aprovar.');
- const n=el('input'),s=el('select','sel'),ds=el('p','nota'),ms=NEST.modelosAgente||[];n.type='text';n.maxLength=24;n.placeholder='Meu agente';n.autocomplete='off';opcoes(s,ms.map(m=>[m.id,m.nome+(m.tipo==='base'?' · sem código':m.tipo==='js'?' · JavaScript':' · programa')]),ms.some(m=>m.id==='agente-completo')?'agente-completo':undefined);
- const diz=()=>{const m=ms.find(x=>x.id===s.value);ds.textContent=m?m.descricao:'Os modelos não foram encontrados.';};s.onchange=diz;diz();ok.textContent='Criar';
- ok.onclick=async()=>{if(!n.value.trim()){n.focus();info.textContent='Dê um nome ao agente.';return;}ok.disabled=true;try{const id=await N.criarAgente({nome:n.value,modelo:s.value});d.close();await releN();avisoAg('Criado na pasta "'+id+'". Edite os arquivos e aprove quando quiser.');}catch(e){info.textContent=e.message;ok.disabled=false;}};
- n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok.click();}};c.append(campo('Nome',n),campo('Modelo',s),ds,info,rod);d.showModal();n.focus();}
-const releN=async()=>{const r=await N.procurarAgentes();aplicarFichas(r.agentes);$('#agProb').textContent=r.problemas.map(x=>'Pasta '+x.pasta+': '+x.erro).join(' · ');},avisoAg=t=>{$('#agAviso').textContent=t;};
+ if(!fs.length)info.textContent='Nenhum agente fornece cotações ainda. Em Agentes, instale o Neon (cripto) ou a Ponte MT5, ou peça uma fonte ao Diretor.';d.showModal();q.focus();}
+const releN=async()=>{const r=await N.procurarAgentes();NEST=await N.estado();aplicarFichas(r.agentes);prontosN();$('#agProb').textContent=r.problemas.map(x=>'Pasta '+x.pasta+': '+x.erro).join(' · ');},avisoAg=t=>{$('#agAviso').textContent=t;};
 async function instalarN(){avisoAg('Escolha o arquivo .zip do agente.');try{const id=await N.instalarZip();if(!id){avisoAg('');return;}await releN();avisoAg(AG[id].nome+' foi instalado e está parado. Analise e decida antes de ele rodar.');abrirFicha(id);}catch(e){avisoAg(e.message);}}
-function removerN(bts,k){const f=FN[k];if(k==='ceo'||f.oficial)return;const r=el('button','bt','Remover agente');r.type='button';
+function removerN(bts,k){const f=FN[k];if(k==='ceo')return;const r=el('button','bt','Remover agente');r.type='button';
  r.onclick=async()=>{if(!r.dataset.ok){r.dataset.ok='1';r.textContent='Clique de novo: a pasta vai para a Lixeira';r.title='As operações, os registros e as medições continuam guardados.';return;}r.disabled=true;const nome=AG[k].nome;try{await N.removerAgente(k);await releN();avisoAg(nome+' foi para a Lixeira. O histórico dele continua guardado.');}catch(e){r.disabled=false;delete r.dataset.ok;r.textContent='Remover agente';bts.after(el('p','tarefa erro-ag',e.message));}};bts.append(r);}
 /* diagnóstico: o que deu errado no agente, sempre como texto */
 const linkDe=u=>Object.assign(el('a',null,new URL(u).hostname),{href:u,target:'_blank',rel:'noopener noreferrer'}),TIPO_DIAG={erro:'erro',aviso:'aviso',stderr:'saída de erro',queda:'parou',limite:'limite'};let diagAberto=false;
@@ -1302,20 +1299,42 @@ const pedirMesa=m=>(avisoDet('Consultando o preço agora…',30000),N.mesa(m)).t
 /* ---- conversa com a IA ---- */
 const deBanco=(l,k)=>l.map(m=>m.papel==='user'?{de:'eu',txt:m.texto}:{de:'ceo',quem:k,txt:m.texto,pronto:true});
 function avisoN(k,txt,acao){const m={de:'ceo',quem:k,txt,acao,pronto:true};CONV[k].push(m);if(conversa===k){desenharCols();estado('pronto');}}
-async function enviarN(txt){const k=conversa,L=CONV[k];if(PEND[k]){$('#iChat').value=txt;setTimeout(()=>{$('#iChat').value=txt;});return;}
+async function enviarN(txt){const k=conversa,L=CONV[k],ped=L.find(m=>m.pedido);
+ /* há um cartão esperando: escrever é responder a ele com outras palavras */
+ if(k==='ceo'&&ped){try{const r=await N.responder(ped.pedido.id,{sim:false,comentario:txt});L.push({de:'eu',txt:r.texto});desenharCols();}catch(e){$('#iChat').value=txt;}return;}
+ if(PEND[k]){$('#iChat').value=txt;setTimeout(()=>{$('#iChat').value=txt;});return;}
  PEND[k]={espera:true};estado('pensando');$('#bParar').hidden=false;ultimo=performance.now();
  try{const r=await N.conversar(k,txt),i=PEND[k]&&PEND[k].de?L.indexOf(PEND[k]):L.length;L.splice(i,0,{de:'eu',txt:r.texto});if(conversa===k)desenharCols();
   if(r.nomes.length)NEST=await N.estado();}
  catch(e){delete PEND[k];$('#bParar').hidden=true;avisoN(k,e.message);$('#iChat').value=txt;}}
 function chatN(e){const k=e.conversa,L=CONV[k]||(CONV[k]=[]);let m=PEND[k];
+ if(e.tipo==='pedido'){porPedidoN(e.pedido);return;}
+ if(e.tipo==='pedido-fim'){const i=L.findIndex(x=>x.pedido&&x.pedido.id===e.id);if(i>=0)L.splice(i,1);if(conversa===k)desenharCols();badges();return;}
  if(!m||!m.de){m=PEND[k]={de:'ceo',quem:k,txt:'',pronto:false};L.push(m);bolha(m);if(conversa===k)desenharCols();}
- if(e.tipo==='texto'){m.txt+=e.texto;m.p.textContent=m.txt.trimStart();if(conversa===k&&ceoEst!=='falando')estado('falando');return;}
+ if(e.tipo==='passo'){let s=m.a.querySelector('.passo');if(!s){s=el('small','passo');m.a.append(s);}s.textContent=e.texto+'…';if(conversa===k&&ceoEst!=='pensando')estado('pensando');ultimo=performance.now();return;}
+ if(e.tipo==='texto'){m.a.querySelector('.passo')?.remove();m.txt+=e.texto;m.p.textContent=m.txt.trimStart();if(conversa===k&&ceoEst!=='falando')estado('falando');return;}
  const erro=e.tipo==='erro';m.txt=erro?((e.parcial||'').trim()+'\n'+e.texto).trim():e.texto;m.acao=erro?(['sem_chave','limite','http_401','http_402'].includes(e.codigo)?'cfg':null):e.acao;
- m.p.textContent='';comVars(m.p,m.txt);m.pronto=true;if(m.acao)botaoAcao(m);delete PEND[k];if(conversa===k){$('#bParar').hidden=true;estado('pronto');ultimo=performance.now();}
- N.estado().then(x=>{NEST=x;aplicarFichas(x.agentes,x.ceo);});}
+ m.a.querySelector('.passo')?.remove();m.p.textContent='';comVars(m.p,m.txt);m.pronto=true;if(m.acao)botaoAcao(m);delete PEND[k];if(conversa===k){$('#bParar').hidden=true;estado('pronto');ultimo=performance.now();}
+ N.estado().then(x=>{NEST=x;aplicarFichas(x.agentes,x.ceo);prontosN();});}
+/* ---- cartões do Diretor na conversa: aprovar um agente, preencher credenciais, permitir algo no computador ---- */
+function porPedidoN(p){const L=CONV.ceo;if(L.some(m=>m.pedido&&m.pedido.id===p.id))return;L.push({de:'ceo',quem:'ceo',txt:({agente:'Pedido de aprovação: ',credenciais:'Credenciais de ',maquina:''}[p.especie]||'')+(p.nome||p.titulo||''),pedido:p,pronto:true});ultimo=performance.now();
+ if(espera)sairEspera(false);if(conversa==='ceo'){desenharCols();estado('pronto');}badges();}
+function pedidoN(m,a){const p=m.pedido,bts=el('div','linha-bt'),err=el('p','nota');a.classList.add('ped');a.setAttribute('role','group');a.setAttribute('aria-label',m.txt);m.p.remove();err.setAttribute('role','alert');
+ const bt=(t,f,cls)=>{const b=el('button',cls,t);b.type='button';b.onclick=async()=>{b.disabled=true;err.textContent='';try{await f();}catch(e){err.textContent=e.message;}b.disabled=false;};bts.append(b);},nao=t=>bt(t,()=>N.responder(p.id,{sim:false}));
+ if(p.especie==='agente'){a.append(el('p',null,'O agente '+p.nome+' está pronto. Posso colocar para rodar?'),el('p',null,p.resumo));nao('Agora não');bt('Ver permissões e aprovar',async()=>{NEST=await N.estado();aplicarFichas(NEST.agentes,NEST.ceo);if(!FN[p.agente])throw new Error('Este agente não está mais na pasta.');confiancaN(p.agente,p.resumo);},'sim');}
+ else if(p.especie==='credenciais'){a.append(el('p',null,p.nome+' precisa destes valores. Eles vão direto para o cofre criptografado: nem eu nem o agente vemos.'));const c=el('div');a.append(c);N.estado().then(e=>{NEST=e;aplicarFichas(e.agentes,e.ceo);credenciaisN(c,p.agente);});nao('Agora não');}
+ else{if(p.perigo)a.classList.add('perigo');a.append(el('p',null,p.titulo+'?'),el('pre',null,p.detalhe));if(p.motivo)a.append(el('p',null,'Motivo que o Diretor deu: '+p.motivo));if(p.nota)a.append(el('p','nota',p.nota));nao('Não permitir');bt('Permitir',()=>N.responder(p.id,{sim:true}),'sim');}
+ a.append(bts,err);}
+/* criar um agente é uma conversa com o Diretor */
+function criarN(){conversar('ceo');if(!NEST.temChave){avisoN('ceo','Eu monto o agente com você: é só me contar a ideia. Para isso preciso da chave da OpenRouter, em Configurações.','cfg');return;}
+ if(!PEND.ceo)avisoN('ceo','Vamos criar um agente. Me conte a sua ideia: o que ele deve acompanhar ou fazer? Eu descubro as fontes, monto a pasta, testo e só coloco para rodar com a sua aprovação.');const i=$('#iChat');if(!i.value)i.value='Quero um agente que ';i.focus();i.setSelectionRange(i.value.length,i.value.length);}
+/* agentes prontos: vêm com a Hidra e ficam de fora até você querer */
+function prontosN(){const box=$('#agProntos'),l=NEST.prontos||[];if(!box)return;box.hidden=!l.length;box.querySelector('ul').replaceChildren(...l.map(p=>{const li=el('li'),b=el('button','bt mini-bt','Instalar'),s=el('small','nota');li.style.setProperty('--c',p.cor);b.type='button';b.setAttribute('aria-label','Instalar '+p.nome);s.setAttribute('role','status');
+ b.onclick=async()=>{b.disabled=true;try{await N.instalarPronto(p.id);await releN();confiancaN(p.id);}catch(e){b.disabled=false;s.textContent=e.message;}};li.append(el('b',null,p.nome+' · '+p.funcao),el('p',null,p.descricao),b,s);return li;}));}
+function skillsCeoN(esq){const b=el('div','cred'),l=FN.ceo.skills||[];b.append(el('h3',null,'Skills do Diretor'),el('p',null,'São os arquivos da pasta agentes/diretor/skills. Mude ou acrescente um .md e ele passa a valer na próxima mensagem.'),el('p',null,l.join(' · ')||'nenhuma'));if(FN.ceo.erroPasta)b.append(el('p','erro-ag',FN.ceo.erroPasta));esq.append(b);}
 async function abrirConversaN(k){$('#bParar').hidden=!PEND[k];const L=CONV[k]||(CONV[k]=[]);if(L.carregada)return;L.carregada=true;
  try{const h=deBanco(await N.conversa(k),k);if(!PEND[k])L.unshift(...h);}catch(e){}
- if(!L.length){if(k==='ceo')avisoN(k,NEST.temChave?'Olá! Eu sou o Diretor. Coordeno os agentes, abro qualquer tela e guardo seus segredos no cofre. Por onde começamos?':'Olá! Eu sou o Diretor. Para conversar comigo, coloque a chave da OpenRouter em Configurações. Os agentes já podem trabalhar sem ela.',NEST.temChave?null:'cfg');
+ if(!L.length){if(k==='ceo')avisoN(k,NEST.temChave?'Olá! Eu sou o Diretor. Me conte uma ideia de agente e eu monto: descubro as fontes, escrevo a pasta, testo e peço a sua aprovação. Também coordeno a equipe e abro qualquer tela.':'Olá! Eu sou o Diretor. Para conversar comigo e criar agentes, coloque a chave da OpenRouter em Configurações. Os agentes prontos, na tela de Agentes, já funcionam sem ela.',NEST.temChave?null:'cfg');
   else avisoN(k,'Oi! Aqui é '+AG[k].nome+'. Agora: '+AG[k].tarefa+'.');}
  if(conversa===k)desenharCols();}
 
@@ -1324,13 +1343,13 @@ function opcoesModelo(sel,valor,padrao){const por=l=>{sel.replaceChildren(...[['
  por([]);if(!NMOD){NMOD=N.modelos();NMOD.catch(()=>{NMOD=null;});}NMOD.then(por).catch(()=>{});}
 
 /* ---- aprovação: fatos do manifesto à esquerda, opinião do Diretor à direita ---- */
-function confiancaN(k){const f=FN[k],d=$('#dlgConf'),c=$('#dcCorpo');c.replaceChildren();
+function confiancaN(k,doDiretor){const f=FN[k],d=$('#dlgConf'),c=$('#dcCorpo');c.replaceChildren();
  const h=el('h2',null,(f.mudou?'O agente mudou: ':'Novo agente: ')+f.nome);h.id='dcTit';c.append(h,el('p','sub',f.mudou?'Os arquivos dele são diferentes dos que você aprovou. Ele fica parado até você decidir.':f.funcao));
  const duas=el('div','duas'),a=el('div','caixa'),o=el('div','caixa'),ul=el('ul','fatos');a.append(el('h3',null,'Fatos do manifesto · conferidos pela base'),ul);
  const li=(r,v,cls)=>{const l=el('li');l.append(el('span',null,r),el('span',cls||'',v));ul.append(l);};
  li('Versão',f.versao);li('Autor',f.autor);li('Origem',f.oficial?'veio com a Hidra':'instalado por você, sem revisão',f.oficial?'okc':'alerta');f.fatos.forEach(x=>li(x[0],x[1],x[2]?'alerta':''));if(f.personagem&&f.personagem.link){const l=el('li'),v=el('span');v.append(linkDe(f.personagem.link));l.append(el('span',null,'Página do personagem'),v);ul.append(l);}li('Limite de gasto',us(f.limite)+' / dia');li('Chave da LLM',f.isolado?'nunca entregue ao agente':'a base não entrega, mas este agente não roda isolado',f.isolado?'okc':'alerta');
- const op=el('p','opiniao',NEST.temChave?'Lendo o manifesto…':'Sem a chave da OpenRouter o Diretor não consegue opinar. Decida pelos fatos ao lado.');o.append(el('h3',null,'Opinião do Diretor'),op,el('p','nota','A opinião sai só do manifesto: o Diretor não analisa o código. Quem decide é você.'));
- if(NEST.temChave)N.opinar(k).then(t=>{op.textContent=t||'O modelo não respondeu.';}).catch(e=>{op.textContent=e.message;});
+ const op=el('p','opiniao',doDiretor!=null?doDiretor:NEST.temChave?'Lendo o manifesto…':'Sem a chave da OpenRouter o Diretor não consegue opinar. Decida pelos fatos ao lado.');o.append(el('h3',null,doDiretor!=null?'Montado pelo Diretor':'Opinião do Diretor'),op,el('p','nota',doDiretor!=null?'Foi o Diretor que escreveu esta pasta. Confira nos fatos ao lado se as permissões combinam com o que você pediu.':'A opinião sai só do manifesto: o Diretor não analisa o código. Quem decide é você.'));
+ if(NEST.temChave&&doDiretor==null)N.opinar(k).then(t=>{op.textContent=t||'O modelo não respondeu.';}).catch(e=>{op.textContent=e.message;});
  duas.append(a,o);const rod=el('div','dlg-rod'),br=el('button','bt','Agora não'),ba=el('button','bt pri','Aprovar e ativar');br.onclick=()=>d.close();
  ba.onclick=async()=>{ba.disabled=true;try{await N.aprovar(k,f.impressao);d.close();emit('acao',{v:'feliz'});}catch(e){ba.disabled=false;op.textContent=e.message;}};
  rod.append(br,ba);c.append(duas,rod);d.showModal();(f.isolado?ba:br).focus();}
@@ -1401,12 +1420,13 @@ function iniciarN(){const E=NEST;document.body.classList.add('nativo');restauran
  $$('#t-cfg .card p, .sem-vrm p').forEach(p=>{p.textContent=p.textContent.replace(/neste navegador/g,'neste computador');});
  const al=el('button',null,'Alertas');al.dataset.v='Alerta';al.setAttribute('aria-pressed','false');$('#fTipo').append(al);al.onclick=()=>{filtroTipo='Alerta';$$('#fTipo button').forEach(x=>x.setAttribute('aria-pressed',x===al));renderNews();};
  const pr=el('p','nota'),bp=el('button','bt','Abrir pasta de agentes'),bq=el('button','bt','Procurar de novo');pr.id='agProb';pr.setAttribute('role','status');
- const prob=l=>{pr.textContent=l.map(x=>'Pasta '+x.pasta+': '+x.erro).join(' · ');};prob(E.problemas);bp.type=bq.type='button';bp.onclick=()=>N.abrirPastaAgentes();bq.onclick=async()=>{const r=await N.procurarAgentes();aplicarFichas(r.agentes);prob(r.problemas);};const bc=el('button','bt','Criar agente'),bz=el('button','bt','Instalar .zip'),aa=el('p','nota');bc.type=bz.type='button';bc.onclick=criarN;bz.onclick=instalarN;aa.id='agAviso';aa.setAttribute('role','status');$('.ag-barra').append(bc,bz,bp,bq);$('.ag-barra').after(aa,pr);
- SUG.length=0;SUG.push('Quem está na equipe?','Como está o Bitcoin?','Resuma as notícias de hoje','Como está o Gain Rank?');
+ const prob=l=>{pr.textContent=l.map(x=>'Pasta '+x.pasta+': '+x.erro).join(' · ');};prob(E.problemas);bp.type=bq.type='button';bp.onclick=()=>N.abrirPastaAgentes();bq.onclick=async()=>{const r=await N.procurarAgentes();aplicarFichas(r.agentes);prob(r.problemas);};const bc=el('button','bt','Criar agente'),bz=el('button','bt','Instalar .zip'),aa=el('p','nota');bc.type=bz.type='button';bc.onclick=criarN;bz.onclick=instalarN;aa.id='agAviso';aa.setAttribute('role','status');bc.classList.add('pri');$('.ag-barra').append(bc,bz,bp,bq);$('.ag-barra').after(aa,pr);
+ const pt=el('section','prontos');pt.id='agProntos';pt.append(el('h2',null,'Agentes prontos'),el('p','nota','Vêm com a Hidra e são opcionais. Instale só os que quiser: cada um ganha a sua pasta e espera a sua aprovação.'),el('ul'));$('#agVazio').after(pt);prontosN();
+ SUG.length=0;SUG.push('Quero criar um agente','Que agentes prontos você tem?','Quem está na equipe?','Resuma as notícias de hoje');
  $('#bParar').onclick=()=>N.cancelar(conversa);
  addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.hidra==='verAgentes')ir('agentes');});
  N.aoEvento(eventoN);N.estado().then(e=>{NEST=e;aplicarFichas(e.agentes,e.ceo);prob(e.problemas);AVISOS=e.avisos;precosN(e.posicoes);rankN(e.ranking);});/* o que mudou enquanto a tela abria */
- montarConversa();abrirConversaN('ceo');}
+ montarConversa();abrirConversaN('ceo').then(()=>(NEST.pedidos||[]).forEach(porPedidoN));}
 if(N)iniciarN();
 
 badges();relogio();

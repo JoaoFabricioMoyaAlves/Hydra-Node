@@ -72,4 +72,6 @@ const plano = (preco, especiais = {}) => ({ simbolo, tf, n }) => {
 const dorme = ms => new Promise(r => setTimeout(r, ms));
 /** Espera f() devolver algo verdadeiro. Conta o tempo real, mesmo com o relógio de mentira. */
 async function ate(f, ms = 5000) { const fim = performance.now() + ms; for (;;) { const v = await f(); if (v) return v; if (performance.now() > fim) throw new Error('não aconteceu a tempo: ' + f); await dorme(20); } }
-module.exports = { dorme, ate, montar, montarDireto, plano, relogio, manifesto, protetor, pastaNova, RAIZ };
+/** Os arquivos de uma pasta de exemplo, do jeito que o Diretor manda para a base. */
+function doModelo(nome) { const p = path.join(RAIZ, 'modelos', nome); return fs.readdirSync(p, { recursive: true }).map(String).filter(f => /\.(json|md|js|mjs|py|txt|csv)$/.test(f)).map(f => ({ caminho: f.replace(/\\/g, '/'), conteudo: fs.readFileSync(path.join(p, f), 'utf8') })); }
+module.exports = { doModelo, dorme, ate, montar, montarDireto, plano, relogio, manifesto, protetor, pastaNova, RAIZ };
