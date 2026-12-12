@@ -9,13 +9,14 @@ Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO),
 - **Diretor**: conversa com a LLM que você escolher na OpenRouter, delega aos agentes e junta as respostas.
 - **Agentes**: você vê as permissões, decide, e só então o agente roda, num sandbox sem arquivos e sem internet direta. Se um arquivo dele mudar, a Hidra pede aprovação de novo.
 - **Cofre**: senhas e chaves coladas no chat viram variáveis. O valor fica criptografado no computador, protegido pela conta do Windows.
-- **Gráficos operáveis**: cotações reais, com suporte e resistência de cada agente, e a sua boleta simulada.
-- **Gain Rank**: resultado medido pela base, em conta simulada ou backtest.
+- **Gráficos operáveis**: cotações reais, com suporte e resistência de cada agente, e a sua boleta simulada. Em **Adicionar ativo** você procura qualquer ativo das fontes aprovadas e escolhe o agente do gráfico.
+- **Carteiras**: entradas, saídas, gain, loss e saldos de cada carteira. A conta simulada de cada agente aparece sozinha; uma carteira de verdade entra pela pasta `carteira/` de um agente, só para leitura.
+- **Gain Rank**: resultado medido pela base, já com custo. O pódio é da conta simulada, separado por moeda; backtests e agentes que operam o próprio preço, ou o de outro agente do mesmo autor, levam um selo e ficam de fora.
 - **NEWs / REG** e **Habitats**: o que cada agente está fazendo de verdade.
 
 | Agente oficial | Faz | Fonte |
 |---|---|---|
-| Neon | Bitcoin, Ethereum e Solana | Binance (pública) |
+| Neon | Bitcoin, Ethereum e Solana, e fornece os outros pares da Binance | Binance (pública) |
 | Arauto | notícias de economia | RSS do InfoMoney e da Agência Brasil |
 | Magma | Selic, IPCA, dólar e desemprego | Banco Central |
 | Lupa | backtests | cotações dos outros agentes |
@@ -31,7 +32,7 @@ Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO),
 
 ## Criar um agente
 
-Veja [docs/criar-agente.md](docs/criar-agente.md) e copie uma pasta de [modelos/](modelos). Para mexer na base, leia [CONTRIBUTING.md](CONTRIBUTING.md).
+Em **Agentes > Criar agente**, escolha um modelo: a Hidra copia a pasta e abre para você editar. O guia é [docs/criar-agente.md](docs/criar-agente.md), e os modelos ficam em [modelos/](modelos). Para instalar o agente de outra pessoa, use **Instalar .zip**; ele chega parado, esperando a sua aprovação. Para mexer na base, leia [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## SDK de gráficos
 
@@ -47,7 +48,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\serve.ps1 -Root app -P
 
 Abra http://localhost:8766. Para carregar um personagem automaticamente no teste, passe `-VrmDir <pasta com arquivos .vrm>`; ou escolha um `.vrm` pela própria interface (fica salvo só no navegador).
 
-Os arquivos `.vrm` não vão para o repositório: cada um usa os próprios personagens.
+Os arquivos `.vrm` não vão para este repositório. No programa, o personagem de um agente é o que você escolher na ficha dele; sem escolha, o que veio no pacote do agente; sem nenhum, um holograma.
 
 ## Programa para Windows (instalador)
 
@@ -62,7 +63,7 @@ npm run build      # gera dist\Hidra-Setup-<versão>.exe
 
 Atualização automática: o programa instalado procura versões novas nos Releases do GitHub deste repositório. Para publicar uma versão, aumente `version` no `package.json` e rode `npm run release` com a variável `GH_TOKEN` definida.
 
-Personagens `.vrm` podem ficar na pasta aberta por **Ajuda > Abrir pasta de personagens**.
+O primeiro `.vrm` da pasta aberta por **Ajuda > Abrir pasta de personagens** é usado no Diretor, se você não escolher outro. O dos agentes se escolhe na ficha de cada um.
 
 ## Autoria
 
@@ -74,4 +75,5 @@ Criado por João Fabrício Moya Alves, em Pacaembu, SP, Brasil, em 2026. Veja [A
 - Senhas digitadas no chat viram variáveis no cofre local; chat, logs e modelo só veem o nome.
 - Nenhum agente roda antes da aprovação do usuário; mudar um arquivo dele pede aprovação de novo.
 - Agentes em JavaScript rodam isolados. Os do tipo "programa" (Python) não, e a tela de aprovação avisa.
-- O resultado do Gain Rank é medido pela base, não informado pelo agente.
+- O resultado do Gain Rank é calculado pela base. Na conta simulada, preço e hora também são dela. No backtest, os sinais vêm do agente e a base não tem como provar que ele não olhou o futuro: por isso o selo.
+- Uma posição simulada não some se a fonte ou o agente dela sair: continua na tela, com aviso, e você pode encerrá-la.

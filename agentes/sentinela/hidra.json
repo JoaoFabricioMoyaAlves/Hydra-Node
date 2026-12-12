@@ -4,7 +4,7 @@
   "descricao": "Vigia as posições simuladas, as suas e as dos agentes. Avisa quando uma posição está sem stop loss ou quando o prejuízo aberto passa de 3% do valor dela. Só lê, nunca mexe em posição.",
   "execucao": { "tipo": "js", "entrada": "agente.js" },
   "permissoes": { "posicoes": true },
-  "limiteDiario": 0.5, "instrucoes": "instrucoes.md",
+  "limiteDiario": 0.5,
   "ferramentas": [ { "nome": "exposicao", "descricao": "Resumo das posições simuladas abertas: valor, resultado aberto, risco até o stop e posições sem stop loss." } ],
   "habitat": { "nome": "Torre de Vigia" }
 }

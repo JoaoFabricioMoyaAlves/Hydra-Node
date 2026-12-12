@@ -1,12 +1,7 @@
 {
   "hidra": 1, "id": "news", "nome": "Arauto", "versao": "1.0.0", "autor": "Projeto Hidra", "categoria": "pesquisa", "cor": "#ffc35c",
   "funcao": "Notícias de economia",
-  "descricao": "Lê os canais públicos (RSS) de economia do InfoMoney e da Agência Brasil e registra os títulos em NEWs / REG, com o link da matéria original.",
-  "execucao": { "tipo": "js", "entrada": "agente.js" },
-  "permissoes": { "internet": ["www.infomoney.com.br", "agenciabrasil.ebc.com.br"] },
-  "limiteDiario": 0.5, "instrucoes": "instrucoes.md",
-  "ferramentas": [
-    { "nome": "noticias", "descricao": "Títulos recentes de economia, com fonte, horário e link. Aceita uma palavra para filtrar.", "parametros": { "type": "object", "properties": { "busca": { "type": "string" }, "quantas": { "type": "integer", "minimum": 1, "maximum": 30 } } } }
-  ],
+  "descricao": "Lê os canais públicos (RSS) de economia do InfoMoney e da Agência Brasil, interpreta os títulos e registra em NEWs / REG com a importância, o impacto e o link da matéria original.",
+  "limiteDiario": 0.5,
   "habitat": { "nome": "Biblioteca" }
 }

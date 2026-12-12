@@ -4,7 +4,7 @@
   "descricao": "Lê os dados abertos do Banco Central (Selic, IPCA, dólar e desemprego) e registra em NEWs / REG quando sai um número novo.",
   "execucao": { "tipo": "js", "entrada": "agente.js" },
   "permissoes": { "internet": ["api.bcb.gov.br"] },
-  "limiteDiario": 0.5, "instrucoes": "instrucoes.md",
+  "limiteDiario": 0.5,
   "ferramentas": [ { "nome": "indicadores", "descricao": "Últimos valores de Selic, IPCA mensal, dólar e desemprego, com a data de cada um." } ],
   "habitat": { "nome": "Vulcão Macro" }
 }

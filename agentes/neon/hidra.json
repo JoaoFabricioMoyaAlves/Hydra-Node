@@ -3,18 +3,8 @@
   "funcao": "Cripto com dados da Binance",
   "descricao": "Acompanha Bitcoin, Ethereum e Solana com as cotações públicas da Binance. Marca suporte e resistência, registra mudanças de tendência e testa uma estratégia simples com operações simuladas.",
   "execucao": { "tipo": "js", "entrada": "agente.js" },
-  "permissoes": { "internet": ["data-api.binance.vision"], "mesa": "simulada" },
-  "limiteDiario": 0.5, "instrucoes": "instrucoes.md",
-  "fonte": { "id": "binance", "nome": "Binance (cotações públicas)" },
-  "ativos": [
-    { "simbolo": "BTCUSDT", "nome": "Bitcoin", "tick": 0.01, "valorTick": 0.01, "moeda": "USDT", "unidade": "BTC", "passoQtd": 0.00001 },
-    { "simbolo": "ETHUSDT", "nome": "Ethereum", "tick": 0.01, "valorTick": 0.01, "moeda": "USDT", "unidade": "ETH", "passoQtd": 0.0001 },
-    { "simbolo": "SOLUSDT", "nome": "Solana", "tick": 0.01, "valorTick": 0.01, "moeda": "USDT", "unidade": "SOL", "passoQtd": 0.001 }
-  ],
-  "graficos": [
-    { "simbolo": "BTCUSDT", "fonte": "binance", "tf": "15m", "qtd": 0.02 },
-    { "simbolo": "SOLUSDT", "fonte": "binance", "tf": "1h", "qtd": 10 }
-  ],
+  "permissoes": { "mesa": "simulada" },
+  "limiteDiario": 0.5,
   "ferramentas": [
     { "nome": "analisar", "descricao": "Preço atual, tendência, IFR, ATR, suporte e resistência de uma cripto, calculados sobre candles reais.", "parametros": { "type": "object", "properties": { "simbolo": { "type": "string", "enum": ["BTCUSDT", "ETHUSDT", "SOLUSDT"] }, "tf": { "type": "string", "enum": ["5m", "15m", "1h", "1D"] } }, "required": ["simbolo"] } },
     { "nome": "minhas_posicoes", "descricao": "As operações simuladas deste agente, abertas e encerradas." }

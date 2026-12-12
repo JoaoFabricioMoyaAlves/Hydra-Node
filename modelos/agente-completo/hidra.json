@@ -1,0 +1,14 @@
+{
+  "hidra": 1,
+  "id": "modelo-completo",
+  "nome": "Modelo Completo",
+  "versao": "1.0.0",
+  "autor": "Seu nome",
+  "cor": "#c9a6ff",
+  "funcao": "Exemplo: sem código, só documentos",
+  "descricao": "Exemplo para copiar, sem uma linha de código. Cada pasta é uma função: gráfico do dólar com dados do Banco Central, notícias da Agência Brasil e um exemplo de carteira para você ligar.",
+  "limiteDiario": 0.5,
+  "habitat": {
+    "nome": "Ateliê"
+  }
+}

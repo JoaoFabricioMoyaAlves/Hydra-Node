@@ -10,7 +10,6 @@
   "descricao": "Exemplo para copiar. Lê a cotação do dólar nos dados abertos do Banco Central e registra quando ela muda.",
   "execucao": { "tipo": "js", "entrada": "agente.js" },
   "permissoes": { "internet": ["api.bcb.gov.br"] },
-  "instrucoes": "instrucoes.md",
   "limiteDiario": 0.5,
   "ferramentas": [
     { "nome": "dolar", "descricao": "Última cotação de venda do dólar, com a data." }

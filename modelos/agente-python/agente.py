@@ -45,6 +45,11 @@ def tempo_ligado(_):
     return {"segundos": round(time.time() - LIGADO)}
 
 
+def mudou_posicao(p):
+    """Uma posição deste agente mudou: p["tipo"], p["origem"] ("usuario" ou "base") e p["posicao"]."""
+    print("posição", p["tipo"], "por", p["origem"], file=sys.stderr)
+
+
 FERRAMENTAS = {"tempo_ligado": tempo_ligado}
 
 
@@ -56,11 +61,15 @@ def atender(m):
             r = iniciar(p)
         elif m["method"] == "ferramenta" and p.get("nome") in FERRAMENTAS:
             r = FERRAMENTAS[p["nome"]](p.get("args") or {})
+        elif m["method"] == "posicao":
+            r = mudou_posicao(p)
         else:
             raise RuntimeError("Pedido desconhecido: " + m["method"])
-        mandar({"id": m.get("id"), "result": r})
+        if "id" in m:  # sem id é só um aviso da base ("posicao"): não se responde
+            mandar({"id": m["id"], "result": r})
     except Exception as e:
-        mandar({"id": m.get("id"), "error": {"code": -32000, "message": str(e)}})
+        if "id" in m:
+            mandar({"id": m["id"], "error": {"code": -32000, "message": str(e)}})
 
 
 for linha in sys.stdin:

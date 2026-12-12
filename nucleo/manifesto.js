@@ -9,13 +9,20 @@ const { NOME: NOME_COFRE } = require('./cofre.js');
 const CATEGORIAS = ['pesquisa', 'operacao', 'financeiro', 'risco'];
 const RESERVADOS = ['ceo', 'voce', 'base', 'hidra'];
 const DOMINIO = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
-const CAMPOS = ['hidra', 'id', 'nome', 'versao', 'autor', 'descricao', 'funcao', 'categoria', 'cor', 'execucao', 'permissoes', 'modelo', 'limiteDiario', 'instrucoes', 'ferramentas', 'graficos', 'ativos', 'fonte', 'habitat'];
+const CAMPOS = ['hidra', 'id', 'nome', 'versao', 'autor', 'descricao', 'funcao', 'categoria', 'cor', 'execucao', 'permissoes', 'modelo', 'limiteDiario', 'instrucoes', 'ferramentas', 'graficos', 'ativos', 'fonte', 'habitat', 'personagem'];
 const PERMISSOES = ['internet', 'cofre', 'mercado', 'posicoes', 'mesa', 'ia'];
-const COMANDOS = ['python', 'node'];
+const COMANDOS = ['python', 'node'], ESTRANHO = /[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/; /* controle e troca de direção do texto */
 
+/** Especificação de ativo: a mesma régua para o hidra.json e para o que uma fonte devolve na busca. Devolve os erros. */
+function conferirAtivo(a) {
+  const erros = []; try { HG.definirAtivo(a); } catch (x) { return [x.message]; }
+  const texto = (v, campo, max, obrig) => { if (v == null && !obrig) return; if (typeof v !== 'string' || !v.trim() || v.length > max || ESTRANHO.test(v)) erros.push('"ativos.' + campo + '" precisa ser um texto de até ' + max + ' caracteres.'); };
+  texto(a.simbolo, 'simbolo', 40, true); texto(a.nome, 'nome', 60); texto(a.moeda, 'moeda', 12); texto(a.unidade, 'unidade', 24);
+  return erros;
+}
 function conferirManifesto(m) {
   const erros = [], e = t => erros.push(t);
-  const texto = (v, campo, max, obrig = true) => { if (v == null && !obrig) return; if (typeof v !== 'string' || !v.trim() || v.length > max || /[\u0000-\u001f‪-‮⁦-⁩]/.test(v)) e('"' + campo + '" precisa ser um texto de até ' + max + ' caracteres.'); };
+  const texto = (v, campo, max, obrig = true) => { if (v == null && !obrig) return; if (typeof v !== 'string' || !v.trim() || v.length > max || ESTRANHO.test(v)) e('"' + campo + '" precisa ser um texto de até ' + max + ' caracteres.'); };
   const obj = v => v && typeof v === 'object' && !Array.isArray(v);
   if (!obj(m)) return { erros: ['hidra.json precisa ser um objeto JSON.'] };
   Object.keys(m).filter(k => !CAMPOS.includes(k)).forEach(k => e('Campo desconhecido: "' + k + '".'));
@@ -30,6 +37,7 @@ function conferirManifesto(m) {
 
   const x = m.execucao;
   if (!obj(x)) e('Falta "execucao".');
+  else if (x.tipo === 'base') { if (x.entrada != null || x.comando != null) e('Um agente sem código não tem "entrada" nem "comando" em "execucao".'); }
   else if (x.tipo === 'js') arquivo(x.entrada, 'execucao.entrada');
   else if (x.tipo === 'programa') {
     if (!COMANDOS.includes(x.comando)) e('"execucao.comando" precisa ser um de: ' + COMANDOS.join(', ') + '.');
@@ -43,7 +51,7 @@ function conferirManifesto(m) {
     const net = p.internet == null ? [] : p.internet;
     if (!Array.isArray(net) || net.length > 20 || net.some(d => typeof d !== 'string' || !DOMINIO.test(d))) e('"permissoes.internet" precisa ser uma lista de domínios completos, como "api.exemplo.com" (sem * e sem endereço IP).');
     const cf = p.cofre == null ? [] : p.cofre;
-    if (!Array.isArray(cf) || cf.length > 10) e('"permissoes.cofre" precisa ser uma lista.');
+    if (!Array.isArray(cf) || cf.length > 20) e('"permissoes.cofre" precisa ser uma lista.');
     else cf.forEach(c => {
       if (!obj(c) || !NOME_COFRE.test(c.nome || '') || !Array.isArray(net) || !net.includes(c.dominio)) e('Cada item de "permissoes.cofre" precisa de "nome" e de "dominio" (um dos domínios de internet).');
       else if (c.nome === 'OPENROUTER_API_KEY') e('A chave da LLM nunca é entregue a um agente.');
@@ -61,28 +69,49 @@ function conferirManifesto(m) {
   });
   const at = m.ativos == null ? [] : m.ativos;
   if (!Array.isArray(at) || at.length > 50) e('"ativos" precisa ser uma lista.');
-  else at.forEach(a => { try { HG.definirAtivo(a); } catch (x2) { e(x2.message); } });
+  else at.forEach(a => conferirAtivo(a).forEach(e));
+  const tempos = m.fonte && m.fonte.tempos, ritmo = m.fonte && m.fonte.pedidosPorMinuto;
   if (m.fonte != null && (!obj(m.fonte) || !/^[a-z][a-z0-9-]{1,31}$/.test(m.fonte.id || '') || typeof m.fonte.nome !== 'string')) e('"fonte" precisa de "id" e "nome".');
+  else if (m.fonte != null) texto(m.fonte.nome, 'fonte.nome', 60);
+  if (tempos != null && (!Array.isArray(tempos) || !tempos.length || tempos.some(t => !Object.hasOwn(HG.TEMPOS, t)))) e('"fonte.tempos" precisa ser uma lista com um ou mais destes: ' + Object.keys(HG.TEMPOS).join(', ') + '.');
+  if (ritmo != null && !(Number.isInteger(ritmo) && ritmo >= 5 && ritmo <= 600)) e('"fonte.pedidosPorMinuto" precisa ser um número inteiro de 5 a 600.');
+  if (m.fonte && m.fonte.procura != null && typeof m.fonte.procura !== 'boolean') e('"fonte.procura" precisa ser true ou false.');
   const gs = m.graficos == null ? [] : m.graficos;
   if (!Array.isArray(gs) || gs.length > 12) e('"graficos" precisa ser uma lista.');
-  else gs.forEach(g => { if (!obj(g) || typeof g.simbolo !== 'string' || typeof g.fonte !== 'string' || !(g.tf in HG.TEMPOS) || !(Number(g.qtd) > 0)) e('Cada gráfico precisa de "simbolo", "fonte", "tf" e "qtd".'); });
-  if (m.habitat != null && (!obj(m.habitat) || typeof m.habitat.nome !== 'string' || m.habitat.nome.length > 30)) e('"habitat" precisa de "nome" (até 30 caracteres).');
+  else gs.forEach(g => { if (!obj(g) || typeof g.simbolo !== 'string' || typeof g.fonte !== 'string' || !(g.tf in HG.TEMPOS) || !(Number(g.qtd) > 0)) return e('Cada gráfico precisa de "simbolo", "fonte", "tf" e "qtd".');
+    texto(g.simbolo, 'graficos.simbolo', 40);
+    if (obj(m.fonte) && g.fonte === m.fonte.id && Array.isArray(tempos) && !tempos.includes(g.tf)) e('O gráfico de ' + g.simbolo + ' usa ' + g.tf + ', que a sua fonte não declara em "tempos".');
+  });
+  if (m.habitat != null) { if (!obj(m.habitat)) e('"habitat" precisa de "nome" (até 30 caracteres).'); else texto(m.habitat.nome, 'habitat.nome', 30); }
+  const pe = m.personagem;
+  if (pe != null) {
+    if (!obj(pe)) e('"personagem" precisa de "arquivo", "autor" e "licenca".');
+    else {
+      Object.keys(pe).filter(k => !['arquivo', 'autor', 'licenca', 'link'].includes(k)).forEach(k => e('Campo desconhecido em "personagem": "' + k + '".'));
+      arquivo(pe.arquivo, 'personagem.arquivo'); if (!/\.vrm$/i.test(pe.arquivo || '')) e('"personagem.arquivo" precisa terminar em .vrm.');
+      texto(pe.autor, 'personagem.autor', 60); texto(pe.licenca, 'personagem.licenca', 80);
+      if (pe.link != null && (typeof pe.link !== 'string' || !/^https:\/\/[^\s"'<>]{4,300}$/.test(pe.link))) e('"personagem.link" precisa ser um endereço https.');
+    }
+  }
   return { erros };
 }
 
-/** Fatos para a tela de aprovação: [rótulo, valor, precisa de atenção?]. Saem do manifesto, nunca da opinião de uma IA. */
-function fatos(m) {
+/** Fatos para a tela de aprovação: [rótulo, valor, precisa de atenção?]. Saem do manifesto e dos documentos da pasta, nunca da opinião de uma IA. */
+function fatos(m, conexoes = {}) {
   const p = m.permissoes || {}, net = p.internet || [], cofre = p.cofre || [];
-  const livre = m.execucao.tipo === 'programa';
+  const livre = m.execucao.tipo === 'programa', { carteira, noticias } = conexoes, minutos = d => 'a cada ' + d.aCada + ' min';
   return [
-    ['Isolamento', livre ? 'nenhum: roda como um programa comum do seu computador' : 'sandbox: sem acesso a arquivos nem à internet direta', livre ? 1 : 0],
+    ['Isolamento', livre ? 'nenhum: roda como um programa comum do seu computador' : m.execucao.tipo === 'base' ? 'não tem código: a própria Hidra faz o que a pasta descreve' : 'sandbox: sem acesso a arquivos nem à internet direta', livre ? 1 : 0],
     ['Internet', livre ? 'sem controle da base' + (net.length ? ' (declara: ' + net.join(', ') + ')' : '') : net.length ? net.join(', ') : 'não', livre ? 1 : 0],
     ['Cofre', cofre.length ? cofre.map(c => c.nome + ' → ' + c.dominio).join(', ') : 'não', cofre.length ? 1 : 0],
-    ['Cotações', m.fonte ? 'fornece: ' + m.fonte.nome : p.mercado ? 'lê' : 'não', 0],
+    ['Cotações', m.fonte ? 'fornece: ' + m.fonte.nome + (m.fonte.procura ? ' (e procura ativos)' : '') : p.mercado ? 'lê' : 'não', 0],
+    ...(carteira ? [['Carteira', 'lê saldos e movimentos de ' + carteira.nome + ', ' + minutos(carteira) + '. Só leitura. Se você perguntar a ele, esses números vão para o modelo de IA', 1]] : []),
+    ...(noticias ? [['Notícias', (noticias.fontes ? noticias.fontes.map(f => f.nome).join(', ') : 'pelo código do agente') + ', ' + minutos(noticias) + (noticias.interpretar ? ', com leitura pela IA' : ''), 0]] : []),
     ['Posições', p.posicoes ? 'lê todas' : 'não', 0],
     ['Mesa', p.mesa === 'simulada' ? 'operações simuladas' : 'não', 0],
     ['Usar a IA', p.ia ? 'sim, com limite de gasto' : 'só quando você conversa com ele', 0],
     ['Operar ao vivo', 'não', 0],
+    ...(m.personagem ? [['Personagem 3D', 'de ' + m.personagem.autor + ' · licença: ' + m.personagem.licenca, 0]] : []),
   ];
 }
-module.exports = { conferirManifesto, fatos, CATEGORIAS };
+module.exports = { conferirManifesto, conferirAtivo, fatos, CATEGORIAS };

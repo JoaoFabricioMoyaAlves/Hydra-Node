@@ -8,7 +8,7 @@ async function testar({ simbolo, tf, estrategia }) {
   const at = (await hidra.ativos()).find(a => a.simbolo === simbolo && a.fonte);
   if (!at) throw new Error('não há cotações de ' + simbolo + ': confira se o agente que fornece esse ativo foi aprovado');
   const cs = await hidra.candles({ fonte: at.fonte, simbolo, tf, n: 1000 }); if (cs.length < 100) throw new Error('poucos candles para testar');
-  const r = await hidra.medir({ nome: e[0] + ' · ' + simbolo + ' ' + tf, simbolo, tf, n: 1000, sinais: e[1](cs), qtd: 1 });
+  const r = await hidra.medir({ nome: e[0] + ' · ' + simbolo + ' ' + tf, fonte: at.fonte, simbolo, tf, n: 1000, sinais: e[1](cs), qtd: 1 });
   return { estrategia: e[0], simbolo, tf, periodo: r.periodo, operacoes: r.ops, resultado_pct: r.res, drawdown_pct: r.dd, acerto_pct: r.ac, custo: '0,05% por lado' };
 }
 hidra.ferramenta('ativos', async () => (await hidra.ativos()).map(a => ({ simbolo: a.simbolo, nome: a.nome })));

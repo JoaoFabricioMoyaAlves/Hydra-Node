@@ -59,7 +59,7 @@ test('gateway: sem chave avisa, limite do dia bloqueia, chave recusada não fica
 test('manifesto: recusa o que a tela de aprovação não sabe mostrar', () => {
   assert.deepEqual(conferirManifesto(manifesto()).erros, []);
   for (const x of [{ id: 'ceo' }, { hidra: 2 }, { extra: 1 }, { permissoes: { arquivos: true } }, { permissoes: { operarAoVivo: true } }, { permissoes: { internet: ['*'] } }, { permissoes: { internet: ['127.0.0.1'] } }, { permissoes: { internet: ['localhost'] } },
-    { permissoes: { internet: ['a.com'], cofre: [{ nome: 'OPENROUTER_API_KEY', dominio: 'a.com' }] } }, { permissoes: { cofre: [{ nome: 'X_KEY', dominio: 'b.com' }] } }, { execucao: { tipo: 'js', entrada: '../fora.js' } }, { execucao: { tipo: 'programa', comando: 'cmd', entrada: 'a.py' } }, { nome: 'Dire‮ctor' }])
+    { permissoes: { internet: ['a.com'], cofre: [{ nome: 'OPENROUTER_API_KEY', dominio: 'a.com' }] } }, { permissoes: { cofre: [{ nome: 'X_KEY', dominio: 'b.com' }] } }, { execucao: { tipo: 'js', entrada: '../fora.js' } }, { execucao: { tipo: 'programa', comando: 'cmd', entrada: 'a.py' } }, { nome: 'Dire\u202ector' }])
     assert.ok(conferirManifesto(manifesto(x)).erros.length, JSON.stringify(x));
 });
 
@@ -100,7 +100,7 @@ test('mesa: o preço é o da base, o agente só mexe no que é dele, e o stop en
     assert.equal(p.entrada, 100, 'o agente tentou dizer que comprou a 1'); await assert.rejects(f('mesa', { tipo: 'abrir', simbolo: 'XYZ', lado: 'compra', qtd: 2 }), /Já existe/);
     const meu = await m.n.mesa({ tipo: 'abrir', simbolo: 'XYZ', lado: 'compra', qtd: 1 }); await assert.rejects(f('mesa', { tipo: 'encerrar', id: meu.id }), /próprias/);
     await f('preco', { v: 85 }); await new Promise(r => setTimeout(r, 2100)); await m.n.conferirMesa();
-    const r = m.n.estado().ranking.find(x => x.agente === 'teste'); assert.equal(r.ops, 1); assert.equal(r.resultado, -30); assert.equal(r.ac, 0);
+    const r = m.n.estado().ranking.find(x => x.agente === 'teste'); assert.equal(r.ops, 1); assert.equal(r.resultado, -30.18, '-30 de preço e 0,18 de custo (0,05% de 200 na entrada e de 170 na saída)'); assert.equal(r.ac, 0);
     assert.ok(m.eventos.some(e => e.canal === 'mesa' && e.msg.tipo === 'encerrar' && e.msg.id === p.id));
   } finally { m.fim(); }
 });
@@ -136,9 +136,8 @@ test('agentes oficiais: todos os hidra.json são válidos', async () => {
 });
 
 test('modelos: as pastas para copiar são agentes válidos', async () => {
-  const { RAIZ } = require('./apoio.js'), { lerPasta } = require('../nucleo/agentes.js');
+  const { RAIZ } = require('./apoio.js'), { lerPasta, montarAgente } = require('../nucleo/agentes.js');
   for (const d of fs.readdirSync(path.join(RAIZ, 'modelos'))) {
-    const { arquivos } = lerPasta(path.join(RAIZ, 'modelos', d)), m = JSON.parse(arquivos.get('hidra.json'));
-    assert.deepEqual(conferirManifesto(m).erros, [], d); assert.ok(arquivos.has(m.execucao.entrada));
+    const { arquivos, vrms } = lerPasta(path.join(RAIZ, 'modelos', d)); assert.doesNotThrow(() => montarAgente(arquivos, vrms), d);
   }
 });

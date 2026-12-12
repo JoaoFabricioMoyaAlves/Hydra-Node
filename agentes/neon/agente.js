@@ -1,36 +1,40 @@
 'use strict';
-/* Neon: cotações públicas da Binance + análise calculada em código + operações simuladas. */
-const A = HidraAnalise, BASE = 'https://data-api.binance.vision/api/v3/klines';
-const NATIVO = { '1m': '1m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1h', '1D': '1d', '1S': '1w', '1M': '1M' };
-/* tempos que a Binance não tem: monta juntando velas menores */
-const JUNTA = { '10m': ['5m', 2], '5h': ['1h', 5], '3M': ['1M', 3], '1A': ['1M', 12] };
+/* Neon: busca de ativos, análise calculada em código e operações simuladas. */
+const A = HidraAnalise, API = 'https://data-api.binance.vision/api/v3/';
 const GRAFICOS = [{ simbolo: 'BTCUSDT', tf: '15m', qtd: 0.02 }, { simbolo: 'SOLUSDT', tf: '1h', qtd: 10 }];
+/* os candles vêm da base, pelo documento grafico/conexao.json */
+const candles = p => hidra.candles({ fonte: 'binance', ...p });
 
-const klines = (s, i, n) => hidra.json(BASE + '?symbol=' + encodeURIComponent(s) + '&interval=' + i + '&limit=' + Math.min(1000, n))
-  .then(l => l.map(k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] })));
-function inicio(t, tf) {
-  const d = new Date(t);
-  if (tf === '3M') return Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 3) * 3, 1);
-  if (tf === '1A') return Date.UTC(d.getUTCFullYear(), 0, 1);
-  const ms = HidraGrafico.msDoTempo(tf); return Math.floor(t / ms) * ms;
-}
-async function candles({ simbolo, tf, n }) {
-  if (NATIVO[tf]) return klines(simbolo, NATIVO[tf], n);
-  const j = JUNTA[tf]; if (!j) throw new Error('tempo gráfico sem suporte: ' + tf);
-  const out = [];
-  for (const c of await klines(simbolo, NATIVO[j[0]], n * j[1])) {
-    const t = inicio(c.t, tf), u = out[out.length - 1];
-    if (u && u.t === t) { u.h = Math.max(u.h, c.h); u.l = Math.min(u.l, c.l); u.c = c.c; u.v += c.v; } else out.push({ ...c, t });
+/* busca de ativos: a lista de nomes é pequena (a de regras passa de 2 MB); as regras só dos pares que serão mostrados */
+const HORA = 36e5, REGRAS = new Map(); let nomes = [], nomesEm = 0;
+async function regras(pares) {
+  const faltam = pares.filter(s => !(REGRAS.get(s) && Date.now() - REGRAS.get(s).em < 6 * HORA));
+  if (faltam.length) {
+    const r = await hidra.json(API + 'exchangeInfo?showPermissionSets=false&symbols=' + encodeURIComponent(JSON.stringify(faltam)));
+    for (const x of r.symbols) {
+      const f = t => (x.filters || []).find(i => i.filterType === t) || {}, tick = Number(f('PRICE_FILTER').tickSize), passo = Number(f('LOT_SIZE').stepSize);
+      const serve = x.status === 'TRADING' && x.isSpotTradingAllowed !== false && tick > 0 && passo > 0;
+      REGRAS.set(x.symbol, { em: Date.now(), ativo: serve ? { simbolo: x.symbol, nome: x.baseAsset + ' / ' + x.quoteAsset, tick, valorTick: tick, moeda: x.quoteAsset, unidade: x.baseAsset, passoQtd: passo } : null });
+    }
   }
-  return out;
+  return pares.map(s => (REGRAS.get(s) || {}).ativo).filter(Boolean);
 }
-hidra.fonte(candles);
+async function procurar({ texto, n }) {
+  const q = String(texto).toUpperCase().replace(/[^\p{L}\p{N}]/gu, ''); if (!q) return [];
+  if (Date.now() - nomesEm > HORA) { nomes = (await hidra.json(API + 'ticker/price')).map(x => x.symbol); nomesEm = Date.now(); }
+  /* primeiro o par exato, depois o que começa com o texto; em dólar antes das outras moedas */
+  const nota = s => (s === q ? 0 : s === q + 'USDT' ? 1 : (s.startsWith(q) ? 2 : 4) + (s.endsWith('USDT') ? 0 : 1));
+  const pares = nomes.filter(s => s.includes(q)).sort((a, b) => nota(a) - nota(b) || a.length - b.length || (a < b ? -1 : 1)).slice(0, 50);
+  return pares.length ? (await regras(pares)).slice(0, n || 30) : [];
+}
+hidra.procurarAtivos(procurar);
 hidra.ferramenta('analisar', async ({ simbolo, tf }) => { tf = tf || '15m'; return { simbolo, tf, fonte: 'Binance', ...A.resumo(await candles({ simbolo, tf, n: 300 })) }; });
 hidra.ferramenta('minhas_posicoes', () => hidra.posicoes());
 
-async function acompanhar(g) {
+async function acompanhar(g, opera) {
   const cs = await candles({ simbolo: g.simbolo, tf: g.tf, n: 300 });
   await hidra.marcar({ simbolo: g.simbolo, tf: g.tf, zonas: A.zonas(cs) });
+  if (!opera) return; /* nos gráficos que o usuário adicionou, só marca suporte e resistência */
   const s = A.sinaisMedias(cs).pop(), fechado = cs[cs.length - 2];
   if (!s || s.t !== fechado.t) return; /* só age em sinal novo, no candle que acabou de fechar */
   const chave = 'sinal:' + g.simbolo + ':' + g.tf; if (await hidra.gaveta(chave) === s.t) return;
@@ -42,5 +46,5 @@ async function acompanhar(g) {
   await hidra.mesa({ tipo: 'abrir', simbolo: g.simbolo, lado: s.lado, qtd: g.qtd, stopLoss: s.stopLoss, stopGain: s.stopGain });
 }
 hidra.aoIniciar(() => {
-  hidra.aCada(60000, async () => { for (const g of GRAFICOS) { await hidra.estado('analisando ' + g.simbolo + ' ' + g.tf); await acompanhar(g); } });
+  hidra.aCada(60000, async () => { for (const g of (await hidra.graficos()).filter(x => x.fonte === 'binance')) { await hidra.estado('analisando ' + g.simbolo + ' ' + g.tf); await acompanhar(g, GRAFICOS.some(x => x.simbolo === g.simbolo && x.tf === g.tf)); } });
 });
