@@ -52,6 +52,7 @@
       "package.json",
       "!app/**/*.vrm",
       "!app/**/*.vrma",
+      "app/movimentos/**/*.vrma",
       "!app/**/*.fbx",
       "!app/**/*.glb"
     ],

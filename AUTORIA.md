@@ -19,6 +19,13 @@ VRoid Studio e **não** está sob a licença MIT do código. Valem os termos gra
 
 As peças prontas do VRoid Studio usadas nele continuam sob os [termos da pixiv](https://policies.pixiv.net/en.html).
 
+## Movimentos dos personagens
+
+As animações em `app/movimentos/` são de terceiros, com licenças que permitem redistribuir: Quaternius (CC0) e
+CMU Graphics Lab Motion Capture Database. Créditos e condições em [app/movimentos/LEIA-ME.md](app/movimentos/LEIA-ME.md).
+
+> The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
 ## Uso e cópias
 
 A Hidra é software livre sob a [licença MIT](LICENSE). Você pode usar, copiar, modificar

@@ -416,8 +416,8 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
       <ul class="cofre" id="cofre"></ul></div>
     <div class="card"><h3>Personagem do Diretor</h3><p>Qualquer .vrm do VRoid Studio. Fica salvo só neste navegador.</p>
       <div class="linha-bt"><label class="bt">Escolher .vrm<input class="fVrm" type="file" accept=".vrm"></label><button class="bt" id="bEsq">Voltar ao padrão</button></div><p class="nota" id="vrmInfo"></p></div>
-    <div class="card"><h3>Movimentos (mocap)</h3><p>Animações prontas deixam os personagens mais naturais. Aceita .glb, .fbx (Mixamo) e .vrma. Sugestão gratuita e livre (CC0): Universal Animation Library, da Quaternius, versão Standard em GLB. Fica salvo só neste navegador.</p>
-      <div class="linha-bt"><label class="bt">Adicionar movimentos<input id="fMov" type="file" accept=".glb,.gltf,.fbx,.vrma" multiple></label><button class="bt" id="bMovEsq">Esquecer movimentos</button></div><p class="nota" id="movInfo">Sem movimentos carregados: usando a animação própria do app.</p></div>
+    <div class="card"><h3>Movimentos (mocap)</h3><p>A Hidra já vem com movimentos gravados de pessoas e animados por artistas. Você pode somar os seus: aceita .glb, .fbx (Mixamo) e .vrma. Eles ficam salvos só neste computador.</p>
+      <div class="linha-bt"><label class="bt">Adicionar movimentos<input id="fMov" type="file" accept=".glb,.gltf,.fbx,.vrma" multiple></label><button class="bt" id="bMovEsq">Esquecer os meus</button></div><p class="nota" id="movInfo">Sem movimentos carregados: usando a animação própria do app.</p></div>
     <div class="card"><h3>Desempenho</h3><p>O modo trading leve desliga os efeitos para não disputar a placa de vídeo com o MetaTrader.</p>
       <label class="campo">Qualidade gráfica<select class="sel" id="qual"><option value="baixa">Leve</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
       <label class="toggle"><input type="checkbox" id="tLeve">Modo trading leve</label>
@@ -1160,7 +1160,7 @@ $('#fMov').addEventListener('change',async e=>{const fs=[...e.target.files];e.ta
 $('#bMovEsq').onclick=()=>emit('mov-esquecer',{});
 addEventListener('hidra:mov-status',e=>{const d=e.detail,i=$('#movInfo');if(d.carregando){i.textContent='Convertendo movimentos para o personagem…';return;}
  if(d.erro){i.textContent='Não encontrei movimentos utilizáveis nesse arquivo (precisa ter esqueleto humanoide e animações de andar, parado ou gestos).';return;}
- i.textContent=d.total?d.total+' movimentos ('+d.andar+' de andar, '+d.parado+' parado, '+d.gesto+' gestos) de '+d.arqs.join(', ')+'.':'Sem movimentos carregados: usando a animação própria do app.';});
+ i.textContent=d.total?'Seus: '+d.total+' movimentos ('+d.andar+' de andar, '+d.parado+' parado, '+d.gesto+' gestos) de '+d.arqs.join(', ')+'.'+(d.pacote?' Eles se somam aos '+d.pacote+' que vêm com a Hidra.':''):d.pacote?'Usando os '+d.pacote+' movimentos que vêm com a Hidra. Os que você adicionar se somam a eles.':'Sem movimentos carregados: usando a animação própria do app.';});
 let vrmCeo='';
 addEventListener('hidra:vrm-agente',e=>{const {k,ok,nome,pac}=e.detail;if(pac){if(ok)RUIM.delete(k);else RUIM.add(k);}else if(ok){st.vrmAg[k]=nome;salvar();corpoMudou(k);}if(tela==='agentes')renderAgentes();
  if(tela==='graf'&&det&&det.g.k===k){notaDet();if(!ok)$('#detNota .det-vrm').firstChild.textContent=pac?'não consegui ler o .vrm do pacote: escolha outro':'não consegui ler esse .vrm, tente outro';}
@@ -1652,7 +1652,10 @@ function animar(dt){const a=vis,B=a.B,k=a.sg,t=T,andando=a.est==='andar';
   for(const n in pose){const base=P[n]||[0,0,0,0],viva=/Arm|Hand/.test(n)?[nz(t,30+n.length)*.04,0,nz(t,40+n.length)*.03]:[0,0,0];P[n]=lerp3(base,[pose[n][0]+viva[0],pose[n][1],pose[n][2]+viva[2],pose[n][3]||0],sm);}}}
  /* molas: cada osso persegue o alvo com inércia (follow-through); pernas vão direto para não escorregar */
  const usaClip=a.mx&&(a.cw.corpo>.001||a.cw.bracos>.001);
- if(usaClip){a.mx.update(dt);}
+ if(usaClip){misturar(a,dt);
+  /* o three.js só regrava o osso quando o clipe muda. Como aqui o osso recebe a mistura, devolve antes o último valor do clipe */
+  const qc=a.qClip||(a.qClip={});for(const n of OSSOS)if(B[n]&&qc[n])B[n].quaternion.copy(qc[n]);if(B.hips&&a.pClip)B.hips.position.copy(a.pClip);
+  a.mx.update(dt);for(const n of OSSOS)if(B[n])(qc[n]||(qc[n]=new THREE.Quaternion())).copy(B[n].quaternion);if(B.hips)(a.pClip||(a.pClip=new THREE.Vector3())).copy(B.hips.position);}
  for(const n of OSSOS){const o=B[n];if(!o)continue;const alvo=P[n]||[0,0,0,0],cu=a.cur[n],ve=a.vel[n],[kk,zz]=MOLA[GRUPO(n)];
   if(!kk){for(let i=0;i<4;i++)cu[i]=alvo[i]||0;}
   else{const h=Math.min(dt,.05),om2=Math.sqrt(kk),cd=2*zz*om2;for(let i=0;i<4;i++){ve[i]=(ve[i]||0)+(((alvo[i]||0)-(cu[i]||0))*kk-(ve[i]||0)*cd)*h;cu[i]=(cu[i]||0)+ve[i]*h;}}
@@ -1672,6 +1675,8 @@ function animar(dt){const a=vis,B=a.B,k=a.sg,t=T,andando=a.est==='andar';
    Aceita .glb/.gltf (ex.: Universal Animation Library da Quaternius, CC0), .fbx (ex.: Mixamo) e .vrma.
    Cada clipe é convertido uma vez para o "esqueleto humanoide normalizado" do VRM e depois montado para cada personagem. */
 const MOV={defs:[],seq:0};
+/* leitura de .vrma e o pacote que vem com a Hidra; carregado só aqui, para o palco abrir mesmo se ele faltar */
+let pacMov=null;const lerModuloMov=async()=>pacMov||(pacMov=await import('./movimentos/movimentos.js'));
 function ossoDe(nome){let n=String(nome).toLowerCase().replace(/^.*[:|]/,'');
  let m=n.match(/^j_bip_([clr])_(.+)$/);/* VRoid: J_Bip_L_UpperArm */
  let lado='',base;if(m){lado=m[1]==='l'?'left':m[1]==='r'?'right':'';base=m[2];}
@@ -1720,12 +1725,12 @@ function extrair(root,clips,arq){root.updateMatrixWorld(true);const mapa={};root
   if(tracks.length>8)out.push({id:++MOV.seq,nome:clip.name||arq,tipo,dur:clip.duration,tracks,arq});}
  return out;}
 async function lerMov(buf,arq){const ext=arq.toLowerCase().split('.').pop();
- if(ext==='vrma'){const m=await import('@pixiv/three-vrm-animation');const l=new GLTFLoader();l.register(p=>new m.VRMAnimationLoaderPlugin(p));const g=await l.parseAsync(buf,'');const va=g.userData.vrmAnimations?.[0];if(!va)return [];
-  return [{id:++MOV.seq,nome:arq,tipo:tipoDe(arq)||'gesto',dur:va.duration,vrma:va,mod:m,arq}];}
+ if(ext==='vrma'){const va=await (await lerModuloMov()).abrirVrma(buf);if(!va)return [];
+  return [{id:++MOV.seq,nome:arq,tipo:tipoDe(arq)||'gesto',dur:va.duration,vrma:va,arq}];}
  if(ext==='fbx'){const {FBXLoader}=await import('three/addons/loaders/FBXLoader.js');const o=new FBXLoader().parse(buf,'');return extrair(o,o.animations,arq);}
  const g=await new GLTFLoader().parseAsync(buf,'');return extrair(g.scene,g.animations,arq);}
 function clipPara(p,def){if(p.clips[def.id])return p.clips[def.id];let c;
- if(def.vrma)c=def.mod.createVRMAnimationClip(def.vrma,p.vrm);
+ if(def.vrma)c=pacMov.montarClipe(def,p.vrm);
  else{const tr=[];for(const t of def.tracks){const node=p.B[t.osso]||p.vrm.humanoid.getNormalizedBoneNode(t.osso);if(!node)continue;const v=Float32Array.from(t.values),st=t.q?4:3;
    if(p.sg<0)for(let i=0;i<v.length;i+=st){v[i]*=-1;v[i+2]*=-1;}
    if(t.q)tr.push(new THREE.QuaternionKeyframeTrack(node.name+'.quaternion',t.times,v));
@@ -1734,27 +1739,41 @@ function clipPara(p,def){if(p.clips[def.id])return p.clips[def.id];let c;
  return p.clips[def.id]=c;}
 function tocar(p,def,laco,fade){if(!p.mx){p.mx=new THREE.AnimationMixer(p.vrm.scene);p.acs={};}let ac=p.acs[def.id];if(!ac){ac=p.mx.clipAction(clipPara(p,def));p.acs[def.id]=ac;}
  ac.setLoop(laco?THREE.LoopRepeat:THREE.LoopOnce,Infinity);ac.clampWhenFinished=!laco;
- if(p.atual===ac&&ac.isRunning())return ac;ac.reset();ac.setEffectiveWeight(1);ac.play();ac.fadeIn(fade);if(p.atual&&p.atual!==ac)p.atual.fadeOut(fade);p.atual=ac;p.atualDef=def;return ac;}
+ if(p.atual===ac&&ac.isRunning())return ac;
+ /* quem ainda está saindo volta de onde parou: recomeçar com peso daria um tranco */
+ if(!(ac.weight>.02&&ac.isRunning()))ac.reset();if(!p.atual)for(const o of Object.values(p.acs))if(o!==ac){o.weight=0;o.stop();}
+ ac.enabled=true;ac.weight=p.atual?(ac.isRunning()?ac.weight:0):1;ac.play();p.fade=fade;p.mist=0;p.mist0=ac.weight;p.atual=ac;p.atualDef=def;return ac;}
+/* mistura os clipes: o atual cresce e os outros cedem na mesma medida. A soma é sempre 1, senão o corpo escorrega para a pose T */
+function misturar(p,dt){const at=p.atual;if(!at)return;const outros=Object.values(p.acs).filter(o=>o!==at&&o.weight>0),s=outros.reduce((x,o)=>x+o.weight,0);
+ const f=p.mist=Math.min(1,(p.mist||0)+dt/(p.fade||.6));at.weight=s?p.mist0+(1-p.mist0)*f*f*(3-2*f):1;for(const o of outros){o.weight=at.weight>=1?0:o.weight*(1-at.weight)/s;if(!o.weight)o.stop();}}
 const sortear=l=>l[Math.floor(rnd()*l.length)];
 const movDe=tipo=>MOV.defs.filter(d=>d.tipo===tipo);
+/* parado e fala: fica num clipe por um tempo e troca por outro; um que não repete é trocado antes de acabar */
+function escolherClipe(a,tipo){const l=movDe(tipo);if(!l.length)return null;const e=a.esc;
+ if(e&&e.tipo===tipo&&a.atualDef===e.def&&a.atual&&l.includes(e.def)&&T<e.ate)return e.def;
+ const outros=l.filter(d=>d!==a.atualDef&&!(d.laco===false&&a.acs?.[d.id]?.weight>.02&&a.acs[d.id].isRunning())),def=sortear(outros.length?outros:l);a.esc={tipo,def,ate:T+(def.laco===false?Math.max(.5,def.dur-1):tipo==='fala'?4+rnd()*4:8+rnd()*8)};return def;}
+/* ritmo do passo = velocidade real ÷ velocidade natural do clipe, para o pé não escorregar */
+function ritmoDoPasso(a,def){a.vPasso=a.vPasso||{};const v=a.vPasso[def.id]||(a.vPasso[def.id]=pacMov?pacMov.velocidadeDoPasso(clipPara(a,def),a.vrm):1.2);
+ return Math.max(.4,Math.min(1.6,(a.velo||0)/(v*(a.hold.scale.x||1))));}
 /* decide, a cada quadro, qual clipe toca e quanto ele manda no corpo e nos braços */
 function dirigirClipes(a,dt){if(!MOV.defs.length){a.cw.corpo=Math.max(0,a.cw.corpo-dt*2);a.cw.bracos=Math.max(0,a.cw.bracos-dt*2);return;}
  let def=null;
  if(a.gestoClip){const ac=a.acs?.[a.gestoClip.id];if(ac&&ac.time<a.gestoClip.dur-.05&&ac.isRunning())def=a.gestoClip;else a.gestoClip=null;}
  if(!def&&a.est==='andar'){const l=movDe('andar');if(l.length){if(!a.andarDef||!l.includes(a.andarDef))a.andarDef=sortear(l);def=a.andarDef;}}
- if(!def){const l=movDe('parado');if(l.length){if(!a.paradoDef||!l.includes(a.paradoDef)||a.trocaParado<T){a.paradoDef=sortear(l);a.trocaParado=T+8+rnd()*10;}def=a.paradoDef;}}
+ if(!def&&estado==='falando'&&modo()!=='grafico')def=escolherClipe(a,'fala');
+ if(!def)def=escolherClipe(a,'parado');
  let alvoC=0,alvoB=0;
- if(def){tocar(a,def,def!==a.gestoClip,.45);if(a.atual)a.atual.timeScale=def.tipo==='andar'?(a.calmo?.85:1.1):1;alvoC=1;alvoB=a.gestoClip?1:a.acao?0:(estado==='falando'?.45:1);}
- else if(a.atual){a.atual.fadeOut(.4);a.atual=null;}
+ if(def){tocar(a,def,def!==a.gestoClip&&def.laco!==false,def.tipo==='andar'?.6:.9);if(a.atual)a.atual.timeScale=def.tipo==='andar'?ritmoDoPasso(a,def):1;alvoC=1;alvoB=a.gestoClip||def.tipo==='fala'&&!a.acao?1:a.acao?0:(estado==='falando'?.45:1);}
+ else a.atual=null;
  a.cw.corpo+=(alvoC-a.cw.corpo)*Math.min(1,dt*3);a.cw.bracos+=(alvoB-a.cw.bracos)*Math.min(1,dt*3);}
 async function carregarMovs(lista){const defs=[];for(const {buf,nome} of lista){try{defs.push(...await lerMov(buf,nome));}catch(e){console.warn('movimento ignorado',nome,e);}}
- MOV.defs.push(...defs);for(const p of [ceo,agP])if(p)p.clips={};return defs;}
-function resumoMovs(){const c={andar:0,parado:0,gesto:0};MOV.defs.forEach(d=>c[d.tipo]++);ui('mov-status',{total:MOV.defs.length,...c,arqs:[...new Set(MOV.defs.map(d=>d.arq))]});}
+ MOV.defs.push(...defs);return defs;}
+function resumoMovs(){const c={andar:0,parado:0,gesto:0},seus=MOV.defs.filter(d=>!d.pacote);seus.forEach(d=>c[d.tipo]++);ui('mov-status',{total:seus.length,...c,arqs:[...new Set(seus.map(d=>d.arq))],pacote:MOV.defs.length-seus.length});}
 addEventListener('hidra:mov-arquivos',async e=>{ui('mov-status',{carregando:true});const novos=await carregarMovs(e.detail.lista);
  for(const f of e.detail.lista)if(novos.some(d=>d.arq===f.nome))await idbOp('readwrite',s=>s.put(f.buf,'mov:'+f.nome));
- resumoMovs();if(!novos.length)ui('mov-status',{erro:true,total:MOV.defs.length});});
+ resumoMovs();if(!novos.length)ui('mov-status',{erro:true});});
 addEventListener('hidra:mov-esquecer',async()=>{const ks=await idbOp('readonly',s=>s.getAllKeys())||[];for(const k of ks)if(String(k).startsWith('mov:'))await idbOp('readwrite',s=>s.delete(k));
- MOV.defs=[];for(const p of [ceo,agP])if(p){p.mx?.stopAllAction();p.atual=null;p.gestoClip=null;p.clips={};p.acs={};}resumoMovs();});
+ MOV.defs=MOV.defs.filter(d=>d.pacote);for(const p of [ceo,agP])if(p){p.mx?.stopAllAction();p.atual=null;p.gestoClip=null;p.andarDef=null;p.clips={};p.acs={};}resumoMovs();});
 /* comportamento: no chat fica no centro, de frente; na espera e no gráfico segue uma rotina calma:
    anda devagar, para, faz um gesto, respira, volta a andar. No gráfico fica à direita, atrás das velas recentes. */
 const ang=(a,b,f)=>{let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*f;};
@@ -1782,7 +1801,7 @@ function destino(a,m){const ar=AREAS[m],p=raiz.position;let x,z,i=0;
 function proximo(a,m){const gm=movDe('gesto');const L=ROTINA[m].filter(r=>r[0]!==a.ultimo&&(r[0]!=='mocap'||gm.length)),tot=L.reduce((s,r)=>s+r[1],0);let r=rnd()*tot,n=L[0][0];for(const [x,pw] of L){r-=pw;if(r<=0){n=x;break;}}a.ultimo=n;a.olhaPara=null;
  if(n==='andar'){destino(a,m);a.espera=.3+rnd()*1;return;}
  if(n==='passear'){destino(a,m);const g=sortear(['costas','queixo','costas','relogio']);a.acao={n:g,t0:T,dur:Math.hypot(a.alvo.x-raiz.position.x,a.alvo.z-raiz.position.z)/.5+1.2};a.espera=.4+rnd()*.8;return;}
- if(n==='mocap'){const d=sortear(gm);a.acao=null;a.gestoClip=d;tocar(a,d,false,.4);a.olhaPara=(rnd()-.5)*.5;a.espera=d.dur+.3+rnd()*.8;return;}
+ if(n==='mocap'){const d=sortear(gm);a.acao=null;a.gestoClip=d;tocar(a,d,false,.8);a.olhaPara=(rnd()-.5)*.5;a.espera=d.dur+.3+rnd()*.8;return;}
  if(n==='apontar')a.olhaPara=-.55;else if(n==='costas'||n==='cruzar')a.olhaPara=(rnd()-.5)*.7;
  agir(n);a.espera=ACOES[n].dur+.2+rnd()*.9;}
 /* CEO na tela do chat: fica de frente para você, mas não parada — dá um passo para o lado, ajeita os óculos, olha em volta, troca de pose.
@@ -1803,8 +1822,11 @@ function comportar(dt){const a=vis,p=raiz.position,m=modo(),fc=foco(),calmo=m===
  /* troca de pose de descanso a cada 5–11 s (falando: só poses que deixam um braço livre) */
  const lista=estado==='falando'?'fala':'geral';if(!a.trocaPose||T>a.trocaPose||(lista==='fala'&&!POSES_DE.fala.some(x=>x[0]===a.pose))){trocarPose(a,lista);a.trocaPose=T+5+rnd()*6;}
  const dx=a.alvo.x-p.x,dz=a.alvo.z-p.z,dist=Math.hypot(dx,dz);
- if(dist>.04){a.est='andar';const v=Math.min(dist,dt*(chat?(dist>.4?1.1:.38):calmo?(m==='grafico'||m==='ficha'?.55:.6)*Math.min(1,.3+dist):1.3));p.x+=dx/dist*v;p.z+=dz/dist*v;a.rumo=Math.atan2(dx,dz);}
- else{a.est='parado';
+ if(dist>.04){a.est='andar';a.rumo=Math.atan2(dx,dz);
+  /* acelera e freia aos poucos, e só pega velocidade depois de virar para onde vai */
+  const real=movDe('andar').length>0,vira=real?Math.max(.12,Math.cos(a.rumo-raiz.rotation.y)):1,vm=(chat?(dist>.4?1.1:.38):calmo?(m==='grafico'||m==='ficha'?.55:.6)*(real?1.35:1)*Math.min(1,.3+dist):1.3)*vira;
+  a.velo=(a.velo||0)+(vm-(a.velo||0))*Math.min(1,dt*4);const v=Math.min(dist,dt*(real?a.velo:vm));p.x+=dx/dist*v;p.z+=dz/dist*v;}
+ else{a.est='parado';a.velo=0;
   if(calmo){a.espera-=dt;a.rumo=a.olhaPara!=null?a.olhaPara:Math.atan2(C.position.x-p.x,C.position.z-p.z)*.8;if(a.espera<0&&!a.acao&&!a.gestoClip)proximo(a,m);}
   else if(chat){a.espera-=dt;a.rumo=Math.atan2(C.position.x-p.x,C.position.z-p.z)*.9;if(a.espera<0&&!a.acao)proximoChat(a);}
   else a.rumo=0;}
@@ -1855,8 +1877,9 @@ function quadro(agora){requestAnimationFrame(quadro);let dt=Math.max(0,Math.min(
  if(QUAL[Q].pos&&(modo()==='chat'||modo()==='espera'||modo()==='ficha'))comp.render();else R.render(S,C);}
 setQual(Q);camera(0,true);aviso.remove();requestAnimationFrame(quadro);
 /* o corpo do Diretor: o que você escolheu ou, sem escolha, o padrão (no teste local, o primeiro .vrm da pasta) */
-/* movimentos salvos neste navegador */
-(async()=>{const ks=(await idbOp('readonly',s=>s.getAllKeys())||[]).filter(k=>String(k).startsWith('mov:'));if(!ks.length){resumoMovs();return;}
+/* movimentos que vêm com a Hidra e, depois, os salvos neste navegador */
+(async()=>{try{MOV.defs.push(...await (await lerModuloMov()).lerPacote());}catch(e){console.warn('sem os movimentos da Hidra',e);}
+ const ks=(await idbOp('readonly',s=>s.getAllKeys())||[]).filter(k=>String(k).startsWith('mov:'));if(!ks.length){resumoMovs();return;}
  const lista=[];for(const k of ks){const buf=await idbOp('readonly',s=>s.get(k));if(buf)lista.push({buf,nome:String(k).slice(4)});}await carregarMovs(lista);resumoMovs();})();
 async function vestirPadrao(){try{const r=await fetch('vrm/lista.json');if(r.ok){const l=await r.json();if(Array.isArray(l)&&l.length){ui('vrm-status',{tem:false,carregando:true,msg:'Baixando personagem…'});const b=await fetch('vrm/'+encodeURIComponent(String(l[0])));if(b.ok&&await vestir(await b.arrayBuffer()))return;}}}catch(e){}
  ui('vrm-status',{tem:false});}
