@@ -58,20 +58,20 @@ test('selo: preço de agente do mesmo autor fica fora do pódio; o de um agente 
 const BBB = { simbolo: 'BBB', nome: 'Ação B', tick: 0.5, valorTick: 1, moeda: 'BRL', unidade: 'ações', passoQtd: 0.1 };
 test('L2: procurar, adicionar, operar com stop, usar por outro agente, reabrir e remover', comRelogio(async () => {
   let preco = 100; const f = { ...fonte(s => (s === 'BBB' ? preco : 10), { procura: true, tempos: ['1m', '1h'] }), procurar: ({ texto }) => ('bbb acao'.includes(texto.toLowerCase()) ? [BBB, { ...BBB, simbolo: 'RUIM', tick: 0 }, { ...BBB, simbolo: 'X\u202eY' }, null] : []) };
-  const ags = { fo: f, op: { man: { ...MESA, autor: 'outro' } }, muda: { man: { fonte: { id: 'f-muda', nome: 'Com erro', procura: true }, ativos: [{ ...ATIVO, simbolo: 'CCC' }] }, procurar: () => { throw new Error('terminal fechado'); } } };
+  f.man.categoria = 'pesquisa'; const ags = { fo: f, op: { man: { ...MESA, autor: 'outro' } }, muda: { man: { fonte: { id: 'f-muda', nome: 'Com erro', procura: true }, ativos: [{ ...ATIVO, simbolo: 'CCC' }] }, procurar: () => { throw new Error('terminal fechado'); } } };
   let m = montarDireto(ags);
   try {
     await m.n.iniciar(); assert.deepEqual((await m.n.procurarAtivos({ texto: 'bbb' })).itens, [], 'fonte sem aprovação não é consultada'); await m.aprovar('fo', 'op', 'muda');
     const r = await m.n.procurarAtivos({ texto: 'BBB' }); assert.deepEqual(r.itens.map(i => [i.fonte, i.ativo.simbolo, i.ativo.tick, i.tempos]), [['f-um', 'BBB', 0.5, ['1m', '1h']]]); assert.equal(r.erros[0].erro, 'terminal fechado');
     assert.deepEqual((await m.n.procurarAtivos({ texto: 'aaa' })).itens.map(i => i.ativo.simbolo), ['AAA'], 'os declarados também aparecem');
-    await assert.rejects(m.n.adicionarGrafico({ fonte: 'f-um', simbolo: 'BBB', tf: '1D' }), /não fornece o tempo/); await assert.rejects(m.n.adicionarGrafico({ fonte: 'f-um', simbolo: 'RUIM', tf: '1h' }), /não tem o ativo/); await assert.rejects(m.n.adicionarGrafico({ fonte: 'f-um', simbolo: 'BBB', tf: '1h', agente: 'ninguem' }), /agente aprovado/);
+    await assert.rejects(m.n.adicionarGrafico({ fonte: 'f-um', simbolo: 'BBB', tf: '1D' }), /não fornece o tempo/); await assert.rejects(m.n.adicionarGrafico({ fonte: 'f-um', simbolo: 'RUIM', tf: '1h', agente: 'op' }), /não tem o ativo/); await assert.rejects(m.n.adicionarGrafico({ fonte: 'f-um', simbolo: 'BBB', tf: '1h', agente: 'ninguem' }), /agente aprovado/);
     const g = await m.n.adicionarGrafico({ fonte: 'f-um', simbolo: 'BBB', tf: '1h', agente: 'op', espec: { tick: 99 } }); assert.equal(g.espec.tick, 0.5); assert.equal(g.qtd, 1); await assert.rejects(m.n.adicionarGrafico({ fonte: 'f-um', simbolo: 'BBB', tf: '1h', agente: 'op' }), /já está/);
     assert.deepEqual(await m.pedir.op('graficos'), [{ fonte: 'f-um', simbolo: 'BBB', tf: '1h', qtd: 1 }]); assert.ok((await m.pedir.op('ativos')).some(a => a.simbolo === 'BBB' && a.fonte === 'f-um'));
     assert.equal((await m.pedir.op('candles', { fonte: 'f-um', simbolo: 'BBB', tf: '1h', n: 5 })).length, 5);
     await m.pedir.op('mesa', { tipo: 'abrir', fonte: 'f-um', simbolo: 'BBB', lado: 'compra', qtd: 1, stopLoss: 90 }); await m.n.mesa({ tipo: 'abrir', fonte: 'f-um', simbolo: 'BBB', lado: 'venda', qtd: 2 });
     m.n.encerrar(); m = montarDireto(ags, { dados: m.dados }); await m.n.iniciar(); assert.equal(m.n.estado().graficos[0].id, g.id, 'volta ao reiniciar');
     await m.n.conferirMesa(); preco = 80; relogio.andar(5 * MIN); await m.n.conferirMesa(); const ps = m.n.estado().posicoes; assert.deepEqual(ps.map(p => [p.agente, p.preco]), [['voce', 80]], 'o stop do ativo adicionado é conferido');
-    m.n.mudarGrafico(g.id, { agente: 'fo' }); assert.deepEqual(await m.pedir.op('graficos'), []); assert.equal(m.n.estado().graficos[0].agente, 'fo');
+    assert.throws(() => m.n.mudarGrafico(g.id, { agente: 'fo' }), /não é um agente de operação/); await assert.rejects(m.n.adicionarGrafico({ fonte: 'f-um', simbolo: 'BBB', tf: '1m' }), /não é um agente de operação/); assert.equal(m.n.estado().graficos[0].agente, 'op');
     m.n.removerGrafico(g.id); assert.deepEqual(m.n.estado().graficos, []); relogio.andar(5 * MIN); await m.n.conferirMesa(); assert.deepEqual(m.n.estado().avisos, [], 'a posição aberta continua acompanhada sem o gráfico'); assert.throws(() => m.n.removerGrafico('x'), /não encontrado/);
   } finally { m.fim(); }
 }));

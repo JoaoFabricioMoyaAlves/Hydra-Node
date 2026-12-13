@@ -264,10 +264,6 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 .gcard.sem{cursor:default}.gcard.sem:hover{border-color:var(--lin)}
 .det-meu{display:flex;align-items:center;gap:8px;font-size:13px;text-shadow:none}.det-meu select.sel{min-height:34px;font-size:13px}.det-meu[hidden]{display:none}
 .dlg-c .campo input,.dlg-c .campo select{min-height:44px;border-radius:10px;border:1px solid var(--lin);background:var(--pan2);padding:0 12px;font-size:15px}
-.achados{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto;margin:0 0 14px}
-.achados button{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--lin);background:var(--pan);color:inherit;text-align:left;cursor:pointer}
-.achados button:hover{border-color:var(--hid)}.achados button[aria-pressed=true]{border-color:var(--hid);background:rgba(var(--hid-rgb),.16)}.achados small{color:var(--mut)}
-.duas-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
 .diag{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);font-size:13px}.diag summary{cursor:pointer;font-weight:700}.diag ul{list-style:none;margin:8px 0 0;padding:0;max-height:26vh;overflow:auto}
 .diag li{padding:6px 0;border-top:1px solid rgba(255,255,255,.06);overflow-wrap:anywhere;color:var(--mut)}.diag li b{color:var(--ink);margin-right:6px}
 .hist{list-style:none;margin:0;padding:0;max-height:60vh;overflow:auto}
@@ -866,7 +862,7 @@ function renderGrade(){const gs=GRAFS.filter(g=>ativo(g.k));$('#grade').hidden=!
   const top=el('div','gtop'),esq=el('div');esq.append(el('b',null,g.ativo+' '),el('small',null,g.tf));const dir=el('div');const pc=el('span','preco','…'),va=el('small',null,'');dir.append(pc,va);top.append(esq,dir);
   const cv=el('canvas');cv.setAttribute('aria-hidden','true');b.append(top,agTag(g.k),cv);b.setAttribute('aria-label','Abrir gráfico '+g.ativo+' '+g.tf+' do '+AG[g.k].nome);b.onclick=()=>abrirDet(g);
   CARTOES.push({g,cv,pc,va});return b;}),...(N?SEMESP.map(semEspN):[]));
- if(!gs.length&&!(N&&SEMESP.length))$('#grade').append(el('p','nota',N?'Nenhum agente com gráficos está ativo. Aprove um agente que forneça cotações, como o Neon, ou use Adicionar ativo.':'Nenhum agente com gráficos está ativo.'));
+ if(!gs.length&&!(N&&SEMESP.length))$('#grade').append(el('p','nota',N?'Nenhum gráfico ainda. Ele aparece quando um agente de operação está ativo. Clique em Adicionar gráfico e o Diretor resolve isso com você.':'Nenhum agente com gráficos está ativo.'));
  requestAnimationFrame(atualizarCartoes);}
 function atualizarCartoes(){CARTOES.forEach(({g,cv,pc,va})=>{if(N&&!aVista(pc))return;const s=serie(g,g.tf);if(!s){const r=SERIES.get(idS(g,g.tf));if(r&&r.erro){pc.textContent='sem dados';va.textContent='';cv.hidden=true;let p=pc.closest('.gcard').querySelector('.nota');if(!p){p=el('p','nota');cv.after(p);}p.textContent=r.erro;}return;}if(cv.hidden){cv.hidden=false;cv.nextSibling?.remove();}const u=s.cs[s.cs.length-1],a=s.cs[s.cs.length-2],vr=(u.c/a.c-1)*100;
  pc.textContent=fmtP(u.c,g);va.className=vr>=0?'pos':'neg';va.textContent=' '+(vr>=0?'+':'')+vr.toFixed(2).replace('.',',')+'%';desenhar(cv,s,{ini:Math.max(0,s.cs.length-90),n:Math.min(90,s.cs.length),mini:true},g);});}
@@ -1214,40 +1210,29 @@ const SEMESP=[];
 function grafsN(lista){const antes=GRAFS.slice(),donoDe=id=>lista.find(f=>f.fonte&&f.fonte.id===id);GRAFS.length=0;SEMESP.length=0;
  const espec=(x,a)=>{const id=idA(x.fonte,x.simbolo);if(!ESPEC[id]&&a)try{ESPEC[id]=HG.definirAtivo(a);}catch(e){}return ESPEC[id];};
  /* mantém o mesmo objeto de cada gráfico: o que está aberto na tela compara por referência */
- lista.forEach(f=>f.graficos.forEach(x=>{const d=donoDe(x.fonte);
+ lista.filter(f=>f.opera).forEach(f=>f.graficos.forEach(x=>{const d=donoDe(x.fonte);
   if(!espec(x,f.ativos.find(i=>i.simbolo===x.simbolo))){if(ativo(f.id))SEMESP.push({k:f.id,ativo:x.simbolo,tf:x.tf,motivo:d?'A fonte '+d.fonte.nome+' não informa a especificação deste ativo (tick e valor do tick).':'A fonte "'+x.fonte+'" não está instalada.'});return;}
   GRAFS.push(antes.find(g=>!g.gid&&g.k===f.id&&g.fonte===x.fonte&&g.ativo===x.simbolo&&g.tf===x.tf)||{k:f.id,ativo:x.simbolo,tf:x.tf,fonte:x.fonte,qtd:x.qtd});}));
- (NEST.graficos||[]).forEach(x=>{const d=donoDe(x.fonte),k=d&&d.aprovado?[x.agente,d.id].find(i=>AG[i]&&ativo(i)):null;espec(x,x.espec);
-  if(!k){SEMESP.push({gid:x.id,ativo:x.simbolo,tf:x.tf,motivo:!d?'A fonte "'+x.fonte+'" não está instalada.':d.aprovado?'O agente deste gráfico está pausado.':'A fonte '+d.fonte.nome+' espera a sua aprovação em Agentes.'});return;}
+ (NEST.graficos||[]).forEach(x=>{const d=donoDe(x.fonte),a=lista.find(f=>f.id===x.agente),k=d&&d.aprovado&&a&&a.opera&&ativo(a.id)?a.id:null;espec(x,x.espec);
+  if(!k){SEMESP.push({gid:x.id,ativo:x.simbolo,tf:x.tf,motivo:!d?'A fonte "'+x.fonte+'" não está instalada.':!d.aprovado?'A fonte '+d.fonte.nome+' espera a sua aprovação em Agentes.':!a?'O agente deste gráfico foi removido. Peça outro ao Diretor.':!a.opera?a.nome+' não é um agente de operação. Peça um ao Diretor.':a.nome+' não está ativo. Veja a situação em Agentes.'});return;}
   const g=antes.find(o=>o.gid===x.id)||{gid:x.id,ativo:x.simbolo,tf:x.tf,fonte:x.fonte,qtd:x.qtd};g.k=k;GRAFS.push(g);});}
 function semEspN(g){const b=el('div','card gcard sem'),top=el('div','gtop'),esq=el('div');esq.append(el('b',null,g.ativo+' '),el('small',null,g.tf));top.append(esq,el('small',null,'sem gráfico'));b.append(top);if(g.k)b.append(agTag(g.k));b.append(el('p','nota',g.motivo));
  if(g.gid){const r=el('button','bt mini-bt','Remover gráfico');r.type='button';r.onclick=()=>N.removerGrafico(g.gid).catch(()=>{});b.append(r);}return b;}
 /* no gráfico aberto, se foi você quem adicionou: quem aparece nele e o botão de remover */
 const aprovados=()=>Object.keys(FN).filter(k=>k!=='ceo'&&FN[k].aprovado&&AG[k]);
 function opcoes(sel,l,v){sel.replaceChildren(...l.map(([id,n])=>{const o=el('option',null,n);o.value=id;return o;}));if(v!=null)sel.value=v;}
-function meuGraficoN(g){const box=$('#detMeu');box.hidden=!g.gid;if(!g.gid)return;const s=el('select','sel'),r=el('button','bt mini-bt','Remover gráfico');r.type='button';s.setAttribute('aria-label','Agente que aparece neste gráfico');opcoes(s,aprovados().map(k=>[k,AG[k].nome]),g.k);
+function meuGraficoN(g){const box=$('#detMeu');box.hidden=!g.gid;if(!g.gid)return;const s=el('select','sel'),r=el('button','bt mini-bt','Remover gráfico');r.type='button';s.setAttribute('aria-label','Agente que aparece neste gráfico');opcoes(s,aprovados().filter(k=>FN[k].opera).map(k=>[k,AG[k].nome]),g.k);
  s.onchange=()=>N.mudarGrafico(g.gid,{agente:s.value}).catch(e=>avisoDet(e.message));r.onclick=()=>{if(!r.dataset.ok){r.dataset.ok='1';r.textContent='Clique de novo para remover';return;}N.removerGrafico(g.gid).catch(e=>avisoDet(e.message));};box.replaceChildren(s,r);}
 function graficosN(l){NEST.graficos=l;grafsN(Object.values(FN).filter(f=>f.graficos));if(det&&!GRAFS.includes(det.g))det=null;if(tela!=='graf')return;
  if(!det){assinaturas();renderGrade();return;}$('#detAg').replaceWith(Object.assign(agTag(det.g.k),{id:'detAg'}));meuGraficoN(det.g);atualizarPalco();redesDet();}
 
-/* ---- janela: adicionar ativo ---- */
-function janelaN(tit,sub){const d=$('#dlgConf'),c=$('#dcCorpo'),h=el('h2',null,tit);h.id='dcTit';c.replaceChildren(h,el('p','sub',sub));const campo=(t,x)=>{const l=el('label','campo',t);l.append(x);return l;};
- const rod=el('div','dlg-rod'),bx=el('button','bt','Cancelar'),ok=el('button','bt pri'),info=el('p','nota');bx.type=ok.type='button';bx.onclick=()=>d.close();info.setAttribute('role','status');rod.append(bx,ok);return {d,c,campo,rod,ok,info};}
-function adicionarN(){const {d,c,campo,rod,ok,info}=janelaN('Adicionar ativo','Procure pelo nome ou pelo código. O preço é real e as operações são simuladas.');
- const fs=aprovados().filter(k=>FN[k].fonte).map(k=>FN[k].fonte),q=el('input'),sf=el('select','sel'),lista=el('div','achados'),st2=el('select','sel'),sa=el('select','sel'),duas=el('div','duas-c');let esc=null,vez=0,espera=0;
- q.type='search';q.maxLength=40;q.placeholder='BTC, PETR4, euro…';q.autocomplete='off';opcoes(sf,[['','Todas as fontes aprovadas'],...fs.map(f=>[f.id,f.nome])]);ok.textContent='Adicionar gráfico';ok.disabled=true;lista.setAttribute('role','group');lista.setAttribute('aria-label','Ativos encontrados');
- const escolher=(i,b)=>{esc=i;lista.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const dono=aprovados().find(k=>FN[k].fonte&&FN[k].fonte.id===i.fonte);opcoes(st2,i.tempos.map(t=>[t,t]),i.tempos.includes(st2.value)?st2.value:i.tempos.includes('1h')?'1h':i.tempos[0]);
-  const antes=sa.value;opcoes(sa,aprovados().map(k=>[k,AG[k].nome+(k===dono?' (dono da fonte)':'')]),dono);if(antes&&escolher.mexeu&&AG[antes])sa.value=antes;ok.disabled=false;};
- sa.onchange=()=>{escolher.mexeu=true;};
- const buscar=async()=>{const t=q.value.trim(),v=++vez;esc=null;ok.disabled=true;if(!t){lista.replaceChildren();info.textContent='';return;}info.textContent='Procurando…';
-  try{const r=await N.procurarAtivos(sf.value?{texto:t,fonte:sf.value}:{texto:t});if(v!==vez)return;
-   lista.replaceChildren(...r.itens.map(i=>{const b=el('button');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('b',null,i.ativo.simbolo),el('span',null,i.ativo.nome||''),el('small',null,i.fonteNome+' · em '+i.ativo.moeda));b.onclick=()=>escolher(i,b);return b;}));
-   info.textContent=[r.itens.length?'':'Nada encontrado com "'+t+'".',...r.erros.map(e=>e.fonteNome+': '+e.erro)].filter(Boolean).join(' · ');
-  }catch(e){if(v===vez){lista.replaceChildren();info.textContent=e.message;}}};
- q.oninput=()=>{clearTimeout(espera);espera=setTimeout(buscar,350);};q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(espera);buscar();}};sf.onchange=buscar;
- ok.onclick=async()=>{ok.disabled=true;try{await N.adicionarGrafico({fonte:esc.fonte,simbolo:esc.ativo.simbolo,tf:st2.value,agente:sa.value});d.close();}catch(e){info.textContent=e.message;ok.disabled=false;}};
- duas.append(campo('Tempo gráfico',st2),campo('Agente que aparece no gráfico',sa));c.append(campo('Ativo',q),campo('Fonte',sf),info,lista,duas,el('p','nota','O agente escolhido recebe este gráfico. Um agente de operação com permissão de mercado pode operar nele, sempre na conta simulada.'),rod);
- if(!fs.length)info.textContent='Nenhum agente fornece cotações ainda. Em Agentes, instale o Neon (cripto) ou a Ponte MT5, ou peça uma fonte ao Diretor.';d.showModal();q.focus();}
+/* um gráfico só existe com um agente de operação: quem resolve isso com você é o Diretor */
+function graficoN(){conversar('ceo');const i=$('#iChat');if(PEND.ceo||CONV.ceo.some(m=>m.pedido)){i.focus();return;}
+ const l=Object.keys(FN).filter(k=>k!=='ceo'&&FN[k].opera&&AG[k]),nomes=x=>x.map(k=>AG[k].nome).join(', '),on=l.filter(ativo),off=l.filter(k=>!on.includes(k)),neon=(NEST.prontos||[]).some(p=>p.id==='cripto');
+ avisoN('ceo','Um gráfico só aparece quando um agente de operação cuida dele: é esse agente que acompanha o ativo e pode operar, sempre na conta simulada. '
+  +(on.length?'Você já tem '+nomes(on)+'. Posso colocar o gráfico com '+(on.length>1?'um deles':'ele')+' ou montar um agente novo para a sua estratégia. ':off.length?'Você tem '+nomes(off)+(off.length>1?', que não estão ativos':', que não está ativo')+': veja a situação em Agentes. Também posso montar um agente novo. ':'Você ainda não tem nenhum. Eu monto um com a sua estratégia'+(neon?', ou instalo o Neon, que já vem pronto para cripto':'')+'. ')
+  +(NEST.temChave?'Qual ativo você quer operar?':'Para conversar comigo, coloque a chave da OpenRouter em Configurações.'+(neon?' Sem a chave, você pode instalar o Neon na tela de Agentes.':'')),NEST.temChave?null:'cfg');
+ if(!NEST.temChave)return;if(!i.value)i.value='Quero operar ';i.focus();i.setSelectionRange(i.value.length,i.value.length);}
 const releN=async()=>{const r=await N.procurarAgentes();NEST=await N.estado();aplicarFichas(r.agentes);prontosN();$('#agProb').textContent=r.problemas.map(x=>'Pasta '+x.pasta+': '+x.erro).join(' · ');},avisoAg=t=>{$('#agAviso').textContent=t;};
 async function instalarN(){avisoAg('Escolha o arquivo .zip do agente.');try{const id=await N.instalarZip();if(!id){avisoAg('');return;}await releN();avisoAg(AG[id].nome+' foi instalado e está parado. Analise e decida antes de ele rodar.');abrirFicha(id);}catch(e){avisoAg(e.message);}}
 function removerN(bts,k){const f=FN[k];if(k==='ceo')return;const r=el('button','bt','Remover agente');r.type='button';
@@ -1297,7 +1282,7 @@ const pedirMesa=m=>(avisoDet('Consultando o preço agora…',30000),N.mesa(m)).t
 
 /* ---- conversa com a IA ---- */
 const deBanco=(l,k)=>l.map(m=>m.papel==='user'?{de:'eu',txt:m.texto}:{de:'ceo',quem:k,txt:m.texto,pronto:true});
-function avisoN(k,txt,acao){const m={de:'ceo',quem:k,txt,acao,pronto:true};CONV[k].push(m);if(conversa===k){desenharCols();estado('pronto');}}
+function avisoN(k,txt,acao){const m={de:'ceo',quem:k,txt,acao,pronto:true};const L=CONV[k],u=L[L.length-1];if(u&&u.de==='ceo'&&u.txt===txt)L.pop();L.push(m);if(conversa===k){desenharCols();estado('pronto');}}
 async function enviarN(txt){const k=conversa,L=CONV[k],ped=L.find(m=>m.pedido);
  /* há um cartão esperando: escrever é responder a ele com outras palavras */
  if(k==='ceo'&&ped){try{const r=await N.responder(ped.pedido.id,{sim:false,comentario:txt});L.push({de:'eu',txt:r.texto});desenharCols();}catch(e){$('#iChat').value=txt;}return;}
@@ -1409,7 +1394,7 @@ function iniciarN(){const E=NEST;document.body.classList.add('nativo');restauran
  NEWS.push(...E.registros.map(novoRegistro).sort((a,b)=>b.t-a.t));E.marcas.forEach(marcarN);montarRankN();rankN(E.ranking);
  window.Hidra.mundo=()=>Object.keys(FN).filter(k=>FN[k].aprovado&&AG[k]).map(k=>({k,nome:AG[k].nome,cor:AG[k].cor,habitat:FN[k].habitat&&FN[k].habitat.nome,pacote:pacote(k),tarefa:FN[k].pausado?'pausado':AG[k].tarefa}));
  window.Hidra.pacote=pacote;
- const cab=el('div','linha-bt'),ad=el('button','bt pri','Adicionar ativo'),meu=el('span','det-meu');ad.type='button';ad.id='bAtivo';ad.onclick=adicionarN;cab.append(ad);$('#t-graf .cab').append(cab);meu.id='detMeu';meu.hidden=true;$('#detAg').after(meu);
+ const cab=el('div','linha-bt'),ad=el('button','bt pri','Adicionar gráfico'),meu=el('span','det-meu');ad.type='button';ad.id='bAtivo';ad.onclick=graficoN;cab.append(ad);$('#t-graf .cab').append(cab);meu.id='detMeu';meu.hidden=true;$('#detAg').after(meu);
  const cx=el('section','card abertas'),av=el('p','alerta'),tb=el('table','tab'),th=el('thead'),trh=el('tr');cx.id='abertas';cx.hidden=true;av.id='avStops';av.setAttribute('role','alert');tb.id='tbAbertas';
  trh.append(...['Agente','Posição','Fonte','Entrada','Preço','Stop loss / gain','Líquido, com custo',''].map(t=>el('th',null,t)));th.append(trh);tb.append(th,el('tbody'));const tw=el('div','tabela-w');tw.append(tb);cx.append(el('h2',null,'Posições abertas (simuladas)'),av,tw);$('#grade').before(cx);
  if(E.posicoesSemAtivo)cx.after(el('p','nota',E.posicoesSemAtivo+' operação(ões) antiga(s) esperam um agente que conheça o ativo. Elas continuam guardadas e voltam quando ele for instalado e o programa reiniciar.'));

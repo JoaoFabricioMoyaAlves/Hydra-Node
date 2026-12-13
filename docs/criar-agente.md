@@ -27,7 +27,7 @@ agentes/
 1. Copie [`modelos/agente-estrategia`](../modelos/agente-estrategia) para a pasta dos agentes, com outro nome.
 2. No `hidra.json`, troque `id`, `nome`, `autor` e `descricao`.
 3. Em **Agentes**, clique em **Procurar de novo**. Aprove o seu agente e um que forneça cotações, como o Neon.
-4. Em **Gráficos**, clique em **Adicionar ativo**, procure o ativo, escolha o tempo e, em "Agente que aparece no gráfico", o seu agente.
+4. Em **Gráficos**, clique em **Adicionar gráfico** e diga ao Diretor qual ativo quer e que quem cuida dele é o seu agente.
 5. Em até um minuto ele acompanha o gráfico, marca suporte e resistência e mede o backtest. Quando as médias se cruzam, opera na mesa simulada. O resultado aparece em **Gain Rank**.
 6. Para ter a sua estratégia, mude a função `sinais` do `agente.js`. Depois de salvar, clique em **Procurar de novo** e aprove outra vez.
 
@@ -117,7 +117,7 @@ Se os documentos bastarem, **não escreva código**: deixe `execucao` fora do `h
 - `campos` precisa de `t` e `c`. Se a API só dá o fechamento, cada candle abre no fechamento do anterior.
 - Parâmetros da `url`: `{simbolo}`, `{tf}`, `{n}`, `{de}` e `{ate}`. `maximo` é o teto de candles por pedido. `folga` (1 a 10) alarga o período de `{de}` para cobrir feriados e fins de semana.
 - `codigos` troca o símbolo pelo nome dele na API: `{"USDBRL": 1}`.
-- `busca` liga o agente ao botão **Adicionar ativo**: um pedido com `{texto}` e `{n}`, e em `campos` ao menos `simbolo`, `tick` e `valorTick`. Ou `"codigo"`, com `hidra.procurarAtivos`.
+- `busca` deixa o Diretor achar ativos nesta fonte: um pedido com `{texto}` e `{n}`, e em `campos` ao menos `simbolo`, `tick` e `valorTick`. Ou `"codigo"`, com `hidra.procurarAtivos`.
 - Sem `fonte`, valem o `id` e o `nome` do agente. `pedidosPorMinuto` limita o ritmo.
 
 ### carteira/conexao.json
@@ -234,7 +234,7 @@ Campos desconhecidos são recusados.
 | Campo | O que é |
 |---|---|
 | `id` | 2 a 32 letras minúsculas, números ou hífens. Único |
-| `categoria` | `pesquisa`, `operacao`, `financeiro` ou `risco`. Sem ela, a base deduz pelas pastas |
+| `categoria` | `pesquisa`, `operacao`, `financeiro` ou `risco`. Sem ela, a base deduz pelas pastas. Só um agente de operação (`operacao`, ou com a permissão `mesa`) tem gráfico na tela; os outros podem fornecer cotações a ele |
 | `execucao` | só se tiver código: `{"tipo":"js","entrada":"agente.js"}` ou `{"tipo":"programa","comando":"python","entrada":"agente.py"}` |
 | `cor` | `#rrggbb`, usada nas telas e no habitat |
 | `modelo`, `limiteDiario` | modelo sugerido da OpenRouter e limite de gasto por dia, em dólares. O usuário pode mudar |
@@ -289,7 +289,7 @@ hidra.aoIniciar(() => {
 | `mesa({tipo, ...})` | `abrir` (`simbolo, fonte, lado, qtd, stopLoss, stopGain`), `stop_loss`, `stop_gain`, `encerrar` |
 | `posicoes()` | as posições abertas e, depois, as últimas 100 encerradas, da mais antiga para a mais nova. `resultado` é só do preço; `liquido` já desconta o `custo` |
 | `ativos()` | os ativos que você pode usar, cada um com a `fonte`. Inclui os que o usuário adicionou na tela |
-| `graficos()` | os seus gráficos: os de `grafico/conexao.json` e os que o usuário entregou a você em **Adicionar ativo**. Cada um: `{fonte, simbolo, tf, qtd}` |
+| `graficos()` | os seus gráficos: os de `grafico/conexao.json` e os que o Diretor entregou a você a pedido do usuário. Cada um: `{fonte, simbolo, tf, qtd}` |
 | `aoMudarPosicao(fn)` | avisa quando uma posição sua muda sem ter sido você. Veja [Posições](#posições) |
 | `medir({nome, simbolo, fonte, tf, n, sinais})` | backtest feito pela base. `sinais`: `{t, lado, stopLoss, stopGain}`. A resposta traz `ignorados`: quantos sinais não viraram operação e por quê |
 | `pensar(mensagens)` | chama a LLM. `mensagens`: `{papel, texto}` |
@@ -327,7 +327,7 @@ A função registrada com `hidra.fonte` devolve candles `{t, o, h, l, c, v}`, do
 - `tempos`: os tempos gráficos que você fornece. Sem o campo, a base entende que são todos. O preço de uma operação vem do menor deles, e uma cotação só é dada como velha depois de um candle inteiro (mais uma folga) sem novidade.
 - `pedidosPorMinuto` (5 a 600, padrão 100): quantas vezes por minuto a base pode pedir candles a você. Declare menos se o site que você consulta limitar mais. Cada agente também só pode fazer 120 buscas por minuto.
 - A base guarda cada série e a divide entre gráficos, agentes e mesa: depois da primeira vez, ela pede só os candles que faltam. A conferência de stops tem prioridade sobre os gráficos.
-- `busca: "codigo"`: a fonte sabe procurar ativos que não estão em `ativos`. É o que alimenta o botão **Adicionar ativo**. A função de `hidra.procurarAtivos` recebe `{texto, n}` e devolve até `n` ativos (no máximo 30) com os campos da tabela acima. A base confere cada um com as mesmas regras do `hidra.json`; os inválidos ficam de fora e aparecem no diagnóstico do seu agente.
+- `busca: "codigo"`: a fonte sabe procurar ativos que não estão em `ativos`. É o que o Diretor usa para achar um ativo. A função de `hidra.procurarAtivos` recebe `{texto, n}` e devolve até `n` ativos (no máximo 30) com os campos da tabela acima. A base confere cada um com as mesmas regras do `hidra.json`; os inválidos ficam de fora e aparecem no diagnóstico do seu agente.
 - O gráfico adicionado guarda a especificação que você devolveu. Ele volta ao reiniciar, e os stops das operações nele continuam sendo conferidos mesmo se o gráfico for removido.
 - Os textos (`nome`, `simbolo`, `moeda`, `unidade`) não aceitam caracteres de controle.
 
