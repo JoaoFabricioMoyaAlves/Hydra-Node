@@ -247,6 +247,7 @@ A construção do agente no mundo 3D. Sem esta pasta ele usa a padrão. O `habit
 - `autor` e `licenca` são obrigatórios quando há um modelo, e aparecem na aprovação e na ficha. Só inclua o que você tem direito de distribuir.
 - Mudar a construção pede aprovação de novo, e ela é refeita na hora, com o mundo aberto.
 - O Diretor também aceita: `agentes/diretor/habitat/`. A mudança dele vale sem aprovação, depois de **Procurar de novo** na tela Agentes ou de reabrir a Hidra.
+- No mundo, um clique num habitat e **Alterar** abre todas as construções: as das pastas dos agentes aprovados, as que vêm com a Hidra e os desenhos dela. A troca é só aparência: fica nas preferências do usuário, não muda a pasta e não pede aprovação.
 - Há uma casa com torre feita só de formas em [`modelos/agente-completo`](../modelos/agente-completo/habitat/habitat.json).
 
 ## Com ou sem código

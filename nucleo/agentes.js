@@ -7,7 +7,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { conferirManifesto, fatos } = require('./manifesto.js'), { lerDocumentos } = require('./pasta.js'), { arquivoDoHabitat, ehGltf } = require('./habitat.js');
+const { conferirManifesto, fatos } = require('./manifesto.js'), { lerDocumentos } = require('./pasta.js'), { ehGltf } = require('./habitat.js');
 
 const MODELO = /^[\w.:~\/@+-]{1,150}$/; /* nome de um modelo de IA */
 const CORPO_DIRETOR = 'modelo3d/diretor.vrm'; /* o que vem com a Hidra; outro .vrm na mesma pasta toma o lugar dele */
@@ -157,8 +157,6 @@ function criarAgentes({ pastas, ehOficial = () => false, banco, executores, aoPe
       if (crypto.createHash('sha256').update(b).digest('hex') !== v.hash) throw new Error('O personagem mudou depois da aprovação.');
       return b;
     },
-    /** Um modelo ou textura da construção, da cópia em memória: são os mesmos bytes que o usuário aprovou. */
-    habitat(id, nome) { const a = pega(id); if (!a.habitat || !aprovado(a)) throw new Error('Sem construção aprovada.'); return arquivoDoHabitat(a.arquivos, nome); },
     opera,
     ficha: a => { const d = decisao(a.id), m = a.manifesto, ok = aprovado(a); return {
       id: a.id, nome: m.nome, versao: m.versao, autor: m.autor, oficial: a.oficial, pasta: path.basename(a.pasta), descricao: m.descricao, funcao: m.funcao || m.descricao.slice(0, 60), categoria: m.categoria, opera: opera(a), cor: m.cor || '#8fd3ff', impressao: a.impressao,

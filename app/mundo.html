@@ -48,10 +48,10 @@ button:disabled{opacity:.45;cursor:default}
 .tag b{display:block;color:var(--c)}.tag span{color:#cfd6df}
 .longe .tag span{display:none}
 .placa{position:absolute;transform:translate(-50%,-100%);font:700 13px Manrope,sans-serif;color:var(--c);text-shadow:0 0 8px #000,0 0 3px #000;white-space:nowrap}
-.balao{position:absolute;transform:translate(-50%,calc(-100% - 12px));pointer-events:auto;display:flex;align-items:center;gap:12px;white-space:nowrap;padding:7px 8px 7px 12px;border-radius:12px;background:rgba(8,12,18,.94);border:1px solid var(--c);box-shadow:0 0 22px color-mix(in srgb,var(--c) 30%,transparent);font-size:13px}
+.balao{position:absolute;z-index:2;transform:translate(-50%,calc(-100% - 12px));pointer-events:auto;display:flex;align-items:center;gap:12px;white-space:nowrap;padding:7px 8px 7px 12px;border-radius:12px;background:rgba(8,12,18,.94);border:1px solid var(--c);box-shadow:0 0 22px color-mix(in srgb,var(--c) 30%,transparent);font-size:13px}
 .balao::after{content:'';position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:rgba(8,12,18,.94);border:solid var(--c);border-width:0 1px 1px 0;transform:translateX(-50%) rotate(45deg)}
 .balao b{color:var(--c)}.balao button{min-height:34px;padding:0 12px;border-color:var(--c);color:var(--c);background:transparent}
-.balao button:hover{background:var(--c);color:#001018}
+.balao .acoes{display:flex;gap:6px}.balao button:hover{background:var(--c);color:#001018}
 .inv{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 840px);background:var(--pan);border:1px solid var(--lin);border-radius:14px;padding:10px 12px;backdrop-filter:blur(6px)}
 .inv h2{margin:0 0 8px;font:700 13px Manrope,sans-serif;color:var(--mut);display:flex;justify-content:space-between;gap:18px}.inv h2 span{font-weight:600}
 .inv ul{list-style:none;margin:0;padding:0 0 2px;display:flex;gap:8px;overflow-x:auto}
@@ -59,6 +59,17 @@ button:disabled{opacity:.45;cursor:default}
 .slot{flex-direction:column;justify-content:center;gap:3px;min-width:104px;padding:8px 10px;border-color:color-mix(in srgb,var(--c) 40%,transparent)}
 .slot svg{width:44px;height:34px;color:var(--c)}.slot b{font-size:12px;color:var(--c)}.slot small{font:600 11px Manrope,sans-serif;color:var(--mut)}
 .slot:hover{border-color:var(--c)}.slot[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c),0 0 18px color-mix(in srgb,var(--c) 35%,transparent)}
+.galeria{width:min(980px,calc(100vw - 40px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--c);border-radius:16px;background:#080c12;color:var(--ink);overflow:hidden}
+.galeria[open]{display:flex;flex-direction:column}.galeria::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
+.galeria header,.galeria footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex:none}.galeria footer:empty{display:none}
+.galeria header{border-bottom:1px solid var(--lin)}.galeria footer{border-top:1px solid var(--lin)}
+.galeria h2{margin:0;font:700 18px Manrope,sans-serif}.galeria h3{margin:16px 0 8px;font:700 13px Manrope,sans-serif;color:var(--mut)}.galeria h3:first-child{margin-top:0}
+.gal-corpo{overflow:auto;padding:16px 18px}.gal-nota{margin:0;font-size:13px;color:var(--mut)}
+.gal-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.gal-item{flex-direction:column;align-items:stretch;text-align:left;padding:0 0 10px;gap:1px;overflow:hidden;background:#0c1119;backdrop-filter:none}.gal-item b,.gal-item small{padding:0 12px;overflow-wrap:anywhere}.gal-item b{margin-top:8px;font-size:14px}.gal-item small{font:600 12px Manrope,sans-serif;color:var(--mut)}.gal-item .gal-pasta{font-weight:500;font-size:11px}
+.gal-item:hover{border-color:var(--c)}.gal-item[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.gal-foto{position:relative;aspect-ratio:320/230;background:radial-gradient(circle at 50% 60%,#1a2230,#090d13);display:grid;place-items:center}.gal-foto img{width:100%;height:100%;object-fit:cover;display:block;grid-area:1/1}
+.gal-foto i{position:absolute;left:8px;top:8px;font:700 11px Manrope,sans-serif;background:var(--c);color:#001018;border-radius:6px;padding:2px 7px}.gal-foto em{font:600 12px Manrope,sans-serif;color:var(--mut);padding:0 14px;text-align:center}
 @media(max-width:1240px){.inv{left:14px;right:14px;transform:none;width:auto;max-width:none}.log,.ajuda{bottom:calc(var(--invh,80px) + 24px)}}
 .carga{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut)}
 .emb .marca{display:none}
@@ -109,8 +120,12 @@ const CAT={
 /* no programa instalado, a lista de agentes e o que cada um faz vêm do núcleo, pela página principal */
 const P=(()=>{try{return parent!==window&&parent.Hidra&&parent.Hidra.mundo||null;}catch(e){return null;}})();
 function lerAgentes(){if(!P)return;const l=P();Object.keys(CAT).forEach(k=>{if(!l.some(a=>a.k===k)&&!habs.some(h=>h.k===k))delete CAT[k];});
- l.forEach(a=>{const c=CAT[a.k]||(CAT[a.k]={w:3,d:3});c.w0??=c.w;c.d0??=c.d;c.casa=a.casa||null;c.w=c.casa?c.casa.largura:c.w0;c.d=c.casa?c.casa.profundidade:c.d0;c.nome=a.habitat||c.nome||'Habitat '+a.nome;c.agente=a.nome;c.css=a.cor;c.cor=parseInt(a.cor.slice(1),16);TAREFAS[a.k]=[a.tarefa];if(!ORDEM.includes(a.k))ORDEM.push(a.k);});}
+ l.forEach(a=>{const c=CAT[a.k]||(CAT[a.k]={w:3,d:3});porCasa(c,a.casa);c.nome=c.casa&&c.casa.nome||a.habitat||c.n0||'Habitat '+a.nome;c.agente=a.nome;c.css=a.cor;c.cor=parseInt(a.cor.slice(1),16);TAREFAS[a.k]=[a.tarefa];if(!ORDEM.includes(a.k))ORDEM.push(a.k);});}
 const ORDEM=Object.keys(CAT);
+/* os desenhos da própria Hidra: qualquer agente pode usar um deles */
+const BASES={padrao:['Cristal',3,3],ceo:['Salão da Hidra',5,5],trade:['Sala de Operações',4,3],news:['Biblioteca',3,4],cripto:['Laboratório Neon',3,3],pesq:['Observatório',3,3],risco:['Farol',3,3],macro:['Vulcão Macro',4,4]};
+const deBase=b=>({ref:'base.'+b,base:b,v:'base.'+b,nome:BASES[b][0],largura:BASES[b][1],profundidade:BASES[b][2]});
+function porCasa(c,casa){c.w0??=c.w;c.d0??=c.d;c.n0??=c.nome||'';if(casa&&casa.base)casa=BASES[casa.base]?deBase(casa.base):null;c.casa=casa||null;c.w=c.casa?c.casa.largura:c.w0;c.d=c.casa?c.casa.profundidade:c.d0;}
 const INICIAL=[{k:'ceo',gx:17,gz:17,rot:0},{k:'trade',gx:10,gz:18,rot:1},{k:'news',gx:24,gz:16,rot:3}];
 const TAREFAS={ceo:['revisando a equipe','planejando o dia','respondendo você'],trade:['analisando WIN 5m','calculando indicadores','marcando zonas no gráfico'],news:['lendo fontes','registrando evento','classificando notícias'],cripto:['lendo o livro da Binance','medindo liquidez','checando a rede Solana'],pesq:['rodando backtest','comparando estratégias','estudando o histórico'],risco:['vigiando a exposição','medindo o drawdown','conferindo stops'],macro:['lendo a agenda econômica','medindo a volatilidade','acompanhando juros']};
 const VISITA={ceo:'levando relatório ao Diretor',trade:'pedindo o gráfico ao Mobdick',news:'buscando notícias com o Arauto',cripto:'trocando dados com o Neon',pesq:'pedindo um backtest à Lupa',risco:'consultando a Sentinela',macro:'ouvindo o Magma sobre juros'};
@@ -233,9 +248,9 @@ const claraTx=tex(128,(x,n)=>{x.fillStyle='#e6e6e6';x.fillRect(0,0,n,n);for(let 
 function tinta(p,c){const e=p.brilho||0,cor=p.cor||c.css,o={color:cor,roughness:.8,metalness:.05};if(p.material==='metal')Object.assign(o,{map:TX.metal,roughness:.4,metalness:.7});else if(p.material==='madeira')o.map=claraTx;else if(p.material==='pedra'){o.map=pedraTx;o.roughness=.95;}
  if(e){o.emissive=cor;o.emissiveIntensity=e;}return new THREE.MeshStandardMaterial(o);}
 function soltarCasa(g){g.traverse(o=>{if(o.isMesh){o.geometry.dispose();[].concat(o.material).forEach(m=>{for(const x of Object.values(m))if(x&&x.isTexture&&!x.userData.fixa)x.dispose();m.dispose();});}});}
-[TX.metal,pedraTx,claraTx].forEach(t=>{t.userData.fixa=true;});
+[...Object.values(TX),pedraTx,claraTx].forEach(t=>{t.userData.fixa=true;});
 /** Monta as peças dentro de g. Enquanto os modelos abrem, o habitat já aparece; se um deles falhar, entra o desenho de sempre. */
-function construir(g,c,h){const casa=c.casa,base='habitat/'+h.k+'/'+casa.v+'/',lote=new THREE.Group(),giros=[],mixers=[],abertos=new Map();let reserva=null;h.lote=lote;g.add(lote);
+function construir(g,c,h){const casa=c.casa,base='habitat/'+casa.ref+'/'+casa.v+'/',lote=new THREE.Group(),giros=[],mixers=[],abertos=new Map();let reserva=null;h.lote=lote;g.add(lote);
  const abrir=a=>{if(!abertos.has(a))abertos.set(a,abreCasa.loadAsync(base+a.split('/').map(encodeURIComponent).join('/')));return abertos.get(a);};
  const peca=async p=>{const eixo=new THREE.Group();let o;
   if(p.forma){o=new THREE.Mesh(FORMA[p.forma](),tinta(p,c));o.scale.set(...p.tamanho);o.position.y=p.tamanho[1]/2;}
@@ -248,10 +263,13 @@ function construir(g,c,h){const casa=c.casa,base='habitat/'+h.k+'/'+casa.v+'/',l
   if(p.gira){const gi=new THREE.Group();eixo.remove(o);gi.add(o);eixo.add(gi);giros.push([gi,p.gira*RAD]);}
   return eixo;};
  lote.position.y=.22;
- Promise.all(casa.pecas.map(peca)).then(l=>{if(!habs.includes(h)){l.forEach(soltarCasa);return;}l.forEach(o=>lote.add(o));lote.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});},
-  err=>{console.warn('[Hidra] construção de '+h.k,err);if(!habs.includes(h))return;const x='Não consegui abrir a construção de '+c.agente+'. Ele usa a padrão da Hidra.';estado.textContent=x;registrar('Hidra',x,'#ff9a45');reserva=(BUILD[h.k]||BUILD.padrao)(g,c,h);});
+ const fora=()=>!h.foto&&!habs.includes(h);
+ h.feito=Promise.all(casa.pecas.map(peca)).then(l=>{if(fora()){l.forEach(soltarCasa);return;}l.forEach(o=>lote.add(o));lote.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});},
+  err=>{console.warn('[Hidra] construção '+casa.ref,err);if(fora())return;if(h.foto)throw err;const x='Não consegui abrir a construção de '+c.agente+'. Ele usa a padrão da Hidra.';estado.textContent=x;registrar('Hidra',x,'#ff9a45');reserva=(BUILD[h.k]||BUILD.padrao)(g,c,h);});
  return(t,dt)=>{giros.forEach(([o,v])=>{o.rotation.y+=v*dt;});mixers.forEach(m=>m.update(dt));if(reserva)reserva(t,dt);};}
 
+/* quem desenha a construção de c: as peças da pasta, um desenho da Hidra ou, sem escolha, o de sempre */
+const erguer=(g,c,h)=>(c.casa&&c.casa.pecas?construir:BUILD[c.casa?c.casa.base:h.k]||BUILD.padrao)(g,c,h);
 const habs=[],ags=[],tags=$('#tags');
 const dims=(h,r=h.rot)=>r%2?[h.d,h.w]:[h.w,h.d];
 function porta(h,gx=h.gx,gz=h.gz,r=h.rot){const[W,D]=dims(h,r);return r===0?[gx+(W>>1),gz+D]:r===1?[gx+W,gz+(D>>1)]:r===2?[gx+(W>>1),gz-1]:[gx-1,gz+(D>>1)];}
@@ -281,7 +299,7 @@ function interior(h){const xr=Math.min(h.w/2-.75,1),z0=h.d/2-1.15,z1=h.d/2-.4;co
 function criarHab(k,gx,gz,rot,nasc){const c=CAT[k],h={k,w:c.w,d:c.d,gx,gz,rot,nasc,pronto:false,v:c.casa?c.casa.v:''},g=new THREE.Group();g.userData.hab=h;h.g=g;
  const pt=TX.placa.clone();pt.repeat.set(c.w/1.5,c.d/1.5);pt.needsUpdate=true;
  box(c.w-.15,.22,c.d-.15,new THREE.MeshStandardMaterial({map:pt,roughness:.55,metalness:.45}),0,.11,0,g);box(c.w-.04,.04,c.d-.04,M(0,c.cor,.35),0,.02,0,g);box(1,.05,.12,M(0,c.cor,1.3),0,.23,c.d/2-.14,g);
- h.anim=(c.casa?construir:BUILD[k]||BUILD.padrao)(g,c,h);const L=new THREE.PointLight(c.cor,0,11,1.4);if(c.casa)L.position.set(0,3.2,c.d/2-.3);else L.position.set(0,2.9,0);g.add(L);h.luz=L;
+ h.anim=erguer(g,c,h);const L=new THREE.PointLight(c.cor,0,11,1.4);if(h.lote)L.position.set(0,3.2,c.d/2-.3);else L.position.set(0,2.9,0);g.add(L);h.luz=L;
  g.traverse(o=>{if(o.isMesh&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true;}});
  S.add(g);habs.push(h);colocar(h,gx,gz,rot);
  h.placa=document.createElement('div');h.placa.className='placa';h.placa.style.setProperty('--c',c.css);h.placa.textContent=c.nome;h.placa.style.display='none';tags.appendChild(h.placa);
@@ -422,7 +440,7 @@ $('#bReset').onclick=()=>{try{localStorage.removeItem(KEY);}catch(e){}cancelarCo
 let modo='explorar',sel=null,arr=null;
 const selM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:HidraTema.num(HidraTema.atual().pri),transparent:true,opacity:.22,depthWrite:false}));selM.rotation.x=-Math.PI/2;selM.position.y=.015;selM.visible=false;S.add(selM);
 function marca(ok=true){if(!sel||modo!=='editar'){selM.visible=false;return;}const[W,D]=dims(sel);selM.visible=true;selM.scale.set(W+.3,D+.3,1);selM.position.x=sel.g.position.x;selM.position.z=sel.g.position.z;selM.material.color.set(ok?HidraTema.atual().pri:0xff4a4a);}
-const AJ={explorar:'<b>WASD</b> ou setas para andar · <b>Q/E</b> girar · arraste para olhar · roda para zoom · <b>clique</b> num habitat para coletar',editar:'Arraste um habitat para mover · <b>R</b> ou Girar para rotacionar · vermelho = não cabe · <b>clique</b> num habitat para coletar'};
+const AJ={explorar:'<b>WASD</b> ou setas para andar · <b>Q/E</b> girar · arraste para olhar · roda para zoom · <b>clique</b> num habitat para coletar ou alterar',editar:'Arraste um habitat para mover · <b>R</b> ou Girar para rotacionar · vermelho = não cabe · <b>clique</b> num habitat para coletar ou alterar'};
 function setModo(m){if(m!=='editar')cancelarColocar();modo=m;$('#bExp').setAttribute('aria-pressed',m==='explorar');$('#bEd').setAttribute('aria-pressed',m==='editar');$('#bGir').hidden=m!=='editar';grade.visible=m==='editar';$('#ajuda').innerHTML=AJ[m];cam.pAlvo=m==='editar'?1.2:.85;if(m!=='editar')sel=null;marca();}
 $('#bExp').onclick=()=>setModo('explorar');$('#bEd').onclick=()=>setModo('editar');
 function girar(){if(colocando){colocando.rot=(colocando.rot+1)%4;atualizarFant();return;}if(!sel)return;const r=(sel.rot+1)%4,[W,D]=dims(sel),[W2,D2]=dims(sel,r),op=[[sel.gx,sel.gz],[sel.gx+((W-W2)>>1),sel.gz+((D-D2)>>1)]];
@@ -435,8 +453,9 @@ function noChao(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)
 function habEm(){for(const it of ray.intersectObjects(habs.map(h=>h.g),true)){let o=it.object;while(o&&!o.userData.hab)o=o.parent;if(o)return o.userData.hab;}return null;}
 /* ---- Balão de coletar: aparece em cima do habitat clicado ---- */
 const balao=document.createElement('div');balao.className='balao';balao.hidden=true;balao.setAttribute('role','dialog');
-balao.innerHTML='<b></b><button type="button">Coletar</button>';tags.appendChild(balao);let balaoH=null;
-balao.querySelector('button').onclick=()=>{if(balaoH)coletar(balaoH);};
+balao.innerHTML='<b></b><span class="acoes"><button type="button" data-a="alterar">Alterar</button><button type="button" data-a="coletar">Coletar</button></span>';tags.appendChild(balao);let balaoH=null;
+balao.querySelector('[data-a=coletar]').onclick=()=>{if(balaoH)coletar(balaoH);};
+balao.querySelector('[data-a=alterar]').onclick=()=>{if(balaoH)abrirGaleria(balaoH.k);};
 function abrirBalao(h){balaoH=h;const c=CAT[h.k];balao.style.setProperty('--c',c.css);balao.querySelector('b').textContent=c.nome;balao.setAttribute('aria-label',c.nome);balao.hidden=false;}
 function fecharBalao(){balaoH=null;balao.hidden=true;}
 /* tira o habitat e o agente dele do mundo, sem guardar em lugar nenhum */
@@ -448,6 +467,38 @@ function tirar(h){if(balaoH===h)fecharBalao();if(sel===h){sel=null;marca();}cons
   o.em=o.h;o.dest=o.h;o.est='andando';o.tarefa='voltando para casa';o.wp=planejar(o,cel);});return true;}
 function coletar(h){const c=CAT[h.k];fecharBalao();if(!tirar(h))return;
  inv.push(h.k);salvarInv();salvar();replanejar();atualizarInst();desenharInv();registrar(c.agente,c.nome+' foi para o inventário',c.css);}
+
+/* ---- Galeria: todas as construções que a Hidra conhece, para trocar a de um agente ---- */
+const gal=document.createElement('dialog');gal.className='galeria';gal.setAttribute('aria-labelledby','galT');document.body.append(gal);let galVez=0;
+gal.addEventListener('close',()=>{galVez++;gal.replaceChildren();});gal.addEventListener('click',e=>{if(e.target===gal)gal.close();});
+const no=(t,cl,tx)=>{const x=document.createElement(t);if(cl)x.className=cl;if(tx!=null)x.textContent=tx;return x;};
+const CASAS=KEY+'-casas';/* só na demonstração; no programa a escolha fica no núcleo */
+const casasDemo=()=>{try{const v=JSON.parse(localStorage.getItem(CASAS)||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}};
+if(!P)for(const [k,b] of Object.entries(casasDemo()))if(CAT[k]&&Object.hasOwn(BASES,b)){porCasa(CAT[k],deBase(b));CAT[k].nome=BASES[b][0];}
+async function abrirGaleria(k){const c=CAT[k],vez=++galVez,tem=habs.find(h=>h.k===k),atual=c.casa?c.casa.v:'base.'+(BUILD[k]?k:'padrao');if(!tem)return;fecharBalao();
+ const cab=no('header'),h2=no('h2',null,'Alterar o habitat de '+c.agente),x=no('button',null,'Fechar'),corpo=no('div','gal-corpo'),pe=no('footer');h2.id='galT';x.type='button';x.onclick=()=>gal.close();cab.append(h2,x);
+ gal.style.setProperty('--c',c.css);corpo.append(no('p','gal-nota','Lendo as pastas dos agentes…'));gal.replaceChildren(cab,corpo,pe);if(!gal.open)gal.showModal();
+ let deles=[];try{if(P)deles=await parent.Hidra.habitats();}catch(e){pe.append(no('p','gal-nota','Não consegui ler as pastas dos agentes.'));}if(vez!==galVez)return;
+ const fotos=[],grupo=(t,l)=>{if(!l.length)return;const g=no('div','gal-grade');corpo.append(no('h3',null,t),g);l.forEach(o=>{const b=no('button','gal-item'),q=no('span','gal-foto'),d=no('small',null,o.dono||'Hidra'),uso=o.v===atual;b.type='button';b.setAttribute('aria-pressed',String(uso));d.translate=false;
+  b.append(q,no('b',null,o.nome||'Habitat '+o.dono),d);if(o.pasta){const p=no('small','gal-pasta',o.pasta);p.translate=false;b.append(p);}
+  if(uso)q.append(no('i',null,'Em uso'));if(o.livre===false){b.disabled=true;q.append(no('em',null,'Aprove o agente para usar'));}else fotos.push([o,q]);
+  b.onclick=()=>{if(uso){gal.close();return;}usarCasa(k,o);};g.append(b);});};
+ corpo.replaceChildren();grupo('Das pastas dos agentes',deles.filter(o=>o.ref.startsWith('agente.')));grupo('Prontos, vêm com a Hidra',deles.filter(o=>o.ref.startsWith('pronto.')));grupo('Desenhos da Hidra',Object.keys(BASES).map(deBase));
+ if(P){const b=no('button',null,'Abrir pasta');b.type='button';b.onclick=()=>parent.Hidra.abrirPasta(k).catch(()=>{});pe.append(no('p','gal-nota','Para criar a sua, ponha a construção na pasta habitat/ deste agente.'),b);}
+ (corpo.querySelector('[aria-pressed=true]')||x).focus();fotografar(fotos,c,()=>vez===galVez);}
+async function usarCasa(k,o){try{if(P)await parent.Hidra.escolherHabitat(k,o.ref);else{const v=casasDemo();v[k]=o.base;localStorage.setItem(CASAS,JSON.stringify(v));porCasa(CAT[k],o);CAT[k].nome=o.nome;const h=habs.find(x=>x.k===k);if(h)reformar(h);}gal.close();}
+ catch(e){gal.querySelector('footer').prepend(no('p','gal-nota','Não consegui trocar a construção. Tente de novo.'));}}
+/* miniaturas: um desenhista à parte, que some no fim. Uma por vez, para a tela não travar */
+async function fotografar(l,c,vale){let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});}catch(e){return;}
+ r.setPixelRatio(1);r.setSize(320,230,false);r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.25;
+ const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,320/230,.1,60),sol=new THREE.DirectionalLight(0xfff4e0,2.2),cor=new THREE.PointLight(c.cor,10,14,1.3);s.add(new THREE.HemisphereLight(0x9fb4d0,0x1a1a22,1.6),sol,cor);sol.position.set(4,7,6);
+ for(const [o,q] of l){if(!vale())break;const c2={...c,casa:o,w:o.largura,d:o.profundidade},h={k:'foto',foto:true,pronto:false},g=new THREE.Group();
+  try{box(c2.w-.15,.22,c2.d-.15,M(0x1b1f27),0,.11,0,g);box(c2.w-.04,.04,c2.d-.04,M(0,c.cor,.5),0,.02,0,g);const anim=erguer(g,c2,h);await h.feito;anim(1,.01);s.add(g);cor.position.set(0,3.2,c2.d/2);
+   const t=Math.max(c2.w,c2.d),cx=new THREE.Box3().setFromObject(g),alto=Math.min(5,cx.max.y);cam.position.set(t*1.15,alto*.55+t*.95,t*1.75+alto*.35);cam.lookAt(0,alto*.38,0);r.render(s,cam);
+   if(vale()){const im=no('img');im.alt='';im.src=r.domElement.toDataURL('image/png');q.prepend(im);}}
+  catch(e){if(vale())q.prepend(no('em',null,'Não consegui abrir este modelo'));}
+  s.remove(g);soltarCasa(g);await new Promise(f=>setTimeout(f));}
+ r.dispose();r.forceContextLoss();}
 
 /* ---- Inventário: escolher um habitat e clicar no chão onde ele vai ficar ---- */
 let colocando=null;
@@ -488,12 +539,13 @@ const soltar=e=>{if(!arr)return;const clique=e.type==='pointerup'&&Math.hypot(e.
  if(arr.tipo==='hab'){const h=arr.h;if(arr.ok){h.gx=arr.gx;h.gz=arr.gz;}colocar(h,h.gx,h.gz,h.rot);mudou();}
  if(clique){if(arr.alvo)abrirBalao(arr.alvo);else fecharBalao();}
  arr=null;};
+cv.addEventListener('contextmenu',e=>e.preventDefault());/* o botão direito abre o mesmo balão do clique */
 cv.addEventListener('pointerup',soltar);cv.addEventListener('pointercancel',soltar);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(1+Math.sign(e.deltaY)*.1);},{passive:false});
 function zoom(f){cam.dist=Math.max(4,Math.min(45,cam.dist*f));}
 $('#zMais').onclick=()=>zoom(.85);$('#zMenos').onclick=()=>zoom(1.18);
 const tec=new Set();
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='escape'){cancelarColocar();fecharBalao();return;}if(k==='r'&&colocando){girar();return;}if(k==='r'&&modo==='editar'){girar();return;}if(['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){tec.add(k);if(k.startsWith('arrow'))e.preventDefault();}});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||gal.open)return;const k=e.key.toLowerCase();if(k==='escape'){cancelarColocar();fecharBalao();return;}if(k==='r'&&colocando){girar();return;}if(k==='r'&&modo==='editar'){girar();return;}if(['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){tec.add(k);if(k.startsWith('arrow'))e.preventDefault();}});
 addEventListener('keyup',e=>tec.delete(e.key.toLowerCase()));addEventListener('blur',()=>tec.clear());
 function teclado(dt){const v=dt*9*cam.dist/24;let dr=0,df=0;if(tec.has('w')||tec.has('arrowup'))df+=v;if(tec.has('s')||tec.has('arrowdown'))df-=v;if(tec.has('d')||tec.has('arrowright'))dr+=v;if(tec.has('a')||tec.has('arrowleft'))dr-=v;
  if(dr||df)mover(dr,df);if(tec.has('q'))cam.yaw+=dt*1.6;if(tec.has('e'))cam.yaw-=dt*1.6;}

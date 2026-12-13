@@ -11,7 +11,7 @@ const { criarBanco } = require('./banco.js');
 const { criarGateway, CHAVE } = require('./gateway.js');
 const { criarIas } = require('./ias.js');
 const { criarRede } = require('./rede.js');
-const { MODELO, criarAgentes } = require('./agentes.js'), { arquivoDoHabitat } = require('./habitat.js');
+const { MODELO, criarAgentes } = require('./agentes.js'), { criarHabitats } = require('./habitat.js');
 const { criarDiretor, LINGUAS } = require('./diretor.js');
 const { criarFuncoes } = require('./funcoes.js'), { resumirMovimentos } = require('./conexoes.js');
 require('../app/sdk/hidra-indicadores.js'); require('../app/sdk/hidra-analise.js'); /* os dois se apresentam como globais, como no navegador */
@@ -42,11 +42,12 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
   const agentes = criarAgentes({ pastas: pastasAgentes, ehOficial: (id, imp) => instalador.ehOficial(id, imp), banco, executores, aoPedir: atender, aoDiagnostico: (a, tipo, texto) => diagnosticar(a.id, tipo, texto), aoMudar: () => { if (!avisoAgentes) avisoAgentes = setImmediate(() => { avisoAgentes = null; if (!fechado) { emitir({ canal: 'agentes', agentes: fichas(), ceo: fichaCeo() }); if (pronto) funcoes.volta(); } }); } });
   const ias = criarIas({ banco, buscar, ...pecasIa });
   const gateway = criarGateway({ cofre, filtro, banco, ias, limiteDe: id => agentes.limite(id), buscar, endereco });
-  const fichas = () => agentes.todos().map(a => { const f = agentes.ficha(a); f.credenciais = f.credenciais.map(c => ({ ...c, tem: cofre.tem(c.nome) })); return f; });
+  const fichas = () => agentes.todos().map(a => { const f = agentes.ficha(a); f.credenciais = f.credenciais.map(c => ({ ...c, tem: cofre.tem(c.nome) })); f.casa = habitats.emUso(a.id, f.aprovado ? a.habitat : null); return f; });
   const mudouCofre = () => { emitir({ canal: 'agentes', agentes: fichas(), ceo: fichaCeo() }); };
-  const fichaCeo = () => ({ limite: agentes.limite('ceo'), gasto: banco.gastoHoje('ceo'), modelo: (banco.agente('ceo') || {}).modelo || '', ...(d => ({ versao: d.versao || '', skills: d.skills.map(s => s.titulo), habitat: d.habitat || null, erroPasta: d.erro }))(diretor.daPasta()) });
+  const fichaCeo = () => ({ limite: agentes.limite('ceo'), gasto: banco.gastoHoje('ceo'), modelo: (banco.agente('ceo') || {}).modelo || '', ...(d => ({ versao: d.versao || '', skills: d.skills.map(s => s.titulo), habitat: d.habitat || null, casa: habitats.emUso('ceo', d.habitat), erroPasta: d.erro }))(diretor.daPasta()) });
 
   const instalador = criarInstalador({ pastaUsuario, pastaProntos, pastaModelos, agentes, banco, lixeira });
+  const habitats = criarHabitats({ agentes, banco, instalador, doDiretor: () => diretor.daPasta() });
 
   /* ---------- diagnóstico: o que deu errado em cada agente. Só em memória, e sempre sem segredos ---------- */
   const diag = new Map(); /* id → {lista: [{t, tipo, texto, vezes}], horas: [], aviso} */
@@ -514,8 +515,11 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
     revogar: agentes.revogar, pausar: agentes.pausar,
     configurar(id, d) { if (id !== 'ceo') agentes.pega(id); agentes.configurar(id, d || {}); },
     procurarAtivos, adicionarGrafico, mudarGrafico, removerGrafico, personagem: agentes.personagem,
-    habitat: (id, nome) => { if (id !== 'ceo') return agentes.habitat(id, nome); const d = diretor.daPasta(); if (!d.habitat) throw new Error('Sem construção.'); return arquivoDoHabitat(d.arquivos, nome); },
-    montarAgente: p => instalador.montar(p), async instalarPronto(id) { await instalador.instalarPronto(id); mudouCofre(); return id; }, instalarZip: c => instalador.instalarZip(c), removerAgente: id => instalador.remover(id),
+    habitat: habitats.arquivo,
+    /** Relê as pastas antes: uma construção que acabou de ser posta lá já aparece. */
+    async habitats() { agentes.varrer(); await agentes.ligarTodos(); mudouCofre(); return habitats.listar(); },
+    escolherHabitat(id, ref) { habitats.escolher(String(id), ref == null ? null : String(ref)); mudouCofre(); return true; },
+    montarAgente: p => instalador.montar(p), async instalarPronto(id) { await instalador.instalarPronto(id); mudouCofre(); return id; }, instalarZip: c => instalador.instalarZip(c), async removerAgente(id) { const r = await instalador.remover(id); habitats.esquecer(id); return r; },
     carteiras, atualizarFuncoes: id => { agentes.pega(String(id)); return funcoes.volta(String(id)); },
     candles: p => candles(p), mesa: m => operar('voce', m), conferirMesa,
     encerrar() { fechado = true; clearInterval(relogio); clearInterval(faxineiro); clearInterval(ponteiro); agentes.encerrar(); banco.fechar(); },
