@@ -38,11 +38,14 @@ function criarInstalador({ pastaUsuario, pastaProntos, pastaModelos, agentes, ba
     if (lidos) return lidos; lidos = [];
     if (pastaProntos && fs.existsSync(pastaProntos)) for (const pasta of fs.readdirSync(pastaProntos).sort()) {
       if (pasta === PASTA_DIRETOR || pasta.startsWith('.')) continue;
-      const { arquivos, vrms, impressao } = lerPasta(path.join(pastaProntos, pasta)), { manifesto: m, funcoes } = montarAgente(arquivos, vrms);
-      lidos.push({ id: m.id, pasta, nome: m.nome, funcao: m.funcao || '', descricao: m.descricao, categoria: m.categoria, cor: m.cor || '#8fd3ff', funcoes, impressao, arquivos });
+      const { arquivos, vrms, impressao } = lerPasta(path.join(pastaProntos, pasta)), { manifesto: m, funcoes, habitat } = montarAgente(arquivos, vrms);
+      lidos.push({ id: m.id, pasta, nome: m.nome, funcao: m.funcao || '', descricao: m.descricao, categoria: m.categoria, cor: m.cor || '#8fd3ff', funcoes, habitat, impressao, arquivos });
     }
     return lidos;
   }
+  let casas = null; /* construções que vêm com a Hidra: as dos agentes prontos e as dos exemplos */
+  const habitats = () => casas || (casas = [...prontos(), ...exemplos()].filter(x => x.habitat).map(x => ({ id: x.id, nome: x.nome, habitat: x.habitat, arquivos: x.arquivos })));
+  const exemplos = () => { try { return fs.readdirSync(pastaModelos).sort().map(d => { const { arquivos, vrms } = lerPasta(path.join(pastaModelos, d)), { manifesto, habitat } = montarAgente(arquivos, vrms); return { id: d, nome: manifesto.nome, descricao: manifesto.descricao, habitat, arquivos }; }); } catch { return []; } };
   const postos = v => (v ? banco.ajuste('prontos', v) : banco.ajuste('prontos') || {}); /* id → a impressão que a Hidra colocou */
   /** Ao abrir: põe a pasta do Diretor e atualiza o que a Hidra colocou e o usuário não mexeu. O que ele mudou nunca é trocado. */
   function preparar() {
@@ -120,7 +123,7 @@ function criarInstalador({ pastaUsuario, pastaProntos, pastaModelos, agentes, ba
     /** Copia um agente pronto para a pasta do usuário. Ele fica parado até a aprovação. */
     async instalarPronto(id) { exigePasta(); const p = prontos().find(x => x.id === id); if (!p) throw new Error('Não há um agente pronto com o id "' + id + '".'); await por(id, p.arquivos, p.pasta); postos({ ...postos(), [id]: p.impressao }); return id; },
     /** Exemplos que o Diretor consulta: {id, descricao, arquivos: Map}. */
-    exemplos() { try { return fs.readdirSync(pastaModelos).sort().map(d => { const { arquivos, vrms } = lerPasta(path.join(pastaModelos, d)); return { id: d, descricao: montarAgente(arquivos, vrms).manifesto.descricao, arquivos }; }); } catch { return []; } },
+    exemplos, habitats,
     /** caminho: escolhido pelo usuário no seletor de arquivos do sistema, aberto por quem hospeda o núcleo. */
     async instalarZip(caminho) {
       exigePasta(); if (fs.statSync(caminho).size > MAX_ZIP) throw new Error('O .zip é grande demais (máximo: 120 MB).');

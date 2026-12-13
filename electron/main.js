@@ -96,6 +96,7 @@ const CHAMADAS = {
   modelos: () => nucleo.modelos(), definirModelo: (m) => nucleo.definirModelo(m && String(m)),
   definirIdioma: (id) => { nucleo.definirIdioma(String(id)); if (idioma.atual() !== id) { idioma.usar(String(id)); montarMenu(principal); } return true; },
   ligarIa: (id, onde) => nucleo.ligarIa(String(id), typeof onde === 'string' ? onde.slice(0, 200) : ''), desligarIa: (id) => nucleo.desligarIa(String(id)),
+  habitats: () => nucleo.habitats(), escolherHabitat: (id, ref) => nucleo.escolherHabitat(id, ref),
   procurarAgentes: () => nucleo.procurarAgentes(), abrirPastaAgentes: async (id) => { await shell.openPath(id === 'ceo' ? path.join(pastaAgentes(), 'diretor') : id == null ? pastaAgentes() : nucleo.agentes.pega(String(id)).pasta); return true; },
   aprovar: (id, imp) => nucleo.aprovar(String(id), String(imp)), revogar: (id) => nucleo.revogar(String(id)), pausar: (id, s) => nucleo.pausar(String(id), !!s), configurar: (id, d) => nucleo.configurar(String(id), d),
   candles: (p) => nucleo.candles(p || {}), mesa: (m) => nucleo.mesa(m),
@@ -162,9 +163,9 @@ async function servir(request) {
     try { return resposta(await nucleo.personagem(id), TIPOS['.vrm']); } catch { return resposta('', 'text/plain', 404); }
   }
 
-  /* Construção de um agente: habitat/<id>/<versão>/<arquivo>. A versão só evita cache velho; o núcleo procura o arquivo numa lista, nunca no disco */
+  /* Construção de um agente: habitat/<construção>/<versão>/<arquivo>. A versão só evita cache velho; o núcleo procura o arquivo numa lista, nunca no disco */
   if (caminho.startsWith('habitat/')) {
-    const m = /^habitat\/([a-z][a-z0-9-]{1,31})\/[0-9a-f]+\/(.+)$/.exec(caminho);
+    const m = /^habitat\/((?:agente|pronto)\.[a-z][a-z0-9-]{1,31})\/[0-9a-f]+\/(.+)$/.exec(caminho);
     try { const { bytes, tipo } = nucleo.habitat(m[1], m[2]); return resposta(bytes, tipo); } catch { return resposta('', 'text/plain', 404); }
   }
 

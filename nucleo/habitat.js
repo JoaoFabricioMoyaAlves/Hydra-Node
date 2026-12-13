@@ -73,4 +73,40 @@ function arquivoDoHabitat(arquivos, nome) {
   const n = 'habitat/' + nome, m = SERVE.exec(n), bytes = m && arquivos.get(n); if (!bytes) throw new Error('Esse arquivo não existe.');
   return { bytes, tipo: TIPOS[m[1].toLowerCase()] };
 }
-module.exports = { lerHabitat, arquivoDoHabitat, ehGltf, FORMAS, MATERIAIS };
+/* desenhos que já vêm em app/mundo.html; aqui só o nome interno de cada um */
+const DESENHOS = ['padrao', 'ceo', 'trade', 'news', 'cripto', 'pesq', 'risco', 'macro'];
+/**
+ * Todas as construções conhecidas e qual cada agente usa. Uma construção é citada por "agente.<id>" (da pasta dele), "pronto.<id>"
+ * (vem com a Hidra, mesmo sem instalar) ou "base.<desenho>". A escolha do usuário é só aparência: fica nos ajustes, nunca na pasta
+ * do agente, então não pede aprovação de novo. Se a escolhida sumir, o agente volta para a dele.
+ */
+function criarHabitats({ agentes, banco, instalador, doDiretor }) {
+  const escolhas = v => (v ? banco.ajuste('habitats', v) : banco.ajuste('habitats') || {});
+  function achar(ref) { /* → {habitat, arquivos} ou null. De agente sem aprovação, nada aparece */
+    const [tipo, id] = String(ref).split('.');
+    if (tipo === 'pronto') return instalador.habitats().find(x => x.id === id) || null;
+    if (tipo !== 'agente') return null; if (id === 'ceo') { const d = doDiretor(); return d.habitat ? d : null; }
+    const a = agentes.todos().find(x => x.id === id); return a && a.habitat && agentes.aprovado(id) ? a : null;
+  }
+  const propria = (id, h) => (h ? { ref: 'agente.' + id, ...h } : null);
+  return {
+    /** A construção em uso: a escolhida ou a da pasta (h). null: o desenho de sempre. */
+    emUso(id, h) { const ref = escolhas()[id]; if (!ref) return propria(id, h); if (ref.startsWith('base.')) return { ref, base: ref.slice(5), v: ref }; const x = achar(ref); return x ? { ref, ...x.habitat } : propria(id, h); },
+    listar() {
+      const d = doDiretor(), l = [...(d.habitat ? [{ ref: 'agente.ceo', dono: 'Diretor', pasta: 'agentes/diretor/habitat', livre: true, ...d.habitat }] : []),
+        ...agentes.todos().filter(a => a.habitat).map(a => ({ ref: 'agente.' + a.id, dono: a.manifesto.nome, pasta: 'agentes/' + a.pasta.split(/[\\/]/).pop() + '/habitat', livre: agentes.aprovado(a.id), ...a.habitat }))];
+      for (const p of instalador.habitats()) if (!l.some(x => x.v === p.habitat.v && x.livre)) l.push({ ref: 'pronto.' + p.id, dono: p.nome, pasta: '', livre: true, ...p.habitat });
+      return l;
+    },
+    escolher(id, ref) {
+      if (id !== 'ceo') agentes.pega(id); const e = { ...escolhas() }, [tipo, qual] = String(ref).split('.');
+      if (ref == null || ref === 'agente.' + id) delete e[id];
+      else if (tipo === 'base') { if (!DESENHOS.includes(qual)) throw new Error('Essa construção não existe.'); e[id] = ref; }
+      else { const x = achar(ref); if (!x) throw new Error('Essa construção não está disponível. Confira se o agente dela está aprovado.'); const p = instalador.habitats().find(y => y.habitat.v === x.habitat.v); e[id] = p ? 'pronto.' + p.id : ref; } /* a que vem com a Hidra continua valendo mesmo se o dono for removido */
+      escolhas(e); return true;
+    },
+    esquecer(id) { const e = { ...escolhas() }; if (e[id]) { delete e[id]; escolhas(e); } },
+    arquivo(ref, nome) { const x = achar(ref); if (!x) throw new Error('Sem construção aprovada.'); return arquivoDoHabitat(x.arquivos, nome); },
+  };
+}
+module.exports = { lerHabitat, arquivoDoHabitat, criarHabitats, DESENHOS, ehGltf, FORMAS, MATERIAIS };

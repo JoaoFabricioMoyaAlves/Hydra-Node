@@ -1031,7 +1031,7 @@ function renderFicha(){const k=ficha,a=AG[k],m=MANIF[k],t=tipoDe(k),inst=instala
  /* personagem próprio do agente (.vrm), salvo só neste navegador */
  const pv=el('div','pers'),nomeP=k==='ceo'?(vrmCeo||'nenhum'):(st.vrmAg[k]||(pacote(k)?RUIM.has(k)?'holograma: não consegui ler o .vrm que veio com o agente':'o que veio com o agente':'nenhum (aparece um holograma)'));if(RETRATOS[k]){const im=el('img','retrato');im.src=RETRATOS[k].src;im.alt='Rosto do personagem do '+a.nome;pv.append(im);}pv.append(el('span',null,'Personagem: '),el('b',null,nomeP));
  if(N&&k!=='ceo'&&FN[k].personagem){const p=FN[k].personagem,cr=el('p','nota','Personagem do pacote: de '+p.autor+' · licença: '+p.licenca+' ');if(p.link)cr.append(linkDe(p.link));pv.append(cr);}
- if(N&&FN[k].habitat&&FN[k].habitat.credito){const p=FN[k].habitat.credito,cr=el('p','nota','Construção 3D: de '+p.autor+' · licença: '+p.licenca+' ');if(p.link)cr.append(linkDe(p.link));pv.append(cr);}
+ if(N&&FN[k].casa&&FN[k].casa.credito){const p=FN[k].casa.credito,cr=el('p','nota','Construção 3D: de '+p.autor+' · licença: '+p.licenca+' ');if(p.link)cr.append(linkDe(p.link));pv.append(cr);}
  const lb=el('label','bt mini-bt',temVrm(k)?'Trocar .vrm':'Escolher .vrm'),inp=el('input');inp.type='file';inp.accept='.vrm';inp.setAttribute('aria-label','Escolher personagem .vrm do '+a.nome);lb.append(inp);
  inp.onchange=async()=>{const fl=inp.files[0];inp.value='';if(!fl)return;pv.querySelector('b').textContent='abrindo '+fl.name+'…';const buf=await fl.arrayBuffer();emit(k==='ceo'?'vrm-arquivo':'vrm-agente-arquivo',{k,buf,nome:fl.name});};
  const lp=el('div','linha-bt');lp.append(lb);if(k!=='ceo'&&st.vrmAg[k]){const bx=el('button','bt mini-bt',pacote(k)?'Voltar ao do pacote':'Remover');bx.onclick=()=>{delete st.vrmAg[k];RUIM.delete(k);salvar();emit('vrm-agente-esquecer',{k});emit('retrato',{k,url:null});emit('capa',{k,url:null});renderFicha();atualizarPalco();};lp.append(bx);}
@@ -1415,7 +1415,8 @@ function eventoN(e){
 function iniciarN(){const E=NEST;document.body.classList.add('nativo');restaurando=true;/* registros e ajustes da mesa ficam no núcleo */
  [NEWS,RANK,GRAFS].forEach(l=>{l.length=0;});Object.keys(ESPEC).forEach(k=>delete ESPEC[k]);
  NEWS.push(...E.registros.map(novoRegistro).sort((a,b)=>b.t-a.t));E.marcas.forEach(marcarN);montarRankN();rankN(E.ranking);
- window.Hidra.mundo=()=>Object.keys(FN).filter(k=>FN[k].aprovado&&AG[k]).map(k=>({k,nome:AG[k].nome,cor:AG[k].cor,habitat:FN[k].habitat&&FN[k].habitat.nome,casa:FN[k].habitat&&FN[k].habitat.pecas?FN[k].habitat:null,pacote:pacote(k),tarefa:FN[k].pausado?'pausado':AG[k].tarefa}));
+ window.Hidra.mundo=()=>Object.keys(FN).filter(k=>FN[k].aprovado&&AG[k]).map(k=>({k,nome:AG[k].nome,cor:AG[k].cor,habitat:FN[k].habitat&&FN[k].habitat.nome,casa:FN[k].casa,pacote:pacote(k),tarefa:FN[k].pausado?'pausado':AG[k].tarefa}));
+ window.Hidra.habitats=()=>N.habitats();window.Hidra.escolherHabitat=(k,ref)=>N.escolherHabitat(k,ref);window.Hidra.abrirPasta=k=>N.abrirPastaAgentes(k);
  window.Hidra.pacote=pacote;
  const cab=el('div','linha-bt'),ad=el('button','bt pri','Adicionar gráfico'),meu=el('span','det-meu');ad.type='button';ad.id='bAtivo';ad.onclick=graficoN;cab.append(ad);$('#t-graf .cab').append(cab);meu.id='detMeu';meu.hidden=true;$('#detAg').after(meu);
  const cx=el('section','card abertas'),av=el('p','alerta'),tb=el('table','tab'),th=el('thead'),trh=el('tr');cx.id='abertas';cx.hidden=true;av.id='avStops';av.setAttribute('role','alert');tb.id='tbAbertas';

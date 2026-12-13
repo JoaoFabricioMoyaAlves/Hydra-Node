@@ -31,10 +31,10 @@ test('habitat: o que está errado ou aponta para fora é recusado com o motivo',
 test('habitat: só aparece depois da aprovação, só serve modelos e texturas, e mudar pede aprovação de novo', async () => {
   const m = montar({ agentes: { um: { 'hidra.json': manifesto({ id: 'um' }), 'agente.js': '', 'habitat/habitat.json': JSON.stringify({ nome: 'Taverna', ...DONO }), 'habitat/casa.glb': glb(), 'habitat/nota.txt': 'x' } } }), f = () => m.n.estado().agentes[0];
   try {
-    await m.n.iniciar(); assert.deepEqual(m.n.estado().problemas, []); assert.equal(f().habitat.nome, 'Taverna'); assert.ok(f().fatos.some(x => x[0] === 'Construção 3D' && /Maria 3D.*CC0/.test(x[1]))); assert.throws(() => m.n.habitat('um', 'casa.glb'), /aprovada/);
-    await m.aprovar('um'); assert.deepEqual(m.n.habitat('um', 'casa.glb'), { bytes: glb(), tipo: 'model/gltf-binary' });
-    for (const x of ['habitat.json', 'nota.txt', '../agente.js', '../habitat/casa.glb', 'nao.glb']) assert.throws(() => m.n.habitat('um', x)); assert.throws(() => m.n.habitat('outro', 'casa.glb'));
-    fs.writeFileSync(path.join(m.pasta, 'um', 'habitat', 'habitat.json'), JSON.stringify(forma())); await m.n.procurarAgentes(); await dorme(100); assert.equal(f().aprovado, false); assert.equal(f().habitat.credito, null); assert.throws(() => m.n.habitat('um', 'casa.glb'), /aprovada/);
+    await m.n.iniciar(); assert.deepEqual(m.n.estado().problemas, []); assert.equal(f().habitat.nome, 'Taverna'); assert.ok(f().fatos.some(x => x[0] === 'Construção 3D' && /Maria 3D.*CC0/.test(x[1]))); assert.throws(() => m.n.habitat('agente.um', 'casa.glb'), /aprovada/);
+    await m.aprovar('um'); assert.deepEqual(m.n.habitat('agente.um', 'casa.glb'), { bytes: glb(), tipo: 'model/gltf-binary' });
+    for (const x of ['habitat.json', 'nota.txt', '../agente.js', '../habitat/casa.glb', 'nao.glb']) assert.throws(() => m.n.habitat('agente.um', x)); assert.throws(() => m.n.habitat('agente.outro', 'casa.glb'));
+    fs.writeFileSync(path.join(m.pasta, 'um', 'habitat', 'habitat.json'), JSON.stringify(forma())); await m.n.procurarAgentes(); await dorme(100); assert.equal(f().aprovado, false); assert.equal(f().habitat.credito, null); assert.throws(() => m.n.habitat('agente.um', 'casa.glb'), /aprovada/);
   } finally { m.fim(); }
 });
 
@@ -48,5 +48,21 @@ test('habitat: o Diretor monta a construção escrevendo o documento, e o erro v
   try {
     await m.n.iniciar(); assert.match((await por(forma({ forma: 'castelo' }))).erros, /peça 1.*forma/); assert.equal((await por({ nome: 'Torre', ...forma() })).pronto, true);
     assert.equal(m.n.estado().agentes[0].habitat.nome, 'Torre'); assert.deepEqual(fs.readFileSync(path.join(m.pasta, 'um/habitat/casa.glb')), glb(), 'o modelo que estava lá continua igual'); await dorme(100);
+  } finally { m.fim(); }
+});
+
+test('habitat: o usuário troca a construção de um agente sem pedir aprovação, e ela volta se a escolhida sumir', async () => {
+  const casa = n => ({ 'habitat/casa.glb': glb({ scenes: [{ name: n }] }), 'habitat/habitat.json': JSON.stringify({ nome: n, ...DONO }) });
+  const m = montar({ agentes: { um: { 'hidra.json': manifesto({ id: 'um' }), 'agente.js': '', ...casa('Minha') }, dois: { 'hidra.json': manifesto({ id: 'dois' }), 'agente.js': '', ...casa('Dele') }, tres: { 'hidra.json': manifesto({ id: 'tres' }), 'agente.js': '' } }, opcoes: { pastaProntos: path.join(RAIZ, 'agentes'), pastaModelos: path.join(RAIZ, 'modelos') } });
+  const f = id => m.n.estado().agentes.find(a => a.id === id);
+  try {
+    await m.n.iniciar(); await m.aprovar('um'); await m.aprovar('tres'); assert.equal(f('um').casa.ref, 'agente.um'); assert.equal(f('tres').casa, null);
+    const l = await m.n.habitats(), ref = r => l.find(x => x.ref === r); assert.equal(ref('agente.um').livre, true); assert.equal(ref('agente.dois').livre, false); assert.ok(ref('agente.ceo')); assert.ok(ref('pronto.cripto')); assert.ok(ref('pronto.agente-completo'));
+    assert.throws(() => m.n.escolherHabitat('tres', 'agente.dois'), /aprovado/); for (const r of ['base.nave', 'agente.nada', 'pronto.nada', 'base.__proto__', '../x']) assert.throws(() => m.n.escolherHabitat('tres', r)); assert.throws(() => m.n.escolherHabitat('nada', 'base.padrao'));
+    await m.aprovar('dois'); m.n.escolherHabitat('tres', 'agente.dois'); assert.equal(f('tres').casa.nome, 'Dele'); assert.equal(f('tres').aprovado, true, 'só muda a aparência'); assert.ok(m.n.habitat('agente.dois', 'casa.glb').bytes.length);
+    m.n.escolherHabitat('um', 'pronto.cripto'); assert.equal(f('um').casa.nome, 'Torre Neon'); assert.ok(m.n.habitat('pronto.cripto', f('um').casa.pecas[0].arquivo).bytes.length > 1000); assert.throws(() => m.n.habitat('pronto.cripto', '../agente.js'));
+    m.n.escolherHabitat('um', 'base.trade'); assert.equal(f('um').casa.base, 'trade'); m.n.escolherHabitat('um', 'agente.um'); assert.equal(f('um').casa.ref, 'agente.um');
+    m.n.escolherHabitat('ceo', 'agente.um'); assert.equal(m.n.estado().ceo.casa.nome, 'Minha'); m.n.escolherHabitat('ceo', null); assert.equal(m.n.estado().ceo.casa.ref, 'agente.ceo');
+    m.n.revogar('dois'); assert.equal(f('tres').casa, null, 'sem a aprovação do dono, a construção dele não aparece'); await dorme(100);
   } finally { m.fim(); }
 });
