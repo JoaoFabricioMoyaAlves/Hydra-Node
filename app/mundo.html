@@ -34,6 +34,7 @@ button:disabled{opacity:.45;cursor:default}
 .seg [aria-pressed=true]{background:var(--hid);color:#001018;border-color:var(--hid)}
 .pri{border-color:var(--hid);color:var(--hid)}
 #estado{flex-basis:100%;margin:0;font-size:13px;color:var(--mut);min-height:1em}
+body:not([data-fundo=salao])[data-fundo] #mundo::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(8,6,0,.6),rgba(8,6,0,0) 24%),radial-gradient(ellipse at 50% 46%,rgba(8,6,0,0) 45%,rgba(8,6,0,.62) 100%)}
 .log{position:fixed;left:14px;bottom:14px;width:min(380px,calc(100vw - 28px));background:var(--pan);border:1px solid var(--lin);border-radius:14px;padding:12px 14px;backdrop-filter:blur(6px)}
 .log h2{margin:0 0 6px;font:700 13px Manrope,sans-serif;color:var(--mut)}
 .log ul{list-style:none;margin:0;padding:0;font-size:13px;min-height:40px}
@@ -166,14 +167,14 @@ chao.rotation.x=-Math.PI/2;chao.position.y=.001;chao.receiveShadow=true;S.add(ch
 /* ---- Pós-processamento: bloom em meia resolução + tone mapping ---- */
 const comp=new EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}));
 comp.addPass(new RenderPass(S,C));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.5,.35,.9);comp.addPass(bloom);comp.addPass(new OutputPass());
-let refl=null;
+let refl=null,cenario=null;
 function criarRefl(){refl=new Reflector(new THREE.PlaneGeometry(120,120),{textureWidth:512,textureHeight:512,color:0x6a6a6a,clipBias:.003});refl.rotation.x=-Math.PI/2;S.add(refl);}
 const QUAL={baixa:{pr:1,pos:false,refl:false,sombra:false,nome:'Leve'},media:{pr:1.5,pos:true,refl:false,sombra:false,nome:'Média'},alta:{pr:2,pos:true,refl:true,sombra:true,nome:'Alta'}};
 let Q='media';
 function setQual(q){if(!QUAL[q])q='media';Q=q;const c=QUAL[q];try{localStorage.setItem(KEY+'-q',q);}catch(e){}$('#qual').value=q;
  R.setPixelRatio(Math.min(devicePixelRatio,c.pr));
  if(R.shadowMap.enabled!==c.sombra){R.shadowMap.enabled=c.sombra;lua.castShadow=c.sombra;S.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{m.needsUpdate=true;});});}
- if(c.refl&&!refl)criarRefl();if(refl)refl.visible=c.refl;
+ if(c.refl&&!refl)criarRefl();if(refl)refl.visible=c.refl&&!cenario;
  chaoM.transparent=c.refl;chaoM.opacity=c.refl?.84:1;chaoM.needsUpdate=true;tam();}
 const grade=new THREE.GridHelper(G,G,0x1f4352,0x11252e);grade.position.y=.01;grade.visible=false;S.add(grade);
 const cam={alvo:new THREE.Vector3(),yaw:.7,pitch:.85,dist:24,pAlvo:null};
@@ -562,14 +563,25 @@ function quadro(agora){const bruto=(agora-ult)/1000,dt=Math.max(0,Math.min(.05,b
  if(bruto>0&&bruto<1){nq++;tq+=bruto;if(tq>=1){fpsEl.textContent=Math.round(nq/tq)+' fps';nq=0;tq=0;}}
  if(cam.pAlvo!==null){cam.pitch+=(cam.pAlvo-cam.pitch)*.08;if(Math.abs(cam.pAlvo-cam.pitch)<.002)cam.pAlvo=null;}
  habs.forEach(h=>{if(!h.pronto){const e=calmo?1:Math.max(0,Math.min(1,(agora-h.nasc)/1400)),k=1-Math.pow(1-e,3);h.g.scale.y=Math.max(.01,k);h.g.position.y=(k-1)*.6;h.luz.intensity=6*k;if(e>=1)h.pronto=true;}h.anim(T,dt);});
- ags.forEach(a=>{a.g.visible=a.em.g.scale.y>.3;passo(a,dt);});posCam();if(QUAL[Q].pos)comp.render();else R.render(S,C);rotulos();requestAnimationFrame(quadro);}
+ ags.forEach(a=>{a.g.visible=a.em.g.scale.y>.3;passo(a,dt);});posCam();if(cenario)cenario.quadro(T,dt,C,cam.alvo,modo==='editar'||!!colocando);if(QUAL[Q].pos)comp.render();else R.render(S,C);rotulos();requestAnimationFrame(quadro);}
 
 $('#qual').addEventListener('change',e=>setQual(e.target.value));
 /* tema: a luz do céu, a grade do modo Editar e a névoa colorida pegam as cores do tema escolhido nas Configurações do app */
 function temaMundo(t){const p=new THREE.Color(t.pri);ceu.color.copy(p).multiplyScalar(.32).lerp(new THREE.Color(0x2a3036),.35);lua.color.copy(p).lerp(new THREE.Color(0xffffff),.7);
- const a=grade.geometry.attributes.color;if(!grade.userData.c0)grade.userData.c0=a.array.slice();const o=grade.userData.c0,c1=p.clone().multiplyScalar(.24),c2=p.clone().multiplyScalar(.11),centro=new THREE.Color(0x1f4352);
+ const a=grade.geometry.attributes.color;if(!grade.userData.c0)grade.userData.c0=a.array.slice();const o=grade.userData.c0,c1=p.clone().multiplyScalar(cenario?.9:.24),c2=p.clone().multiplyScalar(cenario?.45:.11),centro=new THREE.Color(0x1f4352);
  for(let i=0;i<a.count;i++){const c=Math.abs(o[i*3]-centro.r)<.01&&Math.abs(o[i*3+2]-centro.b)<.01?c1:c2;a.setXYZ(i,c.r,c.g,c.b);}a.needsUpdate=true;marca();}
-temaMundo(HidraTema.atual());addEventListener('hidra:tema',e=>temaMundo(e.detail));
+/* ambiente: o chão escuro de sempre ou o do cenário escolhido em Configurações > Tela de fundo (app/fundos/) */
+/* o retângulo que os habitats ocupam: o cenário fica em volta dele */
+const areaHabs=()=>{let a=[99,-99,99,-99];habs.forEach(h=>{const[w,d]=dims(h);a=[Math.min(a[0],h.gx-HALF),Math.max(a[1],h.gx+w-HALF),Math.min(a[2],h.gz-HALF),Math.max(a[3],h.gz+d-HALF)];});return habs.length?a:[-6,6,-6,6];};
+const LUZ0={ceu:ceu.intensity,chao:ceu.groundColor.getHex(),lua:lua.intensity},CRIAM={};let ambId='salao',areaAtual='';
+function pintarMundo(){temaMundo(HidraTema.atual());const l=cenario&&cenario.luzes;ceu.intensity=l?l.ceu[2]:LUZ0.ceu;ceu.groundColor.set(l?l.ceu[1]:LUZ0.chao);lua.intensity=l?l.lua[1]:LUZ0.lua;if(l){ceu.color.set(l.ceu[0]);lua.color.set(l.lua[0]);}}
+async function ambiente(id){const f=HidraFundo.LISTA.find(x=>x.id===id)||HidraFundo.LISTA[0];ambId=f.id;let c=null;
+ if(f.arquivo)try{const criar=CRIAM[f.id]||(CRIAM[f.id]=(await import(f.arquivo)).criarMundo);if(ambId!==f.id)return;const livre=areaHabs();c=criar({aniso:ANISO,calmo,livre});areaAtual=livre.join();}catch(e){console.warn('[Hidra] não consegui abrir o ambiente:',e);}
+ if(ambId!==f.id)return;if(cenario){S.remove(cenario.grupo);cenario.soltar();}cenario=c;if(c)S.add(c.grupo);chao.visible=!c;if(refl)refl.visible=QUAL[Q].refl&&!c;
+ const n=c?c.nevoa:{cor:0,perto:24,longe:52};S.background.set(n.cor);S.fog.color.set(n.cor);S.fog.near=n.perto;S.fog.far=n.longe;document.body.dataset.fundo=c?f.id:'salao';pintarMundo();}
+pintarMundo();addEventListener('hidra:tema',pintarMundo);ambiente(HidraFundo.atual());addEventListener('hidra:fundo',e=>ambiente(e.detail.id));
+/* habitat novo, movido ou trocado: o cenário abre espaço (no modo Editar ele só se abaixa, e se refaz na saída) */
+setInterval(()=>{if(cenario&&modo!=='editar'&&!colocando&&areaHabs().join()!==areaAtual)ambiente(ambId);},500);
 let q0='media';try{q0=localStorage.getItem(KEY+'-q')||'media';}catch(e){}setQual(q0);
 if(P){lerAgentes();$('#lVrm').hidden=true;inv=inv.filter(k=>CAT[k]);document.querySelectorAll('.marca p').forEach(p=>{p.textContent='Mundo dos agentes';});document.querySelectorAll('.nota').forEach(p=>{if(/Agentes de exemplo/.test(HidraIdioma.original(p)))p.textContent='Para trocar um personagem, abra a ficha do agente na tela Agentes.';});}
 tam();montar(carregar(),true);desenharInv();setModo('explorar');registrar('Diretor','a Hidra acordou','#5fd6ff');filaPendente();sincronizar();$('#carga').remove();requestAnimationFrame(quadro);

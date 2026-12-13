@@ -1065,5 +1065,5 @@
  "Farol": "灯台",
  "Pinta os botões, as linhas e a luz do Salão da Hidra e do mundo dos habitats. Os outros fundos têm luz própria.": "ボタンや線、Hidraの広間とハビタット世界の光の色を変えます。ほかの背景には専用の照明があります。",
  "Tela de fundo": "背景",
- "O lugar onde o Diretor e os agentes aparecem.": "ディレクターとエージェントが現れる場所です。"
+ "O lugar onde o Diretor e os agentes aparecem. Muda também o mundo dos habitats.": "ディレクターとエージェントが現れる場所です。ハビタット世界も変わります。"
 });
