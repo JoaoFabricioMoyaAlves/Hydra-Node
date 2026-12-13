@@ -12,7 +12,7 @@ Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO),
 - **Gráficos operáveis**: cotações reais, com suporte e resistência de cada agente, e a sua boleta simulada. Cada gráfico pertence a um agente de operação; **Adicionar gráfico** abre a conversa com o Diretor, que usa um que você já tem ou monta outro.
 - **Carteiras**: entradas, saídas, gain, loss e saldos de cada carteira. A conta simulada de cada agente aparece sozinha; uma carteira de verdade entra pela pasta `carteira/` de um agente, só para leitura.
 - **Gain Rank**: resultado medido pela base, já com custo. O pódio é da conta simulada, separado por moeda; backtests e agentes que operam o próprio preço, ou o de outro agente do mesmo autor, levam um selo e ficam de fora.
-- **NEWs / REG** e **Habitats**: o que cada agente está fazendo de verdade.
+- **NEWs / REG** e **Habitats**: o que cada agente está fazendo de verdade. Cada um pode ter a sua construção, feita por você, na pasta [`habitat/`](docs/criar-agente.md#habitat).
 
 | Agente pronto | Faz | Fonte |
 |---|---|---|

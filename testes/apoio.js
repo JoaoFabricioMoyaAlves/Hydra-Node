@@ -37,7 +37,7 @@ function openRouterFalsa(roteiro) {
 
 function montar({ roteiro = [], agentes = {}, oficiais = false, rede, opcoes = {} } = {}) {
   const dados = pastaNova(), pasta = path.join(dados, 'agentes'), eventos = [], or = openRouterFalsa(roteiro); fs.mkdirSync(pasta);
-  for (const [nome, arqs] of Object.entries(agentes)) { fs.mkdirSync(path.join(pasta, nome)); for (const [a, c] of Object.entries(arqs)) fs.mkdirSync(path.dirname(path.join(pasta, nome, a)), { recursive: true }), fs.writeFileSync(path.join(pasta, nome, a), typeof c === 'string' ? c : JSON.stringify(c)); }
+  for (const [nome, arqs] of Object.entries(agentes)) { fs.mkdirSync(path.join(pasta, nome)); for (const [a, c] of Object.entries(arqs)) fs.mkdirSync(path.dirname(path.join(pasta, nome, a)), { recursive: true }), fs.writeFileSync(path.join(pasta, nome, a), typeof c === 'string' || Buffer.isBuffer(c) ? c : JSON.stringify(c)); }
   const buscar = (u, o) => (String(u).startsWith('https://openrouter.ai/') ? or.buscar(u, o) : rede ? rede(String(u), o) : Promise.reject(new Error('sem rede')));
   const ouvintes = new Set();
   const n = criarNucleo({ pastaDados: dados, protetor, buscar, resolver: async () => [{ address: '93.184.216.34' }], intervaloMesa: 1e9, executores: { js: executorVm() }, pastaModelos: path.join(RAIZ, 'modelos'), ...opcoes,

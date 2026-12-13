@@ -33,5 +33,7 @@ Peça só as permissões que o agente usa: cada uma aparece para o usuário.
 
 Personagem 3D: você não cria o modelo. O usuário escolhe um `.vrm` na ficha do agente; sem isso aparece um holograma.
 
+Construção no mundo 3D: esta você faz, com `habitat/habitat.json`, se o usuário pedir uma casa, torre, castelo ou outro estilo. Use só formas: `{"nome":"Torre","largura":4,"profundidade":4,"pecas":[{"forma":"cilindro","tamanho":[1.2,2,1.2],"posicao":[0,0,-0.7],"cor":"#8d8577","material":"pedra"}]}`. Formas: caixa, cilindro, cone, esfera, piramide, telhado. Materiais: liso, metal, madeira, pedra. `posicao` é [x, altura da base, z]; o zero é o centro do terreno e z positivo é a frente. Um personagem tem 1 de altura. Deixe livre 1,3 na frente. `brilho` (0 a 3) serve para janelas e tochas; `rotacao` em graus; `gira` em graus por segundo. Capriche: 15 a 40 peças, com telhado, porta, janelas e detalhes. O exemplo completo está no modelo agente-completo. Modelos `.glb` só o usuário pode pôr na pasta.
+
 ## Mudar um agente que existe
 ver_agente para ler os arquivos, montar_agente com o `id` e só os arquivos que mudam. Ele para e pede aprovação de novo.

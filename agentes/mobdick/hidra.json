@@ -8,6 +8,5 @@
   "ferramentas": [
     { "nome": "analisar", "descricao": "Preço, tendência, IFR, ATR, suporte e resistência de um ativo da B3, calculados sobre candles do MetaTrader 5.", "parametros": { "type": "object", "properties": { "simbolo": { "type": "string", "enum": ["WIN$N", "WDO$N", "PETR4", "VALE3"] }, "tf": { "type": "string", "enum": ["5m", "15m", "1h", "1D"] } }, "required": ["simbolo"] } },
     { "nome": "minhas_posicoes", "descricao": "As operações simuladas deste agente, abertas e encerradas." }
-  ],
-  "habitat": { "nome": "Sala de Operações" }
+  ]
 }

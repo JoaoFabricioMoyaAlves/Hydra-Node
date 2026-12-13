@@ -8,6 +8,5 @@
   "ferramentas": [
     { "nome": "analisar", "descricao": "Preço atual, tendência, IFR, ATR, suporte e resistência de uma cripto, calculados sobre candles reais.", "parametros": { "type": "object", "properties": { "simbolo": { "type": "string", "enum": ["BTCUSDT", "ETHUSDT", "SOLUSDT"] }, "tf": { "type": "string", "enum": ["5m", "15m", "1h", "1D"] } }, "required": ["simbolo"] } },
     { "nome": "minhas_posicoes", "descricao": "As operações simuladas deste agente, abertas e encerradas." }
-  ],
-  "habitat": { "nome": "Laboratório Neon" }
+  ]
 }

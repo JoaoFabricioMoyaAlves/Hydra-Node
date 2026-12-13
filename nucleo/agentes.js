@@ -7,15 +7,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { conferirManifesto, fatos } = require('./manifesto.js'), { lerDocumentos } = require('./pasta.js');
+const { conferirManifesto, fatos } = require('./manifesto.js'), { lerDocumentos } = require('./pasta.js'), { arquivoDoHabitat, ehGltf } = require('./habitat.js');
 
 const MODELO = /^[\w.:~\/@+-]{1,150}$/; /* nome de um modelo de IA */
 const CORPO_DIRETOR = 'modelo3d/diretor.vrm'; /* o que vem com a Hidra; outro .vrm na mesma pasta toma o lugar dele */
 const PASTA_DIRETOR = 'diretor'; /* mora junto dos outros, mas não é um plugin: quem o lê é o diretor.js */
 const MAX_ARQUIVOS = 2000, MAX_BYTES = 50 * 1024 * 1024, MAX_VRM = 60 * 1024 * 1024;
 
-/** Começo de um glTF binário (.vrm é um): "glTF", versão 2, o tamanho do arquivo e um bloco JSON. */
-const ehGltf = (b, tamanho) => b.length >= 20 && b.toString('latin1', 0, 4) === 'glTF' && b.readUInt32LE(4) === 2 && b.readUInt32LE(8) === tamanho && b.toString('latin1', 16, 20) === 'JSON';
 function conferirVrm(arquivo, nome, tamanho) {
   const f = fs.openSync(arquivo, 'r'), b = Buffer.alloc(20); try { fs.readSync(f, b, 0, 20, 0); } finally { fs.closeSync(f); }
   if (!ehGltf(b, tamanho)) throw new Error('O arquivo ' + nome + ' não é um personagem .vrm (glTF binário).');
@@ -77,14 +75,14 @@ function criarAgentes({ pastas, ehOficial = () => false, banco, executores, aoPe
         try {
           if (!fs.existsSync(path.join(pasta, 'hidra.json'))) throw new Error('falta o arquivo hidra.json.');
           const lido = lerPasta(pasta), { arquivos, vrms, impressao, resumo } = lido;
-          const { manifesto, conexoes, skills, funcoes, credenciais } = montarAgente(arquivos, vrms);
+          const { manifesto, conexoes, skills, funcoes, habitat, credenciais } = montarAgente(arquivos, vrms);
           if (vistos.has(manifesto.id)) throw new Error('já existe um agente com o id "' + manifesto.id + '".');
           if (manifesto.fonte && [...lista.values()].some(x => vistos.has(x.id) && x.manifesto.fonte && x.manifesto.fonte.id === manifesto.fonte.id)) throw new Error('já existe uma fonte de cotações "' + manifesto.fonte.id + '".');
           vistos.add(manifesto.id);
           const antes = lista.get(manifesto.id);
           if (antes && antes.resumo === resumo && antes.pasta === pasta) continue;
           if (antes) parar(antes);
-          const novo = { id: manifesto.id, manifesto, conexoes, skills, funcoes, credenciais, pasta, oficial: !!oficial || ehOficial(manifesto.id, impressao), arquivos, vrms, resumo, impressao, instrucoes: manifesto.instrucoes ? arquivos.get(manifesto.instrucoes).toString('utf8').slice(0, 20000) : '', estado: 'parado', motivo: '', proc: null, quedas: 0 };
+          const novo = { id: manifesto.id, manifesto, conexoes, skills, funcoes, habitat, credenciais, pasta, oficial: !!oficial || ehOficial(manifesto.id, impressao), arquivos, vrms, resumo, impressao, instrucoes: manifesto.instrucoes ? arquivos.get(manifesto.instrucoes).toString('utf8').slice(0, 20000) : '', estado: 'parado', motivo: '', proc: null, quedas: 0 };
           lista.set(novo.id, novo);
           if (!impressao) novo.selando = lido.selar().then(i => { novo.impressao = i; }, e => { novo.estado = 'erro'; novo.motivo = 'Não consegui ler o personagem: ' + String(e.message || e); }).then(() => { novo.selando = null; if (lista.get(novo.id) === novo) aoMudar(); });
         } catch (e) { problemas.push({ pasta: d.name, erro: String(e.message || e) }); }
@@ -159,11 +157,13 @@ function criarAgentes({ pastas, ehOficial = () => false, banco, executores, aoPe
       if (crypto.createHash('sha256').update(b).digest('hex') !== v.hash) throw new Error('O personagem mudou depois da aprovação.');
       return b;
     },
+    /** Um modelo ou textura da construção, da cópia em memória: são os mesmos bytes que o usuário aprovou. */
+    habitat(id, nome) { const a = pega(id); if (!a.habitat || !aprovado(a)) throw new Error('Sem construção aprovada.'); return arquivoDoHabitat(a.arquivos, nome); },
     opera,
     ficha: a => { const d = decisao(a.id), m = a.manifesto, ok = aprovado(a); return {
       id: a.id, nome: m.nome, versao: m.versao, autor: m.autor, oficial: a.oficial, pasta: path.basename(a.pasta), descricao: m.descricao, funcao: m.funcao || m.descricao.slice(0, 60), categoria: m.categoria, opera: opera(a), cor: m.cor || '#8fd3ff', impressao: a.impressao,
-      aprovado: ok, conferindo: !!a.selando, mudou: !!d.impressao && !ok && !a.selando, pausado: !!d.pausado, estado: a.estado, motivo: a.motivo, tarefa: a.tarefa || '', fatos: fatos(m, a.conexoes), funcoes: a.funcoes, skills: a.skills.map(s => s.titulo), credenciais: a.credenciais, limite: limite(a.id), gasto: banco.gastoHoje(a.id), modelo: d.modelo || '',
-      graficos: m.graficos || [], ativos: m.ativos || [], fonte: m.fonte || null, habitat: m.habitat || null, personagem: m.personagem || null, isolado: m.execucao.tipo !== 'programa' }; },
+      aprovado: ok, conferindo: !!a.selando, mudou: !!d.impressao && !ok && !a.selando, pausado: !!d.pausado, estado: a.estado, motivo: a.motivo, tarefa: a.tarefa || '', fatos: fatos(m, a.conexoes, a.habitat), funcoes: a.funcoes, skills: a.skills.map(s => s.titulo), credenciais: a.credenciais, limite: limite(a.id), gasto: banco.gastoHoje(a.id), modelo: d.modelo || '',
+      graficos: m.graficos || [], ativos: m.ativos || [], fonte: m.fonte || null, habitat: m.habitat || a.habitat ? { ...m.habitat, ...a.habitat } : null, personagem: m.personagem || null, isolado: m.execucao.tipo !== 'programa' }; },
     encerrar() { lista.forEach(parar); },
   };
 }

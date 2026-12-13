@@ -1038,5 +1038,16 @@
  "A posição de um agente": "Die Position eines Agenten",
  "Rompimento {}": "Ausbruch {}",
  "Médias {}": "Durchschnitte {}",
- "backtest · {}": "Backtest · {}"
+ "backtest · {}": "Backtest · {}",
+ "Construção 3D": "3D-Gebäude",
+ "Construção 3D: de {} · licença: {}": "3D-Gebäude: von {} · Lizenz: {}",
+ "Não consegui abrir a construção de {}. Ele usa a padrão da Hidra.": "Das Gebäude von {} ließ sich nicht öffnen. Es wird das Standardgebäude von Hidra verwendet.",
+ "está de casa nova": "hat ein neues Zuhause",
+ "Castelo da Hidra": "Hidra-Burg",
+ "Torre Neon": "Neon-Turm",
+ "Campanário": "Glockenturm",
+ "Forja do Magma": "Magmas Schmiede",
+ "Moinho da Lupa": "Lupas Windmühle",
+ "Mercado do Mobdick": "Mobdicks Markt",
+ "Mina de Dados": "Datenmine"
 });

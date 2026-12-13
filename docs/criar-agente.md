@@ -51,6 +51,7 @@ agentes/
     hidra.json              quem ele é (obrigatório)
     skills/                 o que ele sabe: um .md por assunto
     modelo3d/               o corpo: modelo.json + personagem.vrm
+    habitat/                a construção dele no mundo 3D: habitat.json + modelos
     grafico/
       conexao.json          de onde vêm os candles e quais gráficos ele opera
     carteira/
@@ -202,6 +203,52 @@ Um `.vrm` e o `modelo.json`:
 - O personagem faz parte do que o usuário aprova: trocar o arquivo pede aprovação de novo, e ele só aparece depois dela.
 - Em todas as telas a ordem é a mesma: o `.vrm` que o usuário escolheu para o agente, depois o do pacote, depois o holograma. Um arquivo que não abre vira holograma, com aviso na ficha.
 
+### habitat/
+
+A construção do agente no mundo 3D. Sem esta pasta ele usa a padrão. O `habitat.json` é só texto: quem desenha é a Hidra, então código aqui não roda. Há três jeitos, e o segundo e o terceiro se misturam.
+
+**Um modelo pronto.** Ponha um `.glb` (ou `.gltf`, com o `.bin` e as texturas ao lado) na pasta. A Hidra centraliza e ajusta o tamanho:
+
+```json
+{ "nome": "Taverna", "arquivo": "taverna.glb", "autor": "Quem modelou", "licenca": "CC0 1.0", "link": "https://exemplo.com/modelo" }
+```
+
+**Vários modelos**, cada um no seu lugar:
+
+```json
+{ "nome": "Vila", "largura": 5, "profundidade": 5, "autor": "Quem modelou", "licenca": "CC0 1.0",
+  "pecas": [
+    { "arquivo": "casa.glb", "posicao": [-1, 0, -0.8], "rotacao": 90, "escala": 1.2 },
+    { "arquivo": "poco.glb", "posicao": [1.4, 0, 0] }
+  ] }
+```
+
+**Formas simples**, sem programa de 3D:
+
+```json
+{ "nome": "Torre", "pecas": [
+    { "forma": "cilindro", "tamanho": [1.2, 2, 1.2], "posicao": [0, 0, -0.7], "cor": "#8d8577", "material": "pedra" },
+    { "forma": "cone", "tamanho": [1.6, 1, 1.6], "posicao": [0, 2, -0.7], "cor": "#34506b", "material": "madeira" }
+  ] }
+```
+
+| Campo | O que é |
+|---|---|
+| `largura`, `profundidade` | o terreno, de 3 a 6. Sem eles, 4 por 4 |
+| `forma` | `caixa`, `cilindro`, `cone`, `esfera`, `piramide` ou `telhado` |
+| `tamanho` | `[largura, altura, profundidade]`. Um personagem tem cerca de 1 de altura |
+| `posicao` | `[x, altura, z]` da base da peça. O zero é o centro do terreno, no chão; `z` positivo vai para a frente |
+| `rotacao` | graus em volta do eixo vertical, ou `[x, y, z]` |
+| `cor`, `material`, `brilho` | `#rrggbb` (sem ela, a cor do agente); `liso`, `metal`, `madeira` ou `pedra`; e de 0 a 3 para janelas e tochas |
+| `gira` | graus por segundo, para o que roda sem parar |
+
+- Deixe livre 1,3 na frente do terreno: é onde os personagens ficam.
+- Até 150 peças e 20 MB. Modelos com compressão Draco, Meshopt ou KTX2 não abrem. Animações do arquivo tocam sozinhas; luzes e câmeras dele são ignoradas.
+- `autor` e `licenca` são obrigatórios quando há um modelo, e aparecem na aprovação e na ficha. Só inclua o que você tem direito de distribuir.
+- Mudar a construção pede aprovação de novo, e ela é refeita na hora, com o mundo aberto.
+- O Diretor também aceita: `agentes/diretor/habitat/`. A mudança dele vale sem aprovação, depois de **Procurar de novo** na tela Agentes ou de reabrir a Hidra.
+- Há uma casa com torre feita só de formas em [`modelos/agente-completo`](../modelos/agente-completo/habitat/habitat.json).
+
 ## Com ou sem código
 
 | | sem código | `js` | `programa` |
@@ -239,7 +286,7 @@ Campos desconhecidos são recusados.
 | `cor` | `#rrggbb`, usada nas telas e no habitat |
 | `modelo`, `limiteDiario` | modelo sugerido da OpenRouter (só vale para quem usa a OpenRouter) e limite de gasto por dia, em dólares. O usuário pode mudar |
 | `ferramentas` | o que a LLM pode chamar no seu agente: `nome`, `descricao`, `parametros` (JSON Schema) |
-| `habitat` | `{"nome":"..."}`, o lugar dele no mundo 3D |
+| `habitat` | `{"nome":"..."}`, o nome do lugar dele no mundo 3D. A construção fica na pasta `habitat/` |
 
 Os campos `instrucoes`, `graficos`, `fonte`, `ativos` e `personagem`, da versão anterior, continuam funcionando no `hidra.json`. Nos agentes novos, use as pastas.
 

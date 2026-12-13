@@ -5,6 +5,5 @@
   "execucao": { "tipo": "js", "entrada": "agente.js" },
   "permissoes": { "internet": ["api.bcb.gov.br"] },
   "limiteDiario": 0.5,
-  "ferramentas": [ { "nome": "indicadores", "descricao": "Últimos valores de Selic, IPCA mensal, dólar e desemprego, com a data de cada um." } ],
-  "habitat": { "nome": "Vulcão Macro" }
+  "ferramentas": [ { "nome": "indicadores", "descricao": "Últimos valores de Selic, IPCA mensal, dólar e desemprego, com a data de cada um." } ]
 }

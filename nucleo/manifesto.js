@@ -97,7 +97,7 @@ function conferirManifesto(m) {
 }
 
 /** Fatos para a tela de aprovação: [rótulo, valor, precisa de atenção?]. Saem do manifesto e dos documentos da pasta, nunca da opinião de uma IA. */
-function fatos(m, conexoes = {}) {
+function fatos(m, conexoes = {}, habitat = null) {
   const p = m.permissoes || {}, net = p.internet || [], cofre = p.cofre || [];
   const livre = m.execucao.tipo === 'programa', { carteira, noticias } = conexoes, minutos = d => 'a cada ' + d.aCada + ' min';
   return [
@@ -112,6 +112,7 @@ function fatos(m, conexoes = {}) {
     ['Usar a IA', p.ia ? 'sim, com limite de gasto' : 'só quando você conversa com ele', 0],
     ['Operar ao vivo', 'não', 0],
     ...(m.personagem ? [['Personagem 3D', 'de ' + m.personagem.autor + ' · licença: ' + m.personagem.licenca, 0]] : []),
+    ...(habitat && habitat.credito ? [['Construção 3D', 'de ' + habitat.credito.autor + ' · licença: ' + habitat.credito.licenca, 0]] : []),
   ];
 }
 module.exports = { conferirManifesto, conferirAtivo, fatos, CATEGORIAS };

@@ -26,6 +26,11 @@ CMU Graphics Lab Motion Capture Database. Créditos e condições em [app/movime
 
 > The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
+## Construções do mundo 3D
+
+As construções em `agentes/*/habitat/` são do [Medieval Hexagon Pack](https://kaylousberg.itch.io/kaykit-medieval-hexagon), de
+Kay Lousberg (KayKit), sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Os modelos não foram alterados.
+
 ## Uso e cópias
 
 A Hidra é software livre sob a [licença MIT](LICENSE). Você pode usar, copiar, modificar

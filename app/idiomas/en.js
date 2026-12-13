@@ -1038,5 +1038,16 @@
  "A posição de um agente": "An agent's position",
  "Rompimento {}": "Breakout {}",
  "Médias {}": "Averages {}",
- "backtest · {}": "backtest · {}"
+ "backtest · {}": "backtest · {}",
+ "Construção 3D": "3D building",
+ "Construção 3D: de {} · licença: {}": "3D building: by {} · license: {}",
+ "Não consegui abrir a construção de {}. Ele usa a padrão da Hidra.": "I couldn't open {}'s building. It uses Hidra's default one.",
+ "está de casa nova": "has a new home",
+ "Castelo da Hidra": "Hidra Castle",
+ "Torre Neon": "Neon Tower",
+ "Campanário": "Bell Tower",
+ "Forja do Magma": "Magma's Forge",
+ "Moinho da Lupa": "Lupa's Windmill",
+ "Mercado do Mobdick": "Mobdick's Market",
+ "Mina de Dados": "Data Mine"
 });

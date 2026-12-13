@@ -3,6 +3,5 @@
   "funcao": "Cotações do seu MetaTrader 5",
   "descricao": "Entrega à base os candles do MetaTrader 5 aberto neste computador. Só chama funções de leitura: não pede senha e não envia ordens. Precisa do Python e do pacote MetaTrader5 instalados.",
   "execucao": { "tipo": "programa", "comando": "python", "entrada": "ponte.py" },
-  "ferramentas": [ { "nome": "situacao", "descricao": "Diz se o MetaTrader 5 está aberto e conectado e se a conta é demo." } ],
-  "habitat": { "nome": "Cabine de Dados" }
+  "ferramentas": [ { "nome": "situacao", "descricao": "Diz se o MetaTrader 5 está aberto e conectado e se a conta é demo." } ]
 }
