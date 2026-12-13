@@ -41,10 +41,13 @@
   ];
   var existe=function(id){return LISTA.some(function(f){return f.id===id;});},atual=LISTA[0].id;
   try{var s=localStorage.getItem(KEY);if(existe(s))atual=s;}catch(e){}
+  function avisar(){dispatchEvent(new CustomEvent('hidra:fundo',{detail:{id:atual}}));}
   window.HidraFundo={
     LISTA:LISTA,
     atual:function(){return atual;},
     escolher:function(id){if(!existe(id)||id===atual)return;atual=id;try{localStorage.setItem(KEY,id);}catch(e){}
-      dispatchEvent(new CustomEvent('hidra:fundo',{detail:{id:id}}));}
+      avisar();}
   };
+  /* o mundo dos habitats, no iframe, acompanha a escolha feita nas Configurações */
+  addEventListener('storage',function(e){if(e.key===KEY&&existe(e.newValue)&&e.newValue!==atual){atual=e.newValue;avisar();}});
 })();

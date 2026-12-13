@@ -1065,5 +1065,5 @@
  "Farol": "Leuchtturm",
  "Pinta os botões, as linhas e a luz do Salão da Hidra e do mundo dos habitats. Os outros fundos têm luz própria.": "Färbt die Schaltflächen, die Linien und das Licht in Hidras Saal und in der Habitat-Welt. Die anderen Hintergründe haben ihr eigenes Licht.",
  "Tela de fundo": "Hintergrund",
- "O lugar onde o Diretor e os agentes aparecem.": "Der Ort, an dem der Direktor und die Agenten erscheinen."
+ "O lugar onde o Diretor e os agentes aparecem. Muda também o mundo dos habitats.": "Der Ort, an dem der Direktor und die Agenten erscheinen. Ändert auch die Habitat-Welt."
 });

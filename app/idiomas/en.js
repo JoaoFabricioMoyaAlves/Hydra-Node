@@ -1065,5 +1065,5 @@
  "Farol": "Lighthouse",
  "Pinta os botões, as linhas e a luz do Salão da Hidra e do mundo dos habitats. Os outros fundos têm luz própria.": "Colors the buttons, the lines and the light in Hidra's Hall and the habitat world. The other backgrounds have their own light.",
  "Tela de fundo": "Background",
- "O lugar onde o Diretor e os agentes aparecem.": "The place where the Director and the agents appear."
+ "O lugar onde o Diretor e os agentes aparecem. Muda também o mundo dos habitats.": "The place where the Director and the agents appear. It also changes the habitat world."
 });
