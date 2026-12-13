@@ -13,6 +13,7 @@ const { pathToFileURL } = require('node:url');
 const { criarNucleo } = require('../nucleo/index.js');
 const { criarExecutorPrograma } = require('../nucleo/executor-programa.js');
 const { criarExecutorSandbox, ESQUEMA_AGENTE } = require('./executor-sandbox.js');
+const idioma = require('../app/idioma.js'), { T } = idioma; /* menus e janelas do sistema, no idioma escolhido em Configurações */
 
 const AUTORIA = Object.freeze({
   autor: 'João Fabrício Moya Alves',
@@ -93,6 +94,7 @@ const CHAMADAS = {
   estado: () => nucleo.estado(), conversa: (c) => nucleo.conversa(c), conversar: (c, t) => nucleo.conversar(String(c), t), cancelar: (c) => nucleo.cancelar(String(c)), opinar: (id) => nucleo.opinar(String(id)),
   definirChave: (v) => nucleo.definirChave(v), apagarChave: () => nucleo.apagarChave(), apagarSegredo: (n) => nucleo.apagarSegredo(n), guardarSegredo: (n, v) => nucleo.guardarSegredo(n, v),
   modelos: () => nucleo.modelos(), definirModelo: (m) => nucleo.definirModelo(m && String(m)),
+  definirIdioma: (id) => { nucleo.definirIdioma(String(id)); if (idioma.atual() !== id) { idioma.usar(String(id)); montarMenu(principal); } return true; },
   ligarIa: (id, onde) => nucleo.ligarIa(String(id), typeof onde === 'string' ? onde.slice(0, 200) : ''), desligarIa: (id) => nucleo.desligarIa(String(id)),
   procurarAgentes: () => nucleo.procurarAgentes(), abrirPastaAgentes: async (id) => { await shell.openPath(id === 'ceo' ? path.join(pastaAgentes(), 'diretor') : id == null ? pastaAgentes() : nucleo.agentes.pega(String(id)).pasta); return true; },
   aprovar: (id, imp) => nucleo.aprovar(String(id), String(imp)), revogar: (id) => nucleo.revogar(String(id)), pausar: (id, s) => nucleo.pausar(String(id), !!s), configurar: (id, d) => nucleo.configurar(String(id), d),
@@ -101,7 +103,7 @@ const CHAMADAS = {
   instalarPronto: (id) => nucleo.instalarPronto(String(id)),
   responder: (id, r) => nucleo.responder(String(id), { sim: !!(r && r.sim === true), ...(r && typeof r.comentario === 'string' ? { comentario: r.comentario } : {}) }),
   instalarZip: async () => {
-    const r = await dialog.showOpenDialog(principal, { title: 'Instalar agente', properties: ['openFile'], filters: [{ name: 'Agente da Hidra (.zip)', extensions: ['zip'] }] });
+    const r = await dialog.showOpenDialog(principal, { title: T('Instalar agente'), properties: ['openFile'], filters: [{ name: T('Agente da Hidra (.zip)'), extensions: ['zip'] }] });
     return r.canceled || !r.filePaths[0] ? null : nucleo.instalarZip(r.filePaths[0]);
   },
   removerAgente: (id) => nucleo.removerAgente(String(id)),
@@ -175,46 +177,46 @@ function mostrarSobre(janela) {
   const info = lerInfoBuild();
   dialog.showMessageBox(janela, {
     type: 'info',
-    title: 'Sobre a Hidra',
+    title: T('Sobre a Hidra'),
     message: `Hidra ${app.getVersion()}`,
     detail:
-      `Criado por ${AUTORIA.autor}\n` +
+      T(`Criado por ${AUTORIA.autor}`) + '\n' +
       `${AUTORIA.local} - ${AUTORIA.criado}\n\n` +
-      `Versão gerada em: ${info.data}\n\n` +
-      `© ${AUTORIA.criado} ${AUTORIA.autor}. Software livre sob a licença MIT.\n` +
+      T(`Versão gerada em: ${info.data}`) + '\n\n' +
+      T(`© ${AUTORIA.criado} ${AUTORIA.autor}. Software livre sob a licença MIT.`) + '\n' +
       `${AUTORIA.repositorio}`,
-    buttons: ['OK', 'Ver no GitHub'],
+    buttons: ['OK', T('Ver no GitHub')],
     noLink: true,
   }).then(({ response }) => { if (response === 1) shell.openExternal(AUTORIA.repositorio); });
 }
 
 function montarMenu(janela) {
   const modelo = [
-    { label: 'Arquivo', submenu: [{ role: 'quit', label: 'Sair' }] },
+    { label: T('Arquivo'), submenu: [{ role: 'quit', label: T('Sair') }] },
     {
-      label: 'Exibir',
+      label: T('Exibir'),
       submenu: [
-        { role: 'reload', label: 'Recarregar' },
-        { role: 'togglefullscreen', label: 'Tela cheia' },
+        { role: 'reload', label: T('Recarregar') },
+        { role: 'togglefullscreen', label: T('Tela cheia') },
         { type: 'separator' },
-        { role: 'zoomIn', label: 'Aumentar' },
-        { role: 'zoomOut', label: 'Diminuir' },
-        { role: 'resetZoom', label: 'Tamanho original' },
+        { role: 'zoomIn', label: T('Aumentar') },
+        { role: 'zoomOut', label: T('Diminuir') },
+        { role: 'resetZoom', label: T('Tamanho original') },
         { type: 'separator' },
-        { role: 'toggleDevTools', label: 'Ferramentas do desenvolvedor' },
+        { role: 'toggleDevTools', label: T('Ferramentas do desenvolvedor') },
       ],
     },
     {
-      label: 'Ajuda',
+      label: T('Ajuda'),
       submenu: [
         {
-          label: 'Abrir pasta de personagens (.vrm)',
+          label: T('Abrir pasta de personagens (.vrm)'),
           click: () => { fs.mkdirSync(pastaPersonagens(), { recursive: true }); shell.openPath(pastaPersonagens()); },
         },
-        { label: 'Abrir pasta de agentes', click: () => shell.openPath(pastaAgentes()) },
-        { label: 'Procurar atualizações', click: () => procurarAtualizacoes(janela, true) },
+        { label: T('Abrir pasta de agentes'), click: () => shell.openPath(pastaAgentes()) },
+        { label: T('Procurar atualizações'), click: () => procurarAtualizacoes(janela, true) },
         { type: 'separator' },
-        { label: 'Sobre a Hidra', click: () => mostrarSobre(janela) },
+        { label: T('Sobre a Hidra'), click: () => mostrarSobre(janela) },
       ],
     },
   ];
@@ -223,7 +225,7 @@ function montarMenu(janela) {
 
 function procurarAtualizacoes(janela, avisarSeNada = false) {
   if (!app.isPackaged) {
-    if (avisarSeNada) dialog.showMessageBox(janela, { message: 'Atualizações só funcionam no programa instalado.' });
+    if (avisarSeNada) dialog.showMessageBox(janela, { message: T('Atualizações só funcionam no programa instalado.') });
     return;
   }
   const { autoUpdater } = require('electron-updater');
@@ -233,17 +235,17 @@ function procurarAtualizacoes(janela, avisarSeNada = false) {
   autoUpdater.on('update-downloaded', (ev) => {
     dialog.showMessageBox(janela, {
       type: 'info',
-      title: 'Atualização pronta',
-      message: `A Hidra ${ev.version} foi baixada.`,
-      detail: 'Ela será instalada quando você fechar o programa. Quer reiniciar agora?',
-      buttons: ['Reiniciar agora', 'Depois'],
+      title: T('Atualização pronta'),
+      message: T(`A Hidra ${ev.version} foi baixada.`),
+      detail: T('Ela será instalada quando você fechar o programa. Quer reiniciar agora?'),
+      buttons: [T('Reiniciar agora'), T('Depois')],
     }).then(({ response }) => { if (response === 0) autoUpdater.quitAndInstall(); });
   });
   autoUpdater.on('update-not-available', () => {
-    if (avisarSeNada) dialog.showMessageBox(janela, { message: 'Você já está na versão mais recente da Hidra.' });
+    if (avisarSeNada) dialog.showMessageBox(janela, { message: T('Você já está na versão mais recente da Hidra.') });
   });
   autoUpdater.on('error', (erro) => {
-    if (avisarSeNada) dialog.showMessageBox(janela, { type: 'warning', message: 'Não foi possível procurar atualizações agora.', detail: String(erro && erro.message || erro) });
+    if (avisarSeNada) dialog.showMessageBox(janela, { type: 'warning', message: T('Não foi possível procurar atualizações agora.'), detail: String(erro && erro.message || erro) });
   });
   autoUpdater.checkForUpdates().catch(() => {});
 }
@@ -288,6 +290,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     protocol.handle(ESQUEMA, servir);
     try { ligarNucleo(); } catch (e) { dialog.showErrorBox('A Hidra não conseguiu abrir', 'Não consegui abrir os dados em ' + app.getPath('userData') + '.\n\n' + e.message); app.exit(1); return; }
+    idioma.usar(nucleo.idioma());
     principal = criarJanela();
     setTimeout(() => procurarAtualizacoes(principal), 5000);
   });

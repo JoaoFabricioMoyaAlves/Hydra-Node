@@ -12,7 +12,7 @@ const { criarGateway, CHAVE } = require('./gateway.js');
 const { criarIas } = require('./ias.js');
 const { criarRede } = require('./rede.js');
 const { MODELO, criarAgentes } = require('./agentes.js');
-const { criarDiretor } = require('./diretor.js');
+const { criarDiretor, LINGUAS } = require('./diretor.js');
 const { criarFuncoes } = require('./funcoes.js'), { resumirMovimentos } = require('./conexoes.js');
 require('../app/sdk/hidra-indicadores.js'); require('../app/sdk/hidra-analise.js'); /* os dois se apresentam como globais, como no navegador */
 const A = globalThis.HidraAnalise;
@@ -504,6 +504,8 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
     guardarSegredo(n, v) { if (n === CHAVE) throw new Error('Use o campo da chave.'); cofre.guardar(String(n), String(v).trim()); mudouCofre(); for (const a of agentes.todos()) if (a.credenciais.some(c => c.nome === n)) { funcoes.volta(a.id); /* quem esperava por ela tenta agora */ if (a.credenciais.every(c => cofre.tem(c.nome))) diretor.resolver('credenciais', a.id); } return true; },
     modelos: gateway.listarModelos,
     definirModelo(m) { if (m && !MODELO.test(m)) throw new Error('Modelo inválido.'); banco.ajuste('modelo', m || ''); return true; },
+    idioma: () => banco.ajuste('idioma') || 'pt',
+    definirIdioma(id) { if (!Object.hasOwn(LINGUAS, id)) throw new Error('Idioma inválido.'); banco.ajuste('idioma', id); return true; },
     /** Liga uma inteligência (e testa). Se ainda não há nenhuma em uso, ela já vira o padrão. Devolve quantos modelos achou. */
     async ligarIa(id, onde) { const l = await ias.ligar(id, onde); if (!gateway.pronto() && !(banco.agente('ceo') || {}).modelo) banco.ajuste('modelo', l[0].id); return l.length; },
     desligarIa(id) { ias.desligar(id); const x = ias.ler(banco.ajuste('modelo')); if (x && x.id === id) banco.ajuste('modelo', ''); return true; },

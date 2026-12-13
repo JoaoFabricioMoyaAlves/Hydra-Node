@@ -5,6 +5,7 @@
 <title>Hidra</title>
 <link rel="icon" type="image/png" href="img/logo.png">
 <script src="tema.js"></script>
+<script src="idioma.js"></script>
 <meta name="claude:search" content="Protótipo visual do software Base do Projeto Hidra, uma plataforma open source de agentes de IA. Barra lateral com sete telas: chat com o agente Diretor (CEO) sobre um palco 3D com personagem VRM, modo espera em que o personagem anda pelo cenário, notícias e registros, gráficos operáveis, agentes com aprovação de confiança, mundo dos habitats, Gain Rank e configurações. Dados de exemplo.">
 <link href="fontes/fontes.css" rel="stylesheet">
 <style>
@@ -130,7 +131,7 @@ table.tab{width:100%;border-collapse:collapse;font-size:14px}
 .preco{font-variant-numeric:tabular-nums;font-weight:800}
 /* gráfico aberto: tudo é o gráfico; o agente que opera fica ao fundo; os controles flutuam sem fundo */
 body.det[data-tela=graf] #t-graf{background:none;padding:0;overflow:hidden}
-body.det[data-tela=graf] #t-graf>.cab{display:none}
+body.det[data-tela=graf] #t-graf>.cab,body.det[data-tela=graf] #t-graf>.abertas,body.det[data-tela=graf] #t-graf>.abertas+.nota{display:none}
 .det{position:absolute;inset:0;overflow:hidden}
 .det::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(2,4,8,.93) 0%,rgba(2,4,8,.8) 38%,rgba(2,4,8,.42) 62%,rgba(2,4,8,.5) 88%,rgba(2,4,8,.82) 100%)}
 #cvDet{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
@@ -407,6 +408,8 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 <section id="t-cfg" class="tela pag" hidden>
   <header class="cab"><div><h1>Configurações</h1><p>A chave, o cofre e o jeito que a Hidra roda no seu computador</p></div></header>
   <div class="cfg">
+    <div class="card"><h3>Idioma</h3><p>Muda os textos do programa e a língua em que o Diretor e os agentes respondem. Notícias e conversas antigas ficam como estão.</p>
+      <div class="temas" id="idiomas" role="radiogroup" aria-label="Idioma do programa"></div></div>
     <div class="card"><h3>Tema de cores</h3><p>Pinta os botões, as linhas e a luz do salão do Diretor e do mundo dos habitats.</p>
       <div class="temas" id="temas" role="radiogroup" aria-label="Tema de cores"></div>
       <div class="tema-pers"><label class="cor"><input type="color" id="corPri">Cor principal</label><label class="cor"><input type="color" id="corSec">Cor de destaque</label></div></div>
@@ -468,7 +471,10 @@ const st=Object.assign({inst:['ceo','trade','news'],pausa:[],esperaS:300,lim:{},
 const salvar=()=>{try{localStorage.setItem(LS,JSON.stringify(st));}catch(e){}};
 function instalados(){if(N)return new Set(['ceo',...Object.keys(AG).filter(k=>FN[k]&&FN[k].aprovado)]);const s=new Set(st.inst);try{const m=JSON.parse(localStorage.getItem(MUNDO));if(Array.isArray(m))m.forEach(i=>{if(AG[i.k])s.add(i.k);});}catch(e){}return s;}
 const ativo=k=>instalados().has(k)&&!st.pausa.includes(k);
-const agTag=k=>{const a=quem(k),s=el('span','ag');s.style.setProperty('--c',a.cor);s.append(el('i'),a.nome);return s;};
+const {T,original,locale}=HidraIdioma;/* textos em português no código; idioma.js traduz o que aparece */
+const semT=(e,k)=>{if(k!=='ceo'&&k!=='voce')e.setAttribute('translate','no');return e;};/* nomes, conversas e notícias não se traduzem */
+const horaDe=(d,s)=>d.toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit',...(s?{second:'2-digit'}:{}),hourCycle:'h23'});
+const agTag=k=>{const a=quem(k),s=el('span','ag');s.style.setProperty('--c',a.cor);s.append(el('i'),a.nome);return semT(s,k);};
 
 /* ---------- Navegação ---------- */
 const TELAS=['ceo','news','graf','cart','agentes','hab','rank','cfg'];let tela='ceo',ficha=null;/* ficha = agente aberto na tela de Agentes */
@@ -502,11 +508,11 @@ const EST={pronto:'pronto',ouvindo:'ouvindo…',pensando:'pensando…',falando:'
 function estado(v){ceoEst=v;$('#ceoEst').textContent=EST[v];$('#miniEst').textContent=EST[v];emit('estado',{v});}
 const ACAO={cart:'Abrir Carteiras',graf:'Abrir Gráficos',news:'Abrir NEWs / REG',agentes:'Abrir Agentes',rank:'Abrir Gain Rank',hab:'Abrir Habitats',cfg:'Abrir Configurações'};
 function comVars(p,txt){txt.split(/(\{\{[A-Z_0-9]+\}\})/).forEach(parte=>{const m=parte.match(/^\{\{([A-Z_0-9]+)\}\}$/);if(m)p.append(el('span','var',m[1]));else parte.split(/\*\*([^*\n]+)\*\*/).forEach((t,i)=>p.append(i%2?el('strong',null,t):t));});}
-function bolha(m){const a=el('article','bolha '+m.de);if(m.de==='ceo')a.append(el('b',null,AG[m.quem||'ceo'].nome));const p=el('p');a.append(p);m.p=p;m.a=a;
+function bolha(m){const a=el('article','bolha '+m.de);if(m.de==='ceo')a.append(semT(el('b',null,AG[m.quem||'ceo'].nome),m.quem||'ceo'));const p=el('p');if(!m.app)semT(p);a.append(p);m.p=p;m.a=a;
  if(m.pedido){pedidoN(m,a);return a;}if(m.de==='eu'||m.pronto)comVars(p,m.txt);if(m.acao&&m.pronto)botaoAcao(m);return a;}
 function botaoAcao(m){if(m.a.querySelector('.ir'))return;const b=el('button','ir',ACAO[m.acao]+' →');b.onclick=()=>ir(m.acao);m.a.append(b);}
 function desenharCols(){for(const [de,col] of [['ceo',$('#colCeo')],['eu',$('#colEu')]]){const ult=msgs.filter(m=>m.de===de).slice(-2);col.replaceChildren(...ult.map((m,i)=>{const a=m.a||bolha(m);a.classList.toggle('velha',i<ult.length-1);return a;}));}}
-function falar(txt,acao,quem=conversa){const lista=CONV[quem];fila=fila.then(()=>new Promise(res=>{const aqui=()=>lista===msgs;if(aqui())estado('pensando');setTimeout(()=>{const m={de:'ceo',quem,txt,acao,pronto:false};lista.push(m);bolha(m);if(aqui()){desenharCols();estado('falando');}
+function falar(txt,acao,quem=conversa){txt=T(txt);const lista=CONV[quem];fila=fila.then(()=>new Promise(res=>{const aqui=()=>lista===msgs;if(aqui())estado('pensando');setTimeout(()=>{const m={de:'ceo',quem,txt,acao,pronto:false};lista.push(m);bolha(m);if(aqui()){desenharCols();estado('falando');}
  let i=0;const passo=()=>{i=Math.min(txt.length,i+2);m.p.textContent=txt.slice(0,i);if(i<txt.length){setTimeout(passo,38);}else{m.p.textContent='';comVars(m.p,txt);m.pronto=true;if(acao)botaoAcao(m);estado('pronto');ultimo=performance.now();res();}};passo();},650+Math.random()*500);}));return fila;}
 function filtrar(txt){const nomes=[];const novo=n=>{const nome=n+'_'+(cofre.length+nomes.length+1);nomes.push(nome);return '{{'+nome+'}}';};
  let out=txt.replace(/\bsk-[A-Za-z0-9_-]{10,}/g,()=>novo('CHAVE'));
@@ -552,7 +558,7 @@ function montarConversa(){const k=conversa,a=AG[k],ag=k!=='ceo';document.body.cl
  $('#convNome').textContent=a.nome;$('#convNome').style.color=ag?a.cor:'';$('#bVoltaConv').hidden=!ag;
  $('#convSub').textContent=ag?' · '+tipoDe(k).nome+' · conversa direta'+(N?'':' · respostas de exemplo'):' · CEO da Hidra'+(N?'':' · respostas de exemplo');
  const i=$('#iChat');i.placeholder=ag?'Fale com o '+a.nome+'…':'Fale com o Diretor ou peça uma tela…';i.setAttribute('aria-label','Mensagem para o '+a.nome);$('#miniRot b').textContent=a.nome;
- const sg=ag&&N?['O que você está fazendo?','O que você faz?','Qual é a novidade?']:ag?['Oi!','O que você está fazendo?','O que você faz?','Quanto gastou hoje?','Minha senha é hidra123']:SUG;$('#sug').replaceChildren(...sg.map(s=>{const b=el('button',null,s);b.type='button';b.onclick=()=>enviar(s);return b;}));
+ const sg=ag&&N?['O que você está fazendo?','O que você faz?','Qual é a novidade?']:ag?['Oi!','O que você está fazendo?','O que você faz?','Quanto gastou hoje?','Minha senha é hidra123']:SUG;$('#sug').replaceChildren(...sg.map(s=>{const b=el('button',null,s);b.type='button';b.onclick=()=>enviar(N?T(s):s);return b;}));
  desenharCols();if(ceoEst!=='pensando'&&ceoEst!=='falando')estado('pronto');}
 $('#bVoltaConv').onclick=()=>conversar('ceo');
 $('#fChat').onsubmit=e=>{e.preventDefault();const i=$('#iChat');enviar(i.value);i.value='';};
@@ -560,7 +566,7 @@ $('#iChat').addEventListener('input',()=>{ultimo=performance.now();digitandoAte=
 setInterval(()=>{if(ceoEst==='ouvindo'&&performance.now()>digitandoAte)estado('pronto');},500);
 const SUG=['Quem está na equipe?','Abrir o gráfico do WIN','Minha senha é hidra123','@Mobdick como está o WIN?','Quem lidera o Gain Rank?'];
 montarConversa();
-$('#bHist').onclick=()=>{$('#histLista').replaceChildren(...(msgs.length?msgs.map(m=>{const li=el('li');li.append(el('b',null,m.de==='ceo'?AG[m.quem||'ceo'].nome:'Você'));comVars(li,m.txt);return li;}):[el('li',null,'Ainda não há mensagens.')]));$('#dlgHist').showModal();};
+$('#bHist').onclick=()=>{$('#histLista').replaceChildren(...(msgs.length?msgs.map(m=>{const li=el('li');li.append(el('b',null,m.de==='ceo'?AG[m.quem||'ceo'].nome:'Você'));const t=el('span');if(!m.app)semT(t);comVars(t,m.txt);li.append(t);return li;}):[el('li',null,'Ainda não há mensagens.')]));$('#dlgHist').showModal();};
 $('#bFechaHist').onclick=()=>$('#dlgHist').close();
 
 /* ---------- Modo espera ---------- */
@@ -568,8 +574,8 @@ let espera=false,ultimo=performance.now(),novidadesNaEspera=0;
 function entrarEspera(){if(espera||tela!=='ceo')return;espera=true;novidadesNaEspera=0;document.body.classList.add('espera');relogio();emit('espera',{on:true});}
 function sairEspera(cumprimentar){if(!espera)return;espera=false;document.body.classList.remove('espera');emit('espera',{on:false});ultimo=performance.now();
  if(cumprimentar){emit('acao',{v:'aceno'});if(novidadesNaEspera)falar('Bem-vindo de volta! Enquanto você estava fora entraram '+novidadesNaEspera+(novidadesNaEspera>1?' novidades':' novidade')+' em NEWs / REG.','news');}}
-function relogio(){const d=new Date();$('#relogio').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
- const at=[...instalados()].filter(k=>k!=='ceo'&&!st.pausa.includes(k));$('#esperaTxt').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+' · '+at.length+' agentes trabalhando';}
+function relogio(){const d=new Date();$('#relogio').textContent=horaDe(d);
+ const at=[...instalados()].filter(k=>k!=='ceo'&&!st.pausa.includes(k));$('#esperaTxt').textContent=d.toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'})+' · '+at.length+' agentes trabalhando';}
 setInterval(()=>{if(espera)relogio();else if(tela==='ceo'&&st.esperaS>0&&ceoEst==='pronto'&&!$('#iChat').value&&!document.querySelector('dialog[open]')&&performance.now()-ultimo>st.esperaS*1000)entrarEspera();},1000);
 /* ícone H: liga o modo espera na hora (de qualquer tela); clicado de novo, volta ao chat */
 $('#bLogo').onclick=e=>{e.stopPropagation();if(espera){sairEspera(true);return;}if(tela!=='ceo')ir('ceo');$('#iChat').blur();entrarEspera();};
@@ -592,12 +598,12 @@ const NOVO=new WeakSet();
 function renderNews(){const sel=$('#fAg'),v=sel.value;sel.replaceChildren(el('option',null,'Todos os agentes'),...[...instalados()].map(k=>{const o=el('option',null,AG[k].nome);o.value=k;return o;}));sel.firstChild.value='';sel.value=v;
  $('#tbNews').replaceChildren(...NEWS.filter(n=>(!filtroTipo||n.tipo===filtroTipo)&&(!filtroAg||n.k===filtroAg)).map(n=>{const tr=el('tr');if(NOVO.has(n)){tr.className='novo';NOVO.delete(n);}
   const td=(c,cls)=>{const x=el('td',cls);x.append(c);return x;};const imp=el('span','imp');imp.setAttribute('aria-label','importância '+n.imp+' de 3');imp.append('●'.repeat(n.imp),Object.assign(el('span'),{textContent:'●'.repeat(3-n.imp)}));
-  tr.append(td(n.h,'num'),td(agTag(n.k)),td(el('span','tipo',n.tipo)),td(n.ativo),td(imp),td(n.link?Object.assign(el('a',null,n.txt),{href:n.link,target:'_blank',rel:'noopener noreferrer'}):n.txt));
+  tr.append(td(n.h,'num'),td(agTag(n.k)),td(el('span','tipo',n.tipo)),td(n.ativo),td(imp),td(n.link?Object.assign(el('a',null,n.txt),{href:n.link,target:'_blank',rel:'noopener noreferrer'}):n.txt));if(n.tipo==='Notícia')semT(tr.lastChild);
   if(n.impacto)tr.children[3].append(el('span',{alta:'imp-a',baixa:'imp-b'}[n.impacto]||'imp-n',{alta:'▲ alta',baixa:'▼ baixa'}[n.impacto]||'neutro'));if(n.fonte)tr.lastChild.append(el('span','fonte',n.fonte));return tr;}));}
 $$('#fTipo button').forEach(b=>b.onclick=()=>{filtroTipo=b.dataset.v;$$('#fTipo button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderNews();});
 $('#fAg').onchange=e=>{filtroAg=e.target.value;renderNews();};
 setInterval(()=>{if(N)return;const pos=NOVAS.filter(n=>ativo(n[0]));if(!pos.length)return;const n=pos[Math.random()*pos.length|0],d=new Date();
- const item={h:d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),k:n[0],tipo:n[1],ativo:n[2],imp:n[3],txt:n[4]};NEWS.unshift(item);NOVO.add(item);if(NEWS.length>40)NEWS.pop();
+ const item={h:horaDe(d),k:n[0],tipo:n[1],ativo:n[2],imp:n[3],txt:n[4]};NEWS.unshift(item);NOVO.add(item);if(NEWS.length>40)NEWS.pop();
  if(espera)novidadesNaEspera++;if(tela==='news')renderNews();else{naoLidas++;badges();}if(tela!=='ceo'&&tela!=='hab')emit('acao',{v:'olhar'});},22000);
 function badges(){const b=$('#badgeNews');b.hidden=!naoLidas;b.textContent=naoLidas;const p=Object.keys(AG).filter(k=>!instalados().has(k)).length,ba=$('#badgeAg');ba.hidden=!p;ba.textContent=p;}
 
@@ -781,10 +787,10 @@ function abrirCfg(d,ancora){const def=HI.porId(d.id),box=$('#indCfg'),r=ancora.g
  const pe=el('div','cfg-pe');pe.append(pad,ok);box.replaceChildren(el('b',null,def.nome),el('p',null,def.desc),form,pe);
  box.style.left=Math.round(r.right-rd.left+8)+'px';box.style.top=Math.round(r.top-rd.top)+'px';box.hidden=false;}
 /* menus da linha de cima */
-const normTxt=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const normTxt=l=>l.flatMap(t=>[t,T(t)]).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function montarMenus(){const mk=(id,ph,render)=>{const m=$('#'+id),i=el('input','busca'),lista=el('div','lista');i.type='search';i.placeholder=ph;i.setAttribute('aria-label',ph);i.oninput=()=>render(lista,i.value);m.replaceChildren(i,lista);m._r=()=>render(lista,i.value);m._i=i;};
- mk('menuFerr','Buscar ferramenta',(lista,q)=>{lista.replaceChildren();const nq=normTxt(q);
-  HD.GRUPOS.forEach(gr=>{const fs=HD.FERRAMENTAS.filter(f=>f.grupo===gr&&normTxt(f.nome+' '+gr).includes(nq));if(!fs.length)return;lista.append(el('h4',null,gr));
+ mk('menuFerr','Buscar ferramenta',(lista,q)=>{lista.replaceChildren();const nq=semAcento(q);
+  HD.GRUPOS.forEach(gr=>{const fs=HD.FERRAMENTAS.filter(f=>f.grupo===gr&&normTxt([f.nome,gr]).includes(nq));if(!fs.length)return;lista.append(el('h4',null,gr));
    fs.forEach(f=>{const b=el('button','it');b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+f.ic+'"/></svg>';
     b.append(el('span',null,f.nome),el('small',null,f.pontos?f.pontos+(f.pontos>1?' cliques':' clique'):'arrastar'));b.setAttribute('aria-pressed',String(!!DCTRL&&DCTRL.ferramenta()===f.id));b.onclick=()=>{fecharMenus();DCTRL.escolher(f.id);};lista.append(b);});});
   if(nq)return;lista.append(el('h4',null,'Utilidades'));
@@ -793,8 +799,8 @@ function montarMenus(){const mk=(id,ph,render)=>{const m=$('#'+id),i=el('input',
   const b=el('button','it perigo');b.type='button';b.disabled=!DES.length;b.append(el('span','chk','×'),el('span',null,'Apagar todos os desenhos deste ativo'),el('small',null,DES.length?String(DES.length):''));
   b.onclick=()=>{if(!b.dataset.conf){b.dataset.conf='1';b.children[1].textContent='Clique de novo para apagar '+DES.length+(DES.length>1?' desenhos':' desenho');return;}DES=[];guardarDesenhos(det.g,DES);fecharMenus();redesDet();};lista.append(b);
   lista.append(el('p','dica-menu','Selecione um desenho para arrastar os pontos ou movê-lo inteiro · Delete apaga · duplo clique edita texto · Esc cancela'));});
- mk('menuInd','Buscar indicador',(lista,q)=>{lista.replaceChildren();const nq=normTxt(q);
-  HI.GRUPOS.forEach(gr=>{const ds=HI.CATALOGO.filter(d=>d.grupo===gr&&normTxt(d.nome+' '+d.sigla+' '+gr).includes(nq));if(!ds.length)return;lista.append(el('h4',null,gr));
+ mk('menuInd','Buscar indicador',(lista,q)=>{lista.replaceChildren();const nq=semAcento(q);
+  HI.GRUPOS.forEach(gr=>{const ds=HI.CATALOGO.filter(d=>d.grupo===gr&&normTxt([d.nome,d.sigla,gr]).includes(nq));if(!ds.length)return;lista.append(el('h4',null,gr));
    ds.forEach(d=>{const on=IND.some(z=>z.id===d.id),b=el('button','it');b.type='button';b.title=d.desc+(on?' · clique para desligar':' · clique para ligar');b.setAttribute('aria-pressed',String(on));
     b.append(el('span','chk',on?'✓':''),el('span',null,d.nome),el('small',null,d.sigla+(d.onde==='painel'?' · painel':'')));
     b.onclick=()=>{if(IND.some(z=>z.id===d.id))IND=IND.filter(z=>z.id!==d.id);else IND.push({u:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),id:d.id,p:HI.padrao(d.id)});salvarInd();$('#menuInd')._r();};lista.append(b);});});
@@ -876,7 +882,7 @@ function redesDet(){if(!det)return;const s=serie(det.g,det.tf),cv=$('#cvDet');
  if(!s){const reg=SERIES.get(idS(det.g,det.tf)),x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);$('#ohlc').textContent=reg&&reg.erro?'Não consegui carregar os candles: '+reg.erro:'Carregando candles…';$('#detInfo').replaceChildren();return;}
  const v=det.v;if(v.ajustar){v.n=Math.min(120,s.cs.length);centralizar(v,s);v.ajustar=false;}
  desenhar(cv,s,v,det.g);const i=v.mx!=null?Math.min(v.ini+v.mx,s.cs.length-1):s.cs.length-1,c=s.cs[i],f=p=>fmtP(p,det.g);
- $('#ohlc').replaceChildren(el('b',null,rotTempo(c,s.tf)),'A '+f(c.o)+'  ·  Máx '+f(c.h)+'  ·  Mín '+f(c.l)+'  ·  F '+f(c.c));infoPos();}
+ $('#ohlc').replaceChildren(el('b',null,rotTempo(c,s.tf)),'Abe '+f(c.o)+'  ·  Máx '+f(c.h)+'  ·  Mín '+f(c.l)+'  ·  Fec '+f(c.c));infoPos();}
 /* cabeçalho da posição: quem opera, entrada, stops com o valor em dinheiro, risco:retorno e resultado */
 function infoPos(){const g=det.g,P=posDe(g),box=$('#detInfo');box.style.setProperty('--c',P?P.agente.cor:AG[g.k].cor);estadoBoleta(P);
  if(!P){box.replaceChildren(el('span','quem',AG[g.k].nome+' · sem posição aberta'));return;}
@@ -943,7 +949,7 @@ function operar(lado){if(!det)return;const g=det.g,a=espDe(g),s=serie(g,det.tf),
  catch(e){avisoDet(e.message,5000);}}
 $('#bCompra').onclick=()=>operar('compra');$('#bVenda').onclick=()=>operar('venda');
 $('#boleta').addEventListener('submit',e=>e.preventDefault());
-function registrarMesa(p,txt){const it={h:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),k:p.agente.k,tipo:'Registro',ativo:p.ativo.simbolo,imp:2,txt};NEWS.unshift(it);NOVO.add(it);if(NEWS.length>40)NEWS.pop();naoLidas++;badges();}
+function registrarMesa(p,txt){const it={h:horaDe(new Date()),k:p.agente.k,tipo:'Registro',ativo:p.ativo.simbolo,imp:2,txt};NEWS.unshift(it);NOVO.add(it);if(NEWS.length>40)NEWS.pop();naoLidas++;badges();}
 function avisoDet(txt,ms){const a=$('#detAviso');a.textContent=txt;a.hidden=!txt;clearTimeout(avisoDet.t);if(txt)avisoDet.t=setTimeout(()=>{a.hidden=true;},ms||3500);}
 GRAFS.forEach(g=>{if(ativo(g.k))carregar(g,g.tf);});/* agentes ativos já começam a acompanhar o próprio gráfico */
 addEventListener('resize',()=>{if(tela==='graf'&&!det)renderGrade();});
@@ -994,24 +1000,24 @@ function iconesFuncao(k,nomes){const b=el('div','funcs');funcsDe(k).forEach(f=>{
 const semAcento=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function renderAgentes(){if(ficha){renderFicha();return;}
  const ins=instalados(),q=semAcento($('#agBusca').value.trim()),ordem=[...Object.keys(AG).filter(k=>ins.has(k)),...Object.keys(AG).filter(k=>!ins.has(k))];
- const lista=ordem.filter(k=>(!tipoFiltro||TIPO_AG[k]===tipoFiltro)&&(!q||semAcento([AG[k].nome,AG[k].cat,MANIF[k].autor,DESC[k],tipoDe(k).nome,...funcsDe(k).map(f=>FUNCS[f].nome)].join(' ')).includes(q)));
+ const lista=ordem.filter(k=>(!tipoFiltro||TIPO_AG[k]===tipoFiltro)&&(!q||semAcento([AG[k].nome,AG[k].cat,MANIF[k].autor,DESC[k],tipoDe(k).nome,...funcsDe(k).map(f=>FUNCS[f].nome)].flatMap(x=>[x,T(x)]).join(' ')).includes(q)));
  $('#agCards').replaceChildren(...lista.map(k=>{const a=AG[k],t=tipoDe(k),inst=ins.has(k),pausado=st.pausa.includes(k),b=el('button','agc'+(inst?'':' pend'));b.type='button';b.style.setProperty('--c',a.cor);
   if(CAPAS[k]){const im=el('img','agc-img');im.src=CAPAS[k];im.alt='';b.append(im);}else{const s=el('div','agc-sem');s.append(el('span',null,a.nome[0]));b.append(s);}
-  const tx=el('div','agc-txt');tx.append(el('b',null,a.nome),el('small',null,'por '+autorDe(k)));const ti=el('span','agc-tipo');ti.innerHTML=t.svg;ti.title=t.nome;
+  const tx=el('div','agc-txt');tx.append(semT(el('b',null,a.nome),k),el('small',null,'por '+autorDe(k)));const ti=el('span','agc-tipo');ti.innerHTML=t.svg;ti.title=t.nome;
   const es=el('span','agc-est'),sit=situ(k);es.append(el('span','pilula'+sit[0],sit[1]));
-  b.append(tx,ti,es);if(funcsDe(k).length)b.append(iconesFuncao(k));b.setAttribute('aria-label',[a.nome,t.nome,...funcsDe(k).map(f=>FUNCS[f].nome),sit[1]].join(', ')+'. Abrir ficha');b.onclick=()=>abrirFicha(k);
+  b.append(tx,ti,es);if(funcsDe(k).length)b.append(iconesFuncao(k));b.setAttribute('aria-label',[a.nome,t.nome,...funcsDe(k).map(f=>FUNCS[f].nome),sit[1]].map(T).join(', ')+'. Abrir ficha');b.onclick=()=>abrirFicha(k);
   if(!CAPAS[k]&&temVrm(k)&&!pedidas.has(k)){pedidas.add(k);emit('gerar-fotos',{k});}/* personagem salvo antes das capas existirem */
   return b;}));
  $('#agVazio').hidden=!!lista.length;badges();}
 function abrirFicha(k){ficha=k;document.body.classList.add('ficha');$('#agGrade').hidden=true;$('#ficha').hidden=false;renderFicha();atualizarPalco();$('#fVolta')?.focus();}
 function fecharFicha(){const k=ficha;ficha=null;document.body.classList.remove('ficha');$('#ficha').hidden=true;$('#agGrade').hidden=false;atualizarPalco();renderAgentes();
- const b=[...$$('#agCards .agc')].find(x=>x.querySelector('.agc-txt b')?.textContent===AG[k]?.nome);b?.focus();}
+ const b=[...$$('#agCards .agc')].find(x=>original(x.querySelector('.agc-txt b'))===AG[k]?.nome);b?.focus();}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ficha&&tela==='agentes'&&!document.querySelector('dialog[open]'))fecharFicha();});
 /* ficha: o agente aparece no palco 3D como numa tela de espera; à esquerda, quem ele é e o que pode fazer */
 function renderFicha(){const k=ficha,a=AG[k],m=MANIF[k],t=tipoDe(k),inst=instalados().has(k),pausado=st.pausa.includes(k),f=$('#ficha');f.style.setProperty('--c',a.cor);
  const esq=el('div','ficha-esq'),volta=el('button','voltar','← Agentes');volta.id='fVolta';volta.onclick=fecharFicha;
  const por=el('p','ficha-por');por.append('por '+autorDe(k)+' · v'+m.ver+(m.ass?'':N?' · instalado por você':' · sem assinatura'),el('span','pilula'+situ(k)[0],situ(k)[1]));
- const nome=el('h1','ficha-nome',a.nome);nome.style.color=a.cor;
+ const nome=semT(el('h1','ficha-nome',a.nome),k);nome.style.color=a.cor;
  esq.append(volta,nome,por);if(funcsDe(k).length)esq.append(iconesFuncao(k,true));esq.append(el('p','ficha-desc',DESC[k]));
  const ch=el('div','chips');m.perm.filter(p=>p[1]!=='não').forEach(p=>ch.append(el('span','chip'+(p[2]?' al':''),p[0]+': '+p[1])));if(!ch.children.length)ch.append(el('span','chip','sem permissões externas'));
  const bts=el('div','linha-bt');
@@ -1040,7 +1046,7 @@ function confianca(k){if(N)return confiancaN(k);const a=AG[k],m=MANIF[k],d=$('#d
  f.append(ul);o.append(el('h3',null,'Opinião do Diretor'),el('p','opiniao',m.op),el('p','nota','A opinião ajuda, mas quem decide é você, olhando os fatos ao lado.'));duas.append(f,o);
  const rod=el('div','dlg-rod'),br=el('button','bt','Recusar'),ba=el('button','bt pri','Aprovar e ativar');br.onclick=()=>{d.close();emit('acao',{v:'olhar'});};
  ba.onclick=()=>{d.close();if(!st.inst.includes(k))st.inst.push(k);salvar();const f2=$('#t-hab iframe');if(f2&&f2.contentWindow)f2.contentWindow.postMessage({hidra:'instalar',k},location.origin);else{try{const q=JSON.parse(localStorage.getItem(FILA)||'[]');q.push(k);localStorage.setItem(FILA,JSON.stringify(q));}catch(e){}}
-  NEWS.unshift({h:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),k:'ceo',tipo:'Registro',ativo:'—',imp:2,txt:a.nome+' aprovado e ativado; habitat aceso no mundo'});renderAgentes();emit('acao',{v:'feliz'});};
+  NEWS.unshift({h:horaDe(new Date()),k:'ceo',tipo:'Registro',ativo:'—',imp:2,txt:a.nome+' aprovado e ativado; habitat aceso no mundo'});renderAgentes();emit('acao',{v:'feliz'});};
  rod.append(br,ba);c.append(duas,rod);d.showModal();ba.focus();}
 
 /* ---------- Carteiras ---------- */
@@ -1067,13 +1073,13 @@ function detalheCart(c){const out=[],top=el('div','cart-t'),M=c.moeda,T=c.totais
  if(c.faltam.length)avisos.push('Faltam credenciais: '+c.faltam.join(', ')+'. Coloque na ficha do agente, em Agentes.');else if(c.erro)avisos.push('Não consegui ler: '+c.erro);
  if(!c.ativo)avisos.push('O agente está parado: os números são da última leitura.');
  if(avisos.length)out.push(el('p','erro-ag',avisos.join(' ')));
- out.push(el('p','nota',c.simulada?'Conta simulada: abrir uma posição é entrada, encerrar é saída. Gain e loss já descontam o custo.':(c.em?'Lida em '+new Date(c.em).toLocaleString('pt-BR')+'. ':'Ainda não lida. ')+'Só leitura: a Hidra não movimenta esta carteira.'));
+ out.push(el('p','nota',c.simulada?'Conta simulada: abrir uma posição é entrada, encerrar é saída. Gain e loss já descontam o custo.':(c.em?'Lida em '+new Date(c.em).toLocaleString(locale())+'. ':'Ainda não lida. ')+'Só leitura: a Hidra não movimenta esta carteira.'));
  const n=el('div','cart-n');[...(c.patrimonio!=null?[['Patrimônio',dinh(c.patrimonio,M,{semSinal:true}),'']]:[]),['Entradas',dinh(T.entradas,M,{semSinal:true}),''],['Saídas',dinh(T.saidas,M,{semSinal:true}),''],['Gain',dinh(T.gain,M),'pos'],['Loss',dinh(T.loss,M),'neg'],['Resultado',dinh(T.gain+T.loss,M),T.gain+T.loss>=0?'pos':'neg']].forEach(([r,v,k])=>{const d=el('div');d.append(el('span',null,r),el('b',k,v));n.append(d);});out.push(n);
  if(c.semPreco)out.push(el('p','nota',c.semPreco+' ativo(s) sem preço conhecido ficaram fora do patrimônio.'));
  if(T.semResultado)out.push(el('p','nota',T.semResultado+' saída(s) sem resultado: a compra delas é anterior ao que a API informou.'));
  if(c.saldos.length)out.push(el('h3',null,c.simulada?'Posições abertas':'Saldos'),tabelaCart(['Ativo','Quantidade','Preço','Valor',...(c.simulada?['Resultado']:[])],c.saldos.map(s=>[s.ativo,[qtdTx(s.qtd),'num'],[qtdTx(s.preco),'num'],[dinh(s.valor,M,{semSinal:true}),'num'],...(c.simulada?[[dinh(s.resultado,M),cor(s.resultado)]]:[])])));
  out.push(el('h3',null,'Entradas e saídas'));
- out.push(c.movimentos.length?tabelaCart(['Quando','Movimento','Ativo','Quantidade','Preço','Valor','Gain / loss'],c.movimentos.map(m=>[[new Date(m.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}),''],el('span','tipo',(m.tipo==='entrada'?'↓ entrada':'↑ saída')+(m.detalhe?' · '+m.detalhe:'')),m.ativo||'—',[qtdTx(m.qtd),'num'],[qtdTx(m.preco),'num'],[dinh(m.valor,M,{semSinal:true}),'num'],[dinh(m.resultado,M),m.resultado==null?'num':cor(m.resultado)]])):el('p','nota','Nenhum movimento ainda.'));
+ out.push(c.movimentos.length?tabelaCart(['Quando','Movimento','Ativo','Quantidade','Preço','Valor','Gain / loss'],c.movimentos.map(m=>[[new Date(m.t).toLocaleString(locale(),{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}),''],el('span','tipo',(m.tipo==='entrada'?'↓ entrada':'↑ saída')+(m.detalhe?' · '+m.detalhe:'')),m.ativo||'—',[qtdTx(m.qtd),'num'],[qtdTx(m.preco),'num'],[dinh(m.valor,M,{semSinal:true}),'num'],[dinh(m.resultado,M),m.resultado==null?'num':cor(m.resultado)]])):el('p','nota','Nenhum movimento ainda.'));
  if(c.quantos>c.movimentos.length)out.push(el('p','nota','Mostrando os '+c.movimentos.length+' mais recentes de '+c.quantos+'. Os totais contam todos.'));
  return out;}
 
@@ -1086,8 +1092,8 @@ function renderRank(){const L=N?rankVisivel():RANK,r=[...L].sort((a,b)=>ordem===
   l.append(md,el('b',null,a.nome),el('small',null,(x.res>0?'+':'')+x.res.toFixed(1).replace('.',',')+'% · '+x.fonte),dg);return l;}));
  const pc=v=>(v>0?'+':'')+v.toFixed(1).replace('.',',')+'%';
  $('#tbRank').classList.toggle('so-teste',!!N&&r.length>0&&r.every(x=>x.tipo==='backtest')); /* backtest não tem posição aberta */
- $('#tbRank tbody').replaceChildren(...r.map((x,i)=>{const tr=el('tr'),td=(c,cls)=>{const t=el('td',cls);t.append(c);return t;},nb=el('button','ag-bt');nb.type='button';nb.title='Ver o cartão de profit do '+quem(x.k).nome;nb.append(agTag(x.k));tr.onclick=()=>abrirProfit(x);tr.append(td(String(i+1),'num'),td(nb),td(pc(x.res),'num '+(x.res>=0?'pos':'neg')),td(pc(x.dd),'num neg'),td(N&&!x.ops?'—':x.ac+'%','num'),td(String(x.ops),'num'),td(x.per),td(x.fonte));if(N)tr.append(td(x.abertas?HG.formatarValor(x.aberto,x.moeda)+' em '+x.abertas:'—','num'),td(HG.formatarValor(x.custo||0,x.moeda,{semSinal:true}),'num'),td(x.selo?el('span','tipo',x.selo):'—'));return tr;}));
- $$('#tbRank th button').forEach(b=>{b.textContent=b.textContent.replace(/ [▾]$/,'')+(b.dataset.o===ordem?' ▾':'');b.parentNode.setAttribute('aria-sort',b.dataset.o===ordem?'descending':'none');});}
+ $('#tbRank tbody').replaceChildren(...r.map((x,i)=>{const tr=el('tr'),td=(c,cls)=>{const t=el('td',cls);t.append(c);return t;},nb=el('button','ag-bt');nb.type='button';nb.title='Ver o cartão de profit do '+quem(x.k).nome;nb.append(agTag(x.k));tr.onclick=()=>abrirProfit(x);tr.append(td(String(i+1),'num'),td(nb),td(pc(x.res),'num '+(x.res>=0?'pos':'neg')),td(pc(x.dd),'num neg'),td(N&&!x.ops?'—':x.ac+'%','num'),td(String(x.ops),'num'),td(x.per),td(x.fonte));if(N)tr.append(td(x.abertas?HG.formatarValor(x.aberto,x.moeda)+' ('+x.abertas+')':'—','num'),td(HG.formatarValor(x.custo||0,x.moeda,{semSinal:true}),'num'),td(x.selo?el('span','tipo',x.selo):'—'));return tr;}));
+ $$('#tbRank th button').forEach(b=>{b.textContent=original(b).replace(/ [▾]$/,'')+(b.dataset.o===ordem?' ▾':'');b.parentNode.setAttribute('aria-sort',b.dataset.o===ordem?'descending':'none');});}
 $$('#tbRank th button').forEach(b=>b.onclick=()=>{ordem=b.dataset.o;renderRank();});
 /* ---------- Cartão de profit (estilo cartão de PnL para compartilhar) ----------
    Desenhado num canvas: o mesmo desenho aparece no pop-up e vira a imagem salva ou copiada.
@@ -1145,6 +1151,11 @@ function renderTemas(){const at=HidraTema.atual(),lista=HidraTema.LISTA.slice();
  $('#corPri').value=at.pri;$('#corSec').value=at.sec;}
 $('#corPri').oninput=$('#corSec').oninput=()=>HidraTema.escolher({id:'pers',pri:$('#corPri').value,sec:$('#corSec').value});
 addEventListener('hidra:tema',e=>{Object.assign(TEMA,e.detail);renderTemas();});
+function renderIdiomas(){const at=HidraIdioma.atual();$('#idiomas').replaceChildren(...HidraIdioma.LISTA.map(l=>{const b=el('button','tema',l.nome);b.type='button';b.lang=l.loc;b.setAttribute('role','radio');b.setAttribute('aria-checked',String(l.id===at));b.onclick=()=>HidraIdioma.escolher(l.id);return semT(b);}));}
+/* os textos já trocaram sozinhos; aqui vão as datas, os gráficos e a língua das respostas */
+addEventListener('hidra:idioma',()=>{const foco=document.activeElement?.closest?.('#idiomas');renderIdiomas();if(foco)$('#idiomas [aria-checked=true]').focus();if(N)N.definirIdioma(HidraIdioma.atual()).catch(()=>{});NEWS.forEach(n=>{if(n.t)n.h=quandoN(n.t);});relogio();badges();
+ if(tela==='news')renderNews();if(tela==='graf')agendarRedesenho();if(tela==='cart')renderCart();});
+renderIdiomas();if(N)N.definirIdioma(HidraIdioma.atual()).catch(()=>{});
 renderTemas();
 const Q='hidra-app-q';
 function renderCfg(){const cf=$('#cofre');if(N)cfgN();else cf.replaceChildren(...(cofre.length?cofre.map(n=>{const l=el('li');l.append(el('span','var',n),el('span',null,'•••••• nunca exibido'));return l;}):[el('li',null,'Vazio. Experimente escrever "minha senha é teste123" no chat.')]));
@@ -1203,7 +1214,7 @@ function aplicarFichas(lista,ceo){const vivos=new Set(['ceo',...lista.map(f=>f.i
  if(ficha&&!AG[ficha])fecharFicha();badges();
  /* não redesenha por cima de quem está mexendo num campo */
  const foco=document.activeElement;
- if(tela==='agentes'&&!(foco&&foco.matches('select,.cred input'))){const tx=foco&&foco.matches('button')?foco.textContent:null;renderAgentes();if(ficha&&tx)[...$$('#ficha button')].find(b=>b.textContent===tx)?.focus();}
+ if(tela==='agentes'&&!(foco&&foco.matches('select,.cred input'))){const tx=foco&&foco.matches('button')?original(foco):null;renderAgentes();if(ficha&&tx)[...$$('#ficha button')].find(b=>original(b)===tx)?.focus();}
  if(tela==='graf'&&!det)renderGrade();listarAbertas();abrirMundo({hidra:'agentes'});}
 
 /* gráficos declarados pelos agentes e os que você adicionou. SEMESP: os que não dá para mostrar, com o motivo */
@@ -1233,7 +1244,7 @@ function graficoN(){conversar('ceo');const i=$('#iChat');if(PEND.ceo||CONV.ceo.s
  avisoN('ceo','Um gráfico só aparece quando um agente de operação cuida dele: é esse agente que acompanha o ativo e pode operar, sempre na conta simulada. '
   +(on.length?'Você já tem '+nomes(on)+'. Posso colocar o gráfico com '+(on.length>1?'um deles':'ele')+' ou montar um agente novo para a sua estratégia. ':off.length?'Você tem '+nomes(off)+(off.length>1?', que não estão ativos':', que não está ativo')+': veja a situação em Agentes. Também posso montar um agente novo. ':'Você ainda não tem nenhum. Eu monto um com a sua estratégia'+(neon?', ou instalo o Neon, que já vem pronto para cripto':'')+'. ')
   +(NEST.temIa?'Qual ativo você quer operar?':'Para conversar comigo, ligue uma inteligência em Configurações.'+(neon?' Sem ela, você pode instalar o Neon na tela de Agentes.':'')),NEST.temIa?null:'cfg');
- if(!NEST.temIa)return;if(!i.value)i.value='Quero operar ';i.focus();i.setSelectionRange(i.value.length,i.value.length);}
+ if(!NEST.temIa)return;if(!i.value)i.value=T('Quero operar ');i.focus();i.setSelectionRange(i.value.length,i.value.length);}
 const releN=async()=>{const r=await N.procurarAgentes();NEST=await N.estado();aplicarFichas(r.agentes);prontosN();$('#agProb').textContent=r.problemas.map(x=>'Pasta '+x.pasta+': '+x.erro).join(' · ');},avisoAg=t=>{$('#agAviso').textContent=t;};
 async function instalarN(){avisoAg('Escolha o arquivo .zip do agente.');try{const id=await N.instalarZip();if(!id){avisoAg('');return;}await releN();avisoAg(AG[id].nome+' foi instalado e está parado. Analise e decida antes de ele rodar.');abrirFicha(id);}catch(e){avisoAg(e.message);}}
 function removerN(bts,k){const f=FN[k];if(k==='ceo')return;const r=el('button','bt','Remover agente');r.type='button';
@@ -1241,7 +1252,7 @@ function removerN(bts,k){const f=FN[k];if(k==='ceo')return;const r=el('button','
 /* diagnóstico: o que deu errado no agente, sempre como texto */
 const linkDe=u=>Object.assign(el('a',null,new URL(u).hostname),{href:u,target:'_blank',rel:'noopener noreferrer'}),TIPO_DIAG={erro:'erro',aviso:'aviso',stderr:'saída de erro',queda:'parou',limite:'limite'};let diagAberto=false;
 function diagN(esq,k){const l=(NEST.diagnostico||{})[k]||[];if(k==='ceo'||!l.length)return;const b=el('details','diag'),ul=el('ul');b.open=diagAberto;b.ontoggle=()=>{diagAberto=b.open;};b.append(el('summary',null,'Diagnóstico ('+l.length+')'),ul);
- ul.append(...[...l].reverse().map(x=>{const li=el('li');li.append(el('b',null,new Date(x.t).toLocaleTimeString('pt-BR')+' · '+(TIPO_DIAG[x.tipo]||x.tipo)),x.texto+(x.vezes>1?' ('+x.vezes+' vezes)':''));return li;}));esq.append(b);}
+ ul.append(...[...l].reverse().map(x=>{const li=el('li');li.append(el('b',null,horaDe(new Date(x.t),true)+' · '+(TIPO_DIAG[x.tipo]||x.tipo)),x.texto+(x.vezes>1?' ('+x.vezes+' vezes)':''));return li;}));esq.append(b);}
 
 /* ---- cotações: o gráfico pede à base, que pede ao agente dono da fonte ---- */
 function fonteN(f){return {id:f.id,nome:f.nome,ativo:s=>ESPEC[idA(f.id,s)],historico:(s,tf,{n})=>N.candles({fonte:f.id,simbolo:s,tf,n}),
@@ -1272,9 +1283,9 @@ function listarAbertas(){const box=$('#abertas');if(!box)return;const l=mesa.pos
  ABERTAS.forEach((r,id)=>{if(!vivas.has(id)){r.tr.remove();ABERTAS.delete(id);HORA.delete(id);}});
  l.forEach(p=>{let r=ABERTAS.get(p.id);if(!r){r=linhaAberta(p);ABERTAS.set(p.id,r);$('#tbAbertas tbody').append(r.tr);}
   const liq=p.resultadoAtual().valor-HG.custoDe(p,precoN(p)),f=v=>v==null?'—':HG.formatarPreco(v,p.ativo),h=HORA.get(p.id),velho=h&&Date.now()-h>6e5;
-  r.preco.textContent=f(precoN(p))+(velho?' · de '+new Date(h).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');r.stops.textContent=f(p.stopLoss)+' / '+f(p.stopGain);
+  r.preco.textContent=f(precoN(p))+(velho?' · de '+new Date(h).toLocaleString(locale(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');r.stops.textContent=f(p.stopLoss)+' / '+f(p.stopGain);
   r.liq.textContent=HG.formatarValor(liq,p.ativo.moeda);r.liq.className='num '+(liq>=0?'pos':'neg');});
- const av=$('#avStops'),tx=AVISOS.map(a=>a.texto).join('\n');if(av.textContent!==tx)av.textContent=tx;av.hidden=!tx;$('#tbAbertas').hidden=!l.length;box.hidden=!l.length&&!tx;}
+ const av=$('#avStops'),tx=AVISOS.map(a=>a.texto).join('\n');if(original(av)!==tx)av.textContent=tx;av.hidden=!tx;$('#tbAbertas').hidden=!l.length;box.hidden=!l.length&&!tx;}
 function linhaAberta(p){const tr=el('tr'),td=(c,cls)=>{const t=el('td',cls);t.append(c);tr.append(t);return t;};
  const ft=HG.fontes().find(f=>f.id===p.fonte);td(agTag(p.agente.k));td(p.lado+' '+p.qtd.toLocaleString('pt-BR',{maximumFractionDigits:8})+' '+p.ativo.simbolo);td(ft?ft.nome:p.fonte||'—');td(HG.formatarPreco(p.entrada.preco,p.ativo),'num');
  const r={tr,preco:td('','num'),stops:td('','num'),liq:td('','num')},b=el('button','bt mini-bt','Encerrar'),m=el('small','nota');b.type='button';b.setAttribute('aria-label','Encerrar '+p.ativo.simbolo+' de '+p.agente.nome);m.setAttribute('role','status');
@@ -1283,7 +1294,7 @@ const pedirMesa=m=>(avisoDet('Consultando o preço agora…',30000),N.mesa(m)).t
 
 /* ---- conversa com a IA ---- */
 const deBanco=(l,k)=>l.map(m=>m.papel==='user'?{de:'eu',txt:m.texto}:{de:'ceo',quem:k,txt:m.texto,pronto:true});
-function avisoN(k,txt,acao){const m={de:'ceo',quem:k,txt,acao,pronto:true};const L=CONV[k],u=L[L.length-1];if(u&&u.de==='ceo'&&u.txt===txt)L.pop();L.push(m);if(conversa===k){desenharCols();estado('pronto');}}
+function avisoN(k,txt,acao){const m={de:'ceo',quem:k,txt,acao,pronto:true,app:true};const L=CONV[k],u=L[L.length-1];if(u&&u.de==='ceo'&&u.txt===txt)L.pop();L.push(m);if(conversa===k){desenharCols();estado('pronto');}}
 async function enviarN(txt){const k=conversa,L=CONV[k],ped=L.find(m=>m.pedido);
  /* há um cartão esperando: escrever é responder a ele com outras palavras */
  if(k==='ceo'&&ped){try{const r=await N.responder(ped.pedido.id,{sim:false,comentario:txt});L.push({de:'eu',txt:r.texto});desenharCols();}catch(e){$('#iChat').value=txt;}return;}
@@ -1298,7 +1309,7 @@ function chatN(e){const k=e.conversa,L=CONV[k]||(CONV[k]=[]);let m=PEND[k];
  if(!m||!m.de){m=PEND[k]={de:'ceo',quem:k,txt:'',pronto:false};L.push(m);bolha(m);if(conversa===k)desenharCols();}
  if(e.tipo==='passo'){let s=m.a.querySelector('.passo');if(!s){s=el('small','passo');m.a.append(s);}s.textContent=e.texto+'…';if(conversa===k&&ceoEst!=='pensando')estado('pensando');ultimo=performance.now();return;}
  if(e.tipo==='texto'){m.a.querySelector('.passo')?.remove();m.txt+=e.texto;m.p.textContent=m.txt.trimStart();if(conversa===k&&ceoEst!=='falando')estado('falando');return;}
- const erro=e.tipo==='erro';m.txt=erro?((e.parcial||'').trim()+'\n'+e.texto).trim():e.texto;m.acao=erro?(['sem_chave','limite','http_401','http_402'].includes(e.codigo)?'cfg':null):e.acao;
+ const erro=e.tipo==='erro';m.txt=erro?((e.parcial||'').trim()+'\n'+T(e.texto)).trim():e.texto;m.acao=erro?(['sem_chave','limite','http_401','http_402'].includes(e.codigo)?'cfg':null):e.acao;
  m.a.querySelector('.passo')?.remove();m.p.textContent='';comVars(m.p,m.txt);m.pronto=true;if(m.acao)botaoAcao(m);delete PEND[k];if(conversa===k){$('#bParar').hidden=true;estado('pronto');ultimo=performance.now();}
  N.estado().then(x=>{NEST=x;aplicarFichas(x.agentes,x.ceo);prontosN();});}
 /* ---- cartões do Diretor na conversa: aprovar um agente, preencher credenciais, permitir algo no computador ---- */
@@ -1312,7 +1323,7 @@ function pedidoN(m,a){const p=m.pedido,bts=el('div','linha-bt'),err=el('p','nota
  a.append(bts,err);}
 /* criar um agente é uma conversa com o Diretor */
 function criarN(){conversar('ceo');if(!NEST.temIa){avisoN('ceo','Eu monto o agente com você: é só me contar a ideia. Para isso preciso de uma inteligência, em Configurações: a OpenRouter, um modelo no seu computador ou um agente como o Codex.','cfg');return;}
- if(!PEND.ceo)avisoN('ceo','Vamos criar um agente. Me conte a sua ideia: o que ele deve acompanhar ou fazer? Eu descubro as fontes, monto a pasta, testo e só coloco para rodar com a sua aprovação.');const i=$('#iChat');if(!i.value)i.value='Quero um agente que ';i.focus();i.setSelectionRange(i.value.length,i.value.length);}
+ if(!PEND.ceo)avisoN('ceo','Vamos criar um agente. Me conte a sua ideia: o que ele deve acompanhar ou fazer? Eu descubro as fontes, monto a pasta, testo e só coloco para rodar com a sua aprovação.');const i=$('#iChat');if(!i.value)i.value=T('Quero um agente que ');i.focus();i.setSelectionRange(i.value.length,i.value.length);}
 /* agentes prontos: vêm com a Hidra e ficam de fora até você querer */
 function prontosN(){const box=$('#agProntos'),l=NEST.prontos||[];if(!box)return;box.hidden=!l.length;box.querySelector('ul').replaceChildren(...l.map(p=>{const li=el('li'),b=el('button','bt mini-bt','Instalar'),s=el('small','nota');li.style.setProperty('--c',p.cor);b.type='button';b.setAttribute('aria-label','Instalar '+p.nome);s.setAttribute('role','status');
  b.onclick=async()=>{b.disabled=true;try{await N.instalarPronto(p.id);await releN();confiancaN(p.id);}catch(e){b.disabled=false;s.textContent=e.message;}};li.append(el('b',null,p.nome+' · '+p.funcao),el('p',null,p.descricao),b,s);return li;}));}
@@ -1375,8 +1386,8 @@ function cfgN(){const c=$('#cardChave'),inp=el('input'),sv=el('button','bt pri',
  const fs=el('form'),a=el('input'),v=el('input'),b=el('button','bt','Guardar'),s=el('p','nota');fs.id='formSeg';a.placeholder='NOME_DA_VARIAVEL';a.setAttribute('aria-label','Nome da variável');v.type='password';v.placeholder='valor';v.autocomplete='off';v.setAttribute('aria-label','Valor');s.setAttribute('role','status');
  fs.onsubmit=async e=>{e.preventDefault();const x=v.value;v.value='';try{await N.guardarSegredo(a.value.trim().toUpperCase(),x);a.value='';s.textContent='Guardado.';recarrega();}catch(er){s.textContent=er.message;}};fs.append(a,v,b,s);$('#cofre').after(fs);}
 
-function novoRegistro(r){const d=new Date(r.t),item={h:d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),k:r.agente,tipo:r.tipo,ativo:r.ativo||'—',imp:r.imp,txt:r.texto,link:r.link,t:r.t,fonte:r.fonte,impacto:r.impacto};
- if(d.toDateString()!==new Date().toDateString())item.h=d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+item.h;return item;}
+const quandoN=t=>{const d=new Date(t);return (d.toDateString()===new Date().toDateString()?'':d.toLocaleDateString(locale(),{day:'2-digit',month:'2-digit'})+' ')+horaDe(d);};
+function novoRegistro(r){return {h:quandoN(r.t),k:r.agente,tipo:r.tipo,ativo:r.ativo||'—',imp:r.imp,txt:r.texto,link:r.link,t:r.t,fonte:r.fonte,impacto:r.impacto};}
 const rankN=l=>{RANK.length=0;RANK.push(...l.map(r=>({k:r.agente,inv:r.capital,res:r.res,dd:r.dd,ac:r.ac,ops:r.ops,per:r.periodo,fonte:r.fonte==='backtest'?'backtest · '+r.nome:r.fonte,moeda:r.moeda,tipo:r.fonte==='backtest'?'backtest':'conta',podio:r.podio,selo:r.selo,aberto:r.aberto,abertas:r.abertas,custo:r.custo})));l.forEach(r=>{if(r.nomeAgente)EX[r.agente]={nome:r.nomeAgente,cor:r.cor||'#93a0b2'};});if(tela==='rank')renderRank();};
 /* conta simulada e backtest não se misturam, e só se comparam resultados na mesma moeda */
 let rankTipo='conta',rankMoeda='';
@@ -1412,7 +1423,7 @@ function iniciarN(){const E=NEST;document.body.classList.add('nativo');restauran
  document.addEventListener('scroll',()=>agendarRedesenho(),{capture:true,passive:true});
  aplicarFichas(E.agentes,E.ceo);E.mesa.forEach(mesaN);AVISOS=E.avisos;precosN(E.posicoes);
  const tx=(s,t)=>{$(s).textContent=t;};tx('#t-news .cab p','Notícias e registros que os agentes publicam');tx('#t-graf .cab p','Os gráficos dos agentes e os que você adicionar · cotações reais, operações simuladas');tx('#t-cart .cab p','Entradas, saídas, gain e loss de cada carteira que os agentes acompanham');tx('#t-rank .cab p','Medido pela própria base, com custo de 0,05% por lado. O pódio é da conta simulada; backtest usa sinais enviados pelo próprio agente');
- $$('#t-cfg .card p, .sem-vrm p').forEach(p=>{p.textContent=p.textContent.replace(/neste navegador/g,'neste computador');});
+ $$('#t-cfg .card p, .sem-vrm p').forEach(p=>{p.textContent=original(p).replace(/neste navegador/g,'neste computador');});
  const al=el('button',null,'Alertas');al.dataset.v='Alerta';al.setAttribute('aria-pressed','false');$('#fTipo').append(al);al.onclick=()=>{filtroTipo='Alerta';$$('#fTipo button').forEach(x=>x.setAttribute('aria-pressed',x===al));renderNews();};
  const pr=el('p','nota'),bp=el('button','bt','Abrir pasta de agentes'),bq=el('button','bt','Procurar de novo');pr.id='agProb';pr.setAttribute('role','status');
  const prob=l=>{pr.textContent=l.map(x=>'Pasta '+x.pasta+': '+x.erro).join(' · ');};prob(E.problemas);bp.type=bq.type='button';bp.onclick=()=>N.abrirPastaAgentes();bq.onclick=async()=>{const r=await N.procurarAgentes();aplicarFichas(r.agentes);prob(r.problemas);};const bc=el('button','bt','Criar agente'),bz=el('button','bt','Instalar .zip'),aa=el('p','nota');bc.type=bz.type='button';bc.onclick=criarN;bz.onclick=instalarN;aa.id='agAviso';aa.setAttribute('role','status');bc.classList.add('pri');$('.ag-barra').append(bc,bz,bp,bq);$('.ag-barra').after(aa,pr);
