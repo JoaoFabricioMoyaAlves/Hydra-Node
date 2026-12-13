@@ -1065,5 +1065,8 @@
  "Farol": "Маяк",
  "Pinta os botões, as linhas e a luz do Salão da Hidra e do mundo dos habitats. Os outros fundos têm luz própria.": "Окрашивает кнопки, линии и свет в Зале Hidra и в мире сред. У других фонов свой свет.",
  "Tela de fundo": "Фон",
- "O lugar onde o Diretor e os agentes aparecem. Muda também o mundo dos habitats.": "Место, где появляются Директор и агенты. Меняет и мир сред."
+ "O lugar onde o Diretor e os agentes aparecem. Muda também o mundo dos habitats.": "Место, где появляются Директор и агенты. Меняет и мир сред.",
+ "Claro": "Светлый",
+ "Escuro": "Тёмный",
+ "Modo do cenário": "Режим сцены"
 });

@@ -59,6 +59,7 @@ select.sel{min-height:44px;border-radius:10px;border:1px solid var(--lin);backgr
 #palco canvas{display:block;width:100%;height:100%}
 /* cenário claro: as bordas escurecem para os textos por cima continuarem legíveis */
 body:not([data-fundo=salao])[data-fundo] #palco::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(8,6,0,.72),rgba(8,6,0,0) 26%),radial-gradient(ellipse at 50% 46%,rgba(8,6,0,0) 42%,rgba(8,6,0,.72) 100%)}
+body[data-fundo=fantasia] #palco::after{background:linear-gradient(rgba(2,2,10,.42),rgba(2,2,10,0) 18%),radial-gradient(ellipse at 50% 46%,rgba(2,2,10,0) 55%,rgba(2,2,10,.5) 100%)}
 #palco.cheio{left:var(--lw);top:0;right:0;bottom:0;transition:left .2s}
 #palco.mini{right:22px;bottom:22px;width:148px;height:148px;border-radius:50%;border:2px solid var(--hid);box-shadow:0 0 0 4px rgba(var(--hid-rgb),.12),0 0 28px rgba(var(--hid-rgb),.35);z-index:25;cursor:pointer}
 #palco.oculto{display:none!important}
@@ -321,6 +322,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 .tema i{display:flex;height:24px;border-radius:7px;overflow:hidden;background:#000;padding:4px;gap:4px}.tema i span{border-radius:4px}.tema i span:first-child{flex:3}.tema i span:last-child{flex:2}
 .tema:hover{border-color:rgba(255,255,255,.3)}.tema[aria-checked=true]{border-color:var(--hid);box-shadow:inset 0 0 0 1px var(--hid)}
 .fundos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.fundo{padding:6px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:var(--pan2);font-size:13px;font-weight:700;text-align:left}
+.fundo-modos{display:flex;gap:8px;margin-top:10px}.fundo-modos[hidden]{display:none}.fundo-modos .bt{flex:1}.fundo-modos [aria-checked=true]{border-color:var(--hid);color:var(--hid);box-shadow:inset 0 0 0 1px var(--hid)}
 .fundo img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:9px;margin-bottom:8px;background:#000}.fundo span{padding:0 4px 4px;display:block}.fundo:hover{border-color:rgba(255,255,255,.3)}.fundo[aria-checked=true]{border-color:var(--hid);box-shadow:inset 0 0 0 1px var(--hid)}
 .tema-pers{display:flex;gap:18px;flex-wrap:wrap}
 .cor{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;min-height:44px;cursor:pointer}
@@ -415,7 +417,8 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
     <div class="card"><h3>Idioma</h3><p>Muda os textos do programa e a língua em que o Diretor e os agentes respondem. Notícias e conversas antigas ficam como estão.</p>
       <div class="temas" id="idiomas" role="radiogroup" aria-label="Idioma do programa"></div></div>
     <div class="card"><h3>Tela de fundo</h3><p>O lugar onde o Diretor e os agentes aparecem. Muda também o mundo dos habitats.</p>
-      <div class="fundos" id="fundos" role="radiogroup" aria-label="Tela de fundo"></div></div>
+      <div class="fundos" id="fundos" role="radiogroup" aria-label="Tela de fundo"></div>
+      <div class="fundo-modos" id="fundoModos" role="radiogroup" aria-label="Modo do cenário" hidden></div></div>
     <div class="card"><h3>Tema de cores</h3><p>Pinta os botões, as linhas e a luz do Salão da Hidra e do mundo dos habitats. Os outros fundos têm luz própria.</p>
       <div class="temas" id="temas" role="radiogroup" aria-label="Tema de cores"></div>
       <div class="tema-pers"><label class="cor"><input type="color" id="corPri">Cor principal</label><label class="cor"><input type="color" id="corSec">Cor de destaque</label></div></div>
@@ -1158,7 +1161,8 @@ function renderTemas(){const at=HidraTema.atual(),lista=HidraTema.LISTA.slice();
  $('#corPri').value=at.pri;$('#corSec').value=at.sec;}
 $('#corPri').oninput=$('#corSec').oninput=()=>HidraTema.escolher({id:'pers',pri:$('#corPri').value,sec:$('#corSec').value});
 addEventListener('hidra:tema',e=>{Object.assign(TEMA,e.detail);renderTemas();});
-function renderFundos(){const at=HidraFundo.atual();$('#fundos').replaceChildren(...HidraFundo.LISTA.map(f=>{const b=el('button','fundo'),i=el('img');i.src=f.foto;i.alt='';b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(f.id===at));b.append(i,el('span',null,f.nome));b.onclick=()=>HidraFundo.escolher(f.id);return b;}));}
+function renderFundos(){const at=HidraFundo.atual();$('#fundos').replaceChildren(...HidraFundo.LISTA.map(f=>{const b=el('button','fundo'),i=el('img');i.src=f.foto||(f.modos.find(m=>m.id===HidraFundo.modo())||f.modos[0]).foto;i.alt='';b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(f.id===at));b.append(i,el('span',null,f.nome));b.onclick=()=>HidraFundo.escolher(f.id);return b;}));
+ const f=HidraFundo.LISTA.find(x=>x.id===at),caixa=$('#fundoModos');caixa.hidden=!f.modos;caixa.replaceChildren(...(f.modos||[]).map(m=>{const b=el('button','bt',m.nome);b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(m.id===HidraFundo.modo()));b.onclick=()=>HidraFundo.escolherModo(m.id);return b;}));}
 addEventListener('hidra:fundo',renderFundos);
 function renderIdiomas(){const at=HidraIdioma.atual();$('#idiomas').replaceChildren(...HidraIdioma.LISTA.map(l=>{const b=el('button','tema',l.nome);b.type='button';b.lang=l.loc;b.setAttribute('role','radio');b.setAttribute('aria-checked',String(l.id===at));b.onclick=()=>HidraIdioma.escolher(l.id);return semT(b);}));}
 /* os textos já trocaram sozinhos; aqui vão as datas, os gráficos e a língua das respostas */
@@ -1885,12 +1889,12 @@ temaPalco(HidraTema.atual());addEventListener('hidra:tema',e=>{temaPalco(e.detai
 const LUZES={ceu:ceu.intensity,frente:['#dfe9ff',frente.intensity],spot:[null,spot.intensity],sol:['#bcd8ff',sol.intensity],rimA:rimA.intensity,rimB:rimB.intensity},CENAS={};let cenario=null,fundoId='salao';
 function luzesDoFundo(){const l=cenario?cenario.luzes:LUZES,cor=(luz,v)=>{if(v[0]!=null)luz.color.set(v[0]);luz.intensity=v[1];};
  ceu.intensity=l.ceu;cor(frente,l.frente);cor(spot,l.spot);cor(sol,l.sol);rimA.intensity=l.rimA;rimB.intensity=l.rimB;if(l.ceuCor!=null)ceu.color.set(l.ceuCor);}
-async function trocarFundo(id){const f=HidraFundo.LISTA.find(x=>x.id===id)||HidraFundo.LISTA[0];fundoId=f.id;let c=null;
- if(f.arquivo)try{c=CENAS[f.id]||(CENAS[f.id]=(await import(f.arquivo)).criar({aniso:ANISO,calmo:matchMedia('(prefers-reduced-motion:reduce)').matches}));}catch(e){console.warn('[Hidra] não consegui abrir a tela de fundo:',e);}
- if(fundoId!==f.id)return;if(cenario)S.remove(cenario.grupo);cenario=c;salao.visible=!c;if(c)S.add(c.grupo);
+async function trocarFundo({id,modo}){const f=HidraFundo.LISTA.find(x=>x.id===id)||HidraFundo.LISTA[0],ch=f.modos?f.id+':'+modo:f.id;fundoId=ch;let c=null;
+ if(f.arquivo)try{c=CENAS[ch]||(CENAS[ch]=(await import(f.arquivo)).criar({aniso:ANISO,modo,calmo:matchMedia('(prefers-reduced-motion:reduce)').matches}));}catch(e){console.warn('[Hidra] não consegui abrir a tela de fundo:',e);}
+ if(fundoId!==ch)return;if(cenario)S.remove(cenario.grupo);cenario=c;salao.visible=!c;if(c)S.add(c.grupo);
  const cor=c?c.nevoa.cor:FUNDO;S.background.set(cor);S.fog.color.set(cor);S.fog.density=c?c.nevoa.densidade:.05;raiz.position.y=c?.004:.065;if(vis)vis.alvo.y=raiz.position.y;
  temaPalco(HidraTema.atual());luzesDoFundo();document.body.dataset.fundo=c?f.id:'salao';}
-trocarFundo(HidraFundo.atual());addEventListener('hidra:fundo',e=>trocarFundo(e.detail.id));
+trocarFundo({id:HidraFundo.atual(),modo:HidraFundo.modo()});addEventListener('hidra:fundo',e=>trocarFundo(e.detail));
 const camP=new THREE.Vector3(...CAMS.chat.p),camL=new THREE.Vector3(...CAMS.chat.l);let camF=30;
 const modo=()=>tela==='ceo'?(emEspera?'espera':'chat'):tela==='graf'&&grafAberto?'grafico':tela==='agentes'&&fichaK?'ficha':'mini';
 /* ficha: a câmera se desloca para o personagem (x = 0) cair a ~45% do meio para a direita, qualquer que seja a largura da tela */
