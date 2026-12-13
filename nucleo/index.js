@@ -11,7 +11,7 @@ const { criarBanco } = require('./banco.js');
 const { criarGateway, CHAVE } = require('./gateway.js');
 const { criarIas } = require('./ias.js');
 const { criarRede } = require('./rede.js');
-const { MODELO, criarAgentes } = require('./agentes.js');
+const { MODELO, criarAgentes } = require('./agentes.js'), { arquivoDoHabitat } = require('./habitat.js');
 const { criarDiretor, LINGUAS } = require('./diretor.js');
 const { criarFuncoes } = require('./funcoes.js'), { resumirMovimentos } = require('./conexoes.js');
 require('../app/sdk/hidra-indicadores.js'); require('../app/sdk/hidra-analise.js'); /* os dois se apresentam como globais, como no navegador */
@@ -44,7 +44,7 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
   const gateway = criarGateway({ cofre, filtro, banco, ias, limiteDe: id => agentes.limite(id), buscar, endereco });
   const fichas = () => agentes.todos().map(a => { const f = agentes.ficha(a); f.credenciais = f.credenciais.map(c => ({ ...c, tem: cofre.tem(c.nome) })); return f; });
   const mudouCofre = () => { emitir({ canal: 'agentes', agentes: fichas(), ceo: fichaCeo() }); };
-  const fichaCeo = () => ({ limite: agentes.limite('ceo'), gasto: banco.gastoHoje('ceo'), modelo: (banco.agente('ceo') || {}).modelo || '', ...(d => ({ versao: d.versao || '', skills: d.skills.map(s => s.titulo), erroPasta: d.erro }))(diretor.daPasta()) });
+  const fichaCeo = () => ({ limite: agentes.limite('ceo'), gasto: banco.gastoHoje('ceo'), modelo: (banco.agente('ceo') || {}).modelo || '', ...(d => ({ versao: d.versao || '', skills: d.skills.map(s => s.titulo), habitat: d.habitat || null, erroPasta: d.erro }))(diretor.daPasta()) });
 
   const instalador = criarInstalador({ pastaUsuario, pastaProntos, pastaModelos, agentes, banco, lixeira });
 
@@ -514,6 +514,7 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
     revogar: agentes.revogar, pausar: agentes.pausar,
     configurar(id, d) { if (id !== 'ceo') agentes.pega(id); agentes.configurar(id, d || {}); },
     procurarAtivos, adicionarGrafico, mudarGrafico, removerGrafico, personagem: agentes.personagem,
+    habitat: (id, nome) => { if (id !== 'ceo') return agentes.habitat(id, nome); const d = diretor.daPasta(); if (!d.habitat) throw new Error('Sem construção.'); return arquivoDoHabitat(d.arquivos, nome); },
     montarAgente: p => instalador.montar(p), async instalarPronto(id) { await instalador.instalarPronto(id); mudouCofre(); return id; }, instalarZip: c => instalador.instalarZip(c), removerAgente: id => instalador.remover(id),
     carteiras, atualizarFuncoes: id => { agentes.pega(String(id)); return funcoes.volta(String(id)); },
     candles: p => candles(p), mesa: m => operar('voce', m), conferirMesa,

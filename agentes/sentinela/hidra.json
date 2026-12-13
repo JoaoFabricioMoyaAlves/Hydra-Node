@@ -5,6 +5,5 @@
   "execucao": { "tipo": "js", "entrada": "agente.js" },
   "permissoes": { "posicoes": true },
   "limiteDiario": 0.5,
-  "ferramentas": [ { "nome": "exposicao", "descricao": "Resumo das posições simuladas abertas: valor, resultado aberto, risco até o stop e posições sem stop loss." } ],
-  "habitat": { "nome": "Torre de Vigia" }
+  "ferramentas": [ { "nome": "exposicao", "descricao": "Resumo das posições simuladas abertas: valor, resultado aberto, risco até o stop e posições sem stop loss." } ]
 }

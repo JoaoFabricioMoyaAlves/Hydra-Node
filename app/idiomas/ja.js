@@ -1038,5 +1038,16 @@
  "A posição de um agente": "エージェントのポジション",
  "Rompimento {}": "ブレイクアウト{}",
  "Médias {}": "移動平均{}",
- "backtest · {}": "バックテスト · {}"
+ "backtest · {}": "バックテスト · {}",
+ "Construção 3D": "3D建築",
+ "Construção 3D: de {} · licença: {}": "3D建築：作者 {} · ライセンス：{}",
+ "Não consegui abrir a construção de {}. Ele usa a padrão da Hidra.": "{}の建築を開けませんでした。Hidraの標準の建築を使います。",
+ "está de casa nova": "新しい家になりました",
+ "Castelo da Hidra": "Hidra城",
+ "Torre Neon": "Neonの塔",
+ "Campanário": "鐘楼",
+ "Forja do Magma": "Magmaの鍛冶場",
+ "Moinho da Lupa": "Lupaの風車",
+ "Mercado do Mobdick": "Mobdickの市場",
+ "Mina de Dados": "データ鉱山"
 });

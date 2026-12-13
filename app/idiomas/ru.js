@@ -1038,5 +1038,16 @@
  "A posição de um agente": "Позиция агента",
  "Rompimento {}": "Пробой {}",
  "Médias {}": "Средние {}",
- "backtest · {}": "бэктест · {}"
+ "backtest · {}": "бэктест · {}",
+ "Construção 3D": "3D-постройка",
+ "Construção 3D: de {} · licença: {}": "3D-постройка: автор {} · лицензия: {}",
+ "Não consegui abrir a construção de {}. Ele usa a padrão da Hidra.": "Не удалось открыть постройку агента {}. Используется стандартная постройка Hidra.",
+ "está de casa nova": "переехал в новый дом",
+ "Castelo da Hidra": "Замок Hidra",
+ "Torre Neon": "Башня Neon",
+ "Campanário": "Колокольня",
+ "Forja do Magma": "Кузница Magma",
+ "Moinho da Lupa": "Мельница Lupa",
+ "Mercado do Mobdick": "Рынок Mobdick",
+ "Mina de Dados": "Шахта данных"
 });

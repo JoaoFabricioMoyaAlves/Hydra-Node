@@ -162,6 +162,12 @@ async function servir(request) {
     try { return resposta(await nucleo.personagem(id), TIPOS['.vrm']); } catch { return resposta('', 'text/plain', 404); }
   }
 
+  /* Construção de um agente: habitat/<id>/<versão>/<arquivo>. A versão só evita cache velho; o núcleo procura o arquivo numa lista, nunca no disco */
+  if (caminho.startsWith('habitat/')) {
+    const m = /^habitat\/([a-z][a-z0-9-]{1,31})\/[0-9a-f]+\/(.+)$/.exec(caminho);
+    try { const { bytes, tipo } = nucleo.habitat(m[1], m[2]); return resposta(bytes, tipo); } catch { return resposta('', 'text/plain', 404); }
+  }
+
   const arquivo = dentro(APP_DIR, caminho);
   if (!arquivo || !fs.existsSync(arquivo) || fs.statSync(arquivo).isDirectory()) return resposta('', 'text/plain', 404);
   const ext = path.extname(arquivo).toLowerCase();

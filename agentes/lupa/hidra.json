@@ -8,6 +8,5 @@
   "ferramentas": [
     { "nome": "ativos", "descricao": "Lista os ativos disponíveis para teste." },
     { "nome": "backtest", "descricao": "Testa uma estratégia no histórico recente. Estratégias: medias (cruzamento 9/21 com stops) ou rompimento (canal de 20 candles).", "parametros": { "type": "object", "properties": { "simbolo": { "type": "string" }, "tf": { "type": "string", "enum": ["5m", "15m", "1h", "1D"] }, "estrategia": { "type": "string", "enum": ["medias", "rompimento"] } }, "required": ["simbolo", "estrategia"] } }
-  ],
-  "habitat": { "nome": "Observatório" }
+  ]
 }

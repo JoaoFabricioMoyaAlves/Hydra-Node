@@ -2,6 +2,5 @@
   "hidra": 1, "id": "news", "nome": "Arauto", "versao": "1.0.0", "autor": "Projeto Hidra", "categoria": "pesquisa", "cor": "#ffc35c",
   "funcao": "Notícias de economia",
   "descricao": "Lê os canais públicos (RSS) de economia do InfoMoney e da Agência Brasil, interpreta os títulos e registra em NEWs / REG com a importância, o impacto e o link da matéria original.",
-  "limiteDiario": 0.5,
-  "habitat": { "nome": "Biblioteca" }
+  "limiteDiario": 0.5
 }

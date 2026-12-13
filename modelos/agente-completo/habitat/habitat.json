@@ -1,0 +1,29 @@
+{
+  "nome": "Ateliê",
+  "largura": 4,
+  "profundidade": 4,
+  "pecas": [
+    {"forma": "caixa", "tamanho": [1.7,0.5,1.5], "posicao": [0.75,0,-0.65], "cor": "#8d8577", "material": "pedra"},
+    {"forma": "caixa", "tamanho": [1.6,0.8,1.4], "posicao": [0.75,0.5,-0.65], "cor": "#d9c9a3", "material": "liso"},
+    {"forma": "caixa", "tamanho": [0.09,0.82,0.07], "posicao": [0,0.5,-1.36], "cor": "#5b3d26", "material": "madeira"},
+    {"forma": "caixa", "tamanho": [0.09,0.82,0.07], "posicao": [0,0.5,0.06], "cor": "#5b3d26", "material": "madeira"},
+    {"forma": "caixa", "tamanho": [0.09,0.82,0.07], "posicao": [0.75,0.5,-1.36], "cor": "#5b3d26", "material": "madeira"},
+    {"forma": "caixa", "tamanho": [0.09,0.82,0.07], "posicao": [0.75,0.5,0.06], "cor": "#5b3d26", "material": "madeira"},
+    {"forma": "caixa", "tamanho": [0.09,0.82,0.07], "posicao": [1.5,0.5,-1.36], "cor": "#5b3d26", "material": "madeira"},
+    {"forma": "caixa", "tamanho": [0.09,0.82,0.07], "posicao": [1.5,0.5,0.06], "cor": "#5b3d26", "material": "madeira"},
+    {"forma": "caixa", "tamanho": [1.7,0.09,0.07], "posicao": [0.75,0.86,0.06], "cor": "#5b3d26", "material": "madeira"},
+    {"forma": "telhado", "tamanho": [2,0.95,1.8], "posicao": [0.75,1.3,-0.65], "cor": "#7a3b2e", "material": "madeira"},
+    {"forma": "caixa", "tamanho": [0.4,0.72,0.06], "posicao": [0.38,0,0.12], "cor": "#5b3d26", "material": "madeira"},
+    {"forma": "caixa", "tamanho": [0.32,0.3,0.05], "posicao": [1.12,0.95,0.06], "cor": "#ffc66b", "material": "liso", "brilho": 1.6},
+    {"forma": "caixa", "tamanho": [0.24,0.9,0.24], "posicao": [1.35,1.5,-1], "cor": "#8d8577", "material": "pedra"},
+    {"forma": "cilindro", "tamanho": [1.2,2.1,1.2], "posicao": [-1.05,0,-0.75], "cor": "#8d8577", "material": "pedra"},
+    {"forma": "cilindro", "tamanho": [1.42,0.25,1.42], "posicao": [-1.05,2.1,-0.75], "cor": "#a39a8a", "material": "pedra"},
+    {"forma": "cone", "tamanho": [1.6,1.05,1.6], "posicao": [-1.05,2.35,-0.75], "cor": "#34506b", "material": "madeira"},
+    {"forma": "caixa", "tamanho": [0.2,0.4,0.05], "posicao": [-1.05,1.35,-0.15], "cor": "#ffc66b", "material": "liso", "brilho": 1.6},
+    {"forma": "cilindro", "tamanho": [0.04,0.6,0.04], "posicao": [-1.05,3.3,-0.75], "cor": "#5b3d26", "material": "madeira"},
+    {"forma": "caixa", "tamanho": [0.42,0.22,0.02], "posicao": [-0.83,3.62,-0.75], "cor": "#c9a6ff", "material": "liso", "brilho": 0.5},
+    {"forma": "cilindro", "tamanho": [0.3,0.4,0.3], "posicao": [1.65,0,0.45], "cor": "#5b3d26", "material": "madeira"},
+    {"forma": "cilindro", "tamanho": [0.05,0.7,0.05], "posicao": [-0.2,0,0.4], "cor": "#5b3d26", "material": "madeira"},
+    {"forma": "esfera", "tamanho": [0.14,0.2,0.14], "posicao": [-0.2,0.68,0.4], "cor": "#ff9a45", "material": "liso", "brilho": 2.5}
+  ]
+}

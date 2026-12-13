@@ -4,13 +4,14 @@
  *   hidra.json                         quem ele é e o que ele pede
  *   skills/*.md                        o que ele sabe, em texto, para a LLM
  *   modelo3d/modelo.json + .vrm        o corpo dele
+ *   habitat/habitat.json + modelos     a construção dele no mundo 3D
  *   grafico/conexao.json               de onde vêm os candles e quais gráficos ele opera
  *   carteira/conexao.json              qual carteira ele acompanha (só leitura)
  *   noticias/conexao.json              quais canais de notícia ele lê
  *   credenciais.json                   NOMES das variáveis do cofre, na raiz ou em cada função. O valor nunca fica na pasta
  * lerDocumentos() junta tudo num manifesto só: o resto da base não precisa saber se algo veio do hidra.json ou de uma pasta.
  */
-const C = require('./conexoes.js'), { obj, NOME_VAR } = C;
+const C = require('./conexoes.js'), { obj, NOME_VAR } = C, { lerHabitat } = require('./habitat.js');
 
 const FUNCOES = ['grafico', 'carteira', 'noticias'], MAX_SKILLS = 20, TAM_SKILL = 30000;
 
@@ -114,6 +115,8 @@ function lerDocumentos(arquivos, corpos = []) {
     else m.personagem = { ...corpo, arquivo: arq };
   }
 
+  const habitat = lerHabitat(arquivos, lerJson('habitat/habitat.json'), e);
+
   /* skills/nome.md ou skills/nome/SKILL.md. O título é a primeira linha com # */
   const skills = [...arquivos.keys()].filter(k => /^skills\/(?:[^/]+\.md|[^/]+\/SKILL\.md)$/i.test(k)).sort().map(k => { const t = textoDe(k).trim(), nome = k.slice(7).replace(/(?:\/SKILL)?\.md$/i, ''); return { nome, titulo: ((/^#\s+(.+)$/m.exec(t) || [])[1] || nome).trim().slice(0, 100), texto: t.slice(0, TAM_SKILL) }; });
   if (skills.length > MAX_SKILLS) e('Há skills demais na pasta (máximo: ' + MAX_SKILLS + ').');
@@ -132,6 +135,6 @@ function lerDocumentos(arquivos, corpos = []) {
   if (conexoes.noticias) funcoes.push('noticias');
   if (m.categoria == null) m.categoria = conexoes.carteira ? 'financeiro' : funcoes.includes('grafico') || funcoes.includes('operacao') ? 'operacao' : 'pesquisa';
   for (const x of cofre) if (obj(x) && NOME_VAR.test(x.nome || '') && !credenciais.has(x.nome)) credenciais.set(x.nome, { nome: x.nome, descricao: '', comoObter: '' });
-  return { manifesto: m, erros, conexoes, skills, funcoes, credenciais: [...credenciais.values()].map(v => ({ ...v, dominios: cofre.filter(x => x.nome === v.nome).map(x => x.dominio) })) };
+  return { manifesto: m, erros, conexoes, skills, funcoes, habitat, credenciais: [...credenciais.values()].map(v => ({ ...v, dominios: cofre.filter(x => x.nome === v.nome).map(x => x.dominio) })) };
 }
 module.exports = { lerDocumentos, FUNCOES };
