@@ -3,6 +3,7 @@
    Tudo é desenhado aqui, sem imagens de fora. A luz é calculada uma vez, lâmpada por lâmpada e com a sombra das paredes, e gravada
    nos vértices: o cenário tem profundidade e quase não pesa na placa de vídeo. */
 import * as THREE from 'three';
+import {sorteio,rnd,ruido,tela,graos,corte,foraDe,soltar} from './comum.js';
 
 const ALT=2.95,FUNDO=-46,LADO=13,FRENTE=7;
 /* paredes: [x0, x1, z0, z1]. O meio fica livre: é o palco e o corredor que some ao longe. Entre -8,5 e -11 e em -21 há passagens de lado a lado */
@@ -14,14 +15,6 @@ const BLOCOS=[[-6.4,-3.35,-3.7,7],[3.3,6.4,-2.7,7],
 const LAMPADAS=[[.15,4.6,.7],[.15,1.6,.7],[.15,-1.6,.55],[.15,-4.6,1.1],[.15,-7.4,1],[.15,-10,1,1],[.15,-12.8,.9],[.15,-15.8,1],[.15,-18.6,0],[.15,-21.4,1],[.15,-24.4,1.2],[.15,-27.4,1.3],[.15,-30.6,0],[.15,-34,1],[.15,-37.4,.8],[.15,-41,.9],
  [-4.6,-4.9,.5],[4.6,-3.8,.35],[-6.2,-9.9,.8],[6,-9.8,.9],[-6.3,-15.2,0],[6.2,-14,.7],[-6.4,-21.2,.9],[6.2,-21,.8],[-6.6,-29.8,.8],[6,-28.8,.6],[-9.6,-7.2,.5],[9.4,-7.4,.6],[-9.6,-15.2,.6],[9,-14.2,.5]];
 
-const sorteio=s=>()=>((s=Math.imul(s^s>>>15,2246822507)+0x9e3779b9|0)>>>0)/4294967296;/* sempre igual: o lugar não muda a cada abertura */
-const rnd=sorteio(20261213);
-/* ruído suave em metros: manchas de umidade e desgaste, para nada parecer repetido */
-const semente=Array.from({length:4096},rnd),em=(i,j)=>semente[(i*73856093^j*19349663)&4095];
-function ruido(x,y){const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return (em(i,j)*(1-u)+em(i+1,j)*u)*(1-v)+(em(i,j+1)*(1-u)+em(i+1,j+1)*u)*v;}
-
-function tela(w,h,draw,aniso){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;return t;}
-function graos(x,w,h,qt,cores,r0,r1,a0,a1){for(let i=0;i<qt;i++){x.globalAlpha=a0+rnd()*(a1-a0);x.fillStyle=cores[rnd()*cores.length|0];x.fillRect(rnd()*w,rnd()*h,r0+rnd()*(r1-r0),r0+rnd()*(r1-r0));}x.globalAlpha=1;}
 const papel=(x,w,h)=>{x.fillStyle='#c8b562';x.fillRect(0,0,w,h);const n=8,p=w/n;
  for(let i=0;i<n;i++){x.fillStyle=i%2?'rgba(120,98,30,.13)':'rgba(255,240,170,.08)';x.fillRect(i*p,0,p,h);}
  x.strokeStyle='rgba(112,90,26,.42)';x.lineWidth=2.4;x.lineJoin='round';for(let i=0;i<n;i++)for(let j=-1;j<9;j++){const a=i*p+p/2,b=j*p+(i%2?p/2:0);x.beginPath();x.moveTo(a-p*.24,b+p*.62);x.lineTo(a,b+p*.36);x.lineTo(a+p*.24,b+p*.62);x.moveTo(a,b+p*.66);x.lineTo(a,b+p*.86);x.stroke();}
@@ -121,16 +114,16 @@ export function criar({aniso=4,calmo=false}={}){
  */
 let texMundo=null;
 export function criarMundo({aniso=4,calmo=false,livre=[-6,6,-6,6],raio=44}={}){
- const grupo=new THREE.Group(),R=raio,[X0,X1,Z0,Z1]=livre,fora=(x0,x1,z0,z1,m)=>x0>X1+m||x1<X0-m||z0>Z1+m||z1<Z0-m,TXM=texMundo||(texMundo={papel:tela(512,512,papel,aniso),carpete:tela(512,512,carpete,aniso)}),blocos=[],lampadas=[],sorte=sorteio(77);
+ const grupo=new THREE.Group(),R=raio,[X0,X1,Z0,Z1]=livre,fora=foraDe(livre),vista=corte(),TXM=texMundo||(texMundo={papel:tela(512,512,papel,aniso),carpete:tela(512,512,carpete,aniso)}),blocos=[],lampadas=[],sorte=sorteio(77);
  /* quadras de 4,8 m: cada lado pode ter parede, e as que se tocam formam salas e corredores; de vez em quando, um pilar */
  const V=4.8,E=.22,poe=(...b)=>{if(fora(...b,2.4))blocos.push(b);};
  for(let i=-R;i<R;i+=V)for(let j=-R;j<R;j+=V){const a=sorte(),b=sorte(),p=sorte();if(a<.46)poe(i-E,i+V+E,j-E,j+E);if(b<.46)poe(i-E,i+E,j-E,j+V+E);if(p<.12)poe(i+1.7,i+3.1,j+1.7,j+3.1);}
  const dentro=(x,z)=>blocos.some(b=>x>b[0]-.3&&x<b[1]+.3&&z>b[2]-.7&&z<b[3]+.7);
  for(let x=-R+V/2;x<R;x+=V)for(let z=-R+V/2;z<R;z+=V){const f=sorte();if(!dentro(x,z))lampadas.push([x,z,f<.22?0:.6+f*.35,...(f>.93?[1]:[])]);}
- const lugar={blocos,lampadas},un={pisca:{value:1},olho:{value:new THREE.Vector2(0,1)},alvo:{value:new THREE.Vector2()},cam:{value:new THREE.Vector2()},aberto:{value:0}};
+ const lugar={blocos,lampadas},un={pisca:{value:1}};
  /* abaixa = quanto a parede deste bloco desce, conforme o lado em que a câmera está */
- const CORTE='attribute vec2 centro;uniform vec2 uOlho;uniform vec2 uAlvo;uniform vec2 uCam;uniform float uAberto;float abaixa(vec2 c){return max(uAberto,max(smoothstep(-1.,3.,dot(c-uAlvo,uOlho)),1.-smoothstep(3.5,6.,distance(c,uCam))));}';
- const tinta=(map,cor,corta)=>{const m=new THREE.MeshLambertMaterial({map,color:cor,side:THREE.DoubleSide});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uPisca:un.pisca,uOlho:un.olho,uAlvo:un.alvo,uCam:un.cam,uAberto:un.aberto});
+ const CORTE='attribute vec2 centro;'+vista.GLSL;
+ const tinta=(map,cor,corta)=>{const m=new THREE.MeshLambertMaterial({map,color:cor,side:THREE.DoubleSide});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uPisca:un.pisca},vista.uniforms);
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 color;attribute float falha;uniform float uPisca;varying vec3 vLuz;'+CORTE).replace('#include <begin_vertex>','#include <begin_vertex>\nvLuz=color+vec3(1.04,1.,.8)*falha*uPisca;'+(corta?'transformed.y*=mix(1.,.1,abaixa(centro));':''));
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLuz;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vLuz;');};m.customProgramCacheKey=()=>'backrooms'+corta;return m;};
  const par=malha(lugar,.75),rod=malha(lugar,1.5),topo=malha(lugar,9),chao=malha(lugar,.8),quina=y=>.6+.4*Math.min(1,y/.4);
@@ -143,12 +136,12 @@ export function criarMundo({aniso=4,calmo=false,livre=[-6,6,-6,6],raio=44}={}){
  /* calhas de luz penduradas sobre os corredores; em cima do mapa fica só a luz, para não tampar os habitats */
  const calha=new THREE.BoxGeometry(.34,.05,1.15),penduradas=lampadas.filter(([x,z])=>fora(x,x,z,z,1.8)),mt=new THREE.Matrix4(),quente=new THREE.Color(1,.95,.74);let falhando=null;
  for(const [l,cor] of [[penduradas.filter(x=>x[2]&&!x[3]),1.5],[penduradas.filter(x=>x[3]),1.5],[penduradas.filter(x=>!x[2]),.05]]){if(!l.length)continue;const mat=new THREE.MeshBasicMaterial({color:quente.clone().multiplyScalar(cor)}),im=new THREE.InstancedMesh(calha,mat,l.length);
-  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,{uOlho:un.olho,uAlvo:un.alvo,uCam:un.cam,uAberto:un.aberto});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 uOlho;uniform vec2 uAlvo;uniform vec2 uCam;uniform float uAberto;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed*=1.-max(uAberto,max(smoothstep(-1.,3.,dot(instanceMatrix[3].xz-uAlvo,uOlho)),1.-smoothstep(3.5,6.,distance(instanceMatrix[3].xz,uCam))));');};
+  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,vista.uniforms);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+vista.GLSL).replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed*=1.-abaixa(instanceMatrix[3].xz);');};
   l.forEach(([x,z],i)=>im.setMatrixAt(i,mt.makeTranslation(x,ALT-.1,z)));im.frustumCulled=false;grupo.add(im);if(l[0][3])falhando=mat;}
  const {vulto,andar}=fazerVulto();grupo.add(vulto);let prox=40+Math.random()*60,cena=null,falhaAte=0,proxFalha=5;
  return {grupo,nevoa:{cor:0x151103,perto:24,longe:56},luzes:{ceu:[0xe6d594,0x4a3f1c,1.15],lua:[0xfff0c4,1.25]},
-  soltar(){grupo.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose();}});},
-  quadro(T,dt,camera,alvo,aberto){const dx=camera.position.x-alvo.x,dz=camera.position.z-alvo.z,d=Math.hypot(dx,dz)||1;un.olho.value.set(dx/d,dz/d);un.alvo.value.set(alvo.x,alvo.z);un.cam.value.set(camera.position.x,camera.position.z);un.aberto.value+=((aberto?1:0)-un.aberto.value)*Math.min(1,dt*5);if(calmo)return;
+  soltar:()=>soltar(grupo),
+  quadro(T,dt,camera,alvo,aberto){const dx=camera.position.x-alvo.x,dz=camera.position.z-alvo.z;vista.quadro(dt,camera,alvo,aberto);if(calmo)return;
    if(T>proxFalha){falhaAte=T+.5+Math.random()*1.6;proxFalha=falhaAte+5+Math.random()*12;}const p=T<falhaAte&&Math.sin(T*47)*Math.sin(T*31+1)<-.1?.12:1;un.pisca.value=p;if(falhando)falhando.color.copy(quente).multiplyScalar(1.5*p);
    /* o vulto passa pela beira do mapa, do lado oposto ao da câmera */
    if(!cena&&T>prox){const emX=Math.abs(dz)>Math.abs(dx),lado=Math.random()<.5?-1:1,b=emX?(dz>0?Z0-1.3:Z1+1.3):(dx>0?X0-1.3:X1+1.3),meio=emX?(X0+X1)/2:(Z0+Z1)/2,ate=(emX?X1-X0:Z1-Z0)/2+4;cena={emX,lado,s:-ate,t:0,b,meio,ate};vulto.rotation.y=emX?(lado>0?0:Math.PI):(lado>0?-Math.PI/2:Math.PI/2);vulto.visible=true;}

@@ -35,6 +35,7 @@ button:disabled{opacity:.45;cursor:default}
 .pri{border-color:var(--hid);color:var(--hid)}
 #estado{flex-basis:100%;margin:0;font-size:13px;color:var(--mut);min-height:1em}
 body:not([data-fundo=salao])[data-fundo] #mundo::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(8,6,0,.6),rgba(8,6,0,0) 24%),radial-gradient(ellipse at 50% 46%,rgba(8,6,0,0) 45%,rgba(8,6,0,.62) 100%)}
+body[data-fundo=fantasia] #mundo::after{background:linear-gradient(rgba(2,2,10,.42),rgba(2,2,10,0) 18%),radial-gradient(ellipse at 50% 46%,rgba(2,2,10,0) 55%,rgba(2,2,10,.5) 100%)}
 .log{position:fixed;left:14px;bottom:14px;width:min(380px,calc(100vw - 28px));background:var(--pan);border:1px solid var(--lin);border-radius:14px;padding:12px 14px;backdrop-filter:blur(6px)}
 .log h2{margin:0 0 6px;font:700 13px Manrope,sans-serif;color:var(--mut)}
 .log ul{list-style:none;margin:0;padding:0;font-size:13px;min-height:40px}
@@ -575,13 +576,13 @@ function temaMundo(t){const p=new THREE.Color(t.pri);ceu.color.copy(p).multiplyS
 const areaHabs=()=>{let a=[99,-99,99,-99];habs.forEach(h=>{const[w,d]=dims(h);a=[Math.min(a[0],h.gx-HALF),Math.max(a[1],h.gx+w-HALF),Math.min(a[2],h.gz-HALF),Math.max(a[3],h.gz+d-HALF)];});return habs.length?a:[-6,6,-6,6];};
 const LUZ0={ceu:ceu.intensity,chao:ceu.groundColor.getHex(),lua:lua.intensity},CRIAM={};let ambId='salao',areaAtual='';
 function pintarMundo(){temaMundo(HidraTema.atual());const l=cenario&&cenario.luzes;ceu.intensity=l?l.ceu[2]:LUZ0.ceu;ceu.groundColor.set(l?l.ceu[1]:LUZ0.chao);lua.intensity=l?l.lua[1]:LUZ0.lua;if(l){ceu.color.set(l.ceu[0]);lua.color.set(l.lua[0]);}}
-async function ambiente(id){const f=HidraFundo.LISTA.find(x=>x.id===id)||HidraFundo.LISTA[0];ambId=f.id;let c=null;
- if(f.arquivo)try{const criar=CRIAM[f.id]||(CRIAM[f.id]=(await import(f.arquivo)).criarMundo);if(ambId!==f.id)return;const livre=areaHabs();c=criar({aniso:ANISO,calmo,livre});areaAtual=livre.join();}catch(e){console.warn('[Hidra] não consegui abrir o ambiente:',e);}
- if(ambId!==f.id)return;if(cenario){S.remove(cenario.grupo);cenario.soltar();}cenario=c;if(c)S.add(c.grupo);chao.visible=!c;if(refl)refl.visible=QUAL[Q].refl&&!c;
+async function ambiente(){const modo=HidraFundo.modo(),f=HidraFundo.LISTA.find(x=>x.id===HidraFundo.atual())||HidraFundo.LISTA[0],ch=f.modos?f.id+':'+modo:f.id;ambId=ch;let c=null;
+ if(f.arquivo)try{const criar=CRIAM[f.id]||(CRIAM[f.id]=(await import(f.arquivo)).criarMundo);if(ambId!==ch)return;const livre=areaHabs();c=criar({aniso:ANISO,calmo,modo,livre});areaAtual=livre.join();}catch(e){console.warn('[Hidra] não consegui abrir o ambiente:',e);}
+ if(ambId!==ch)return;if(cenario){S.remove(cenario.grupo);cenario.soltar();}cenario=c;if(c)S.add(c.grupo);chao.visible=!c;if(refl)refl.visible=QUAL[Q].refl&&!c;
  const n=c?c.nevoa:{cor:0,perto:24,longe:52};S.background.set(n.cor);S.fog.color.set(n.cor);S.fog.near=n.perto;S.fog.far=n.longe;document.body.dataset.fundo=c?f.id:'salao';pintarMundo();}
-pintarMundo();addEventListener('hidra:tema',pintarMundo);ambiente(HidraFundo.atual());addEventListener('hidra:fundo',e=>ambiente(e.detail.id));
+pintarMundo();addEventListener('hidra:tema',pintarMundo);ambiente();addEventListener('hidra:fundo',ambiente);
 /* habitat novo, movido ou trocado: o cenário abre espaço (no modo Editar ele só se abaixa, e se refaz na saída) */
-setInterval(()=>{if(cenario&&modo!=='editar'&&!colocando&&areaHabs().join()!==areaAtual)ambiente(ambId);},500);
+setInterval(()=>{if(cenario&&modo!=='editar'&&!colocando&&areaHabs().join()!==areaAtual)ambiente();},500);
 let q0='media';try{q0=localStorage.getItem(KEY+'-q')||'media';}catch(e){}setQual(q0);
 if(P){lerAgentes();$('#lVrm').hidden=true;inv=inv.filter(k=>CAT[k]);document.querySelectorAll('.marca p').forEach(p=>{p.textContent='Mundo dos agentes';});document.querySelectorAll('.nota').forEach(p=>{if(/Agentes de exemplo/.test(HidraIdioma.original(p)))p.textContent='Para trocar um personagem, abra a ficha do agente na tela Agentes.';});}
 tam();montar(carregar(),true);desenharInv();setModo('explorar');registrar('Diretor','a Hidra acordou','#5fd6ff');filaPendente();sincronizar();$('#carga').remove();requestAnimationFrame(quadro);

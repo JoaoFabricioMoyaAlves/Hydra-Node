@@ -32,22 +32,28 @@
   };
   addEventListener('storage',function(e){if(e.key!==KEY)return;atual=ler();pintar(atual);avisar();});
 })();
-/* Tela de fundo do palco: o salão da Hidra ou um cenário de app/fundos/. Para somar um, basta o arquivo e uma linha aqui. */
+/* Tela de fundo do palco: o salão da Hidra ou um cenário de app/fundos/. Para somar um, basta o arquivo e uma linha aqui.
+   Um cenário pode ter modos (claro, escuro): a escolha fica guardada e chega a ele em criar({modo}). */
 (function(){
-  var KEY='hidra-fundo';
+  var KEY='hidra-fundo',KEYM='hidra-fundo-modo';
   var LISTA=[
     {id:'salao',nome:'Salão da Hidra',foto:'fundos/salao.webp'},
-    {id:'backrooms',nome:'Backrooms',foto:'fundos/backrooms.webp',arquivo:'./fundos/backrooms.js'}
+    {id:'backrooms',nome:'Backrooms',foto:'fundos/backrooms.webp',arquivo:'./fundos/backrooms.js'},
+    {id:'fantasia',nome:'Dark Fantasy',arquivo:'./fundos/fantasia.js',modos:[{id:'claro',nome:'Claro',foto:'fundos/fantasia-claro.webp'},{id:'escuro',nome:'Escuro',foto:'fundos/fantasia-escuro.webp'}]}
   ];
-  var existe=function(id){return LISTA.some(function(f){return f.id===id;});},atual=LISTA[0].id;
-  try{var s=localStorage.getItem(KEY);if(existe(s))atual=s;}catch(e){}
-  function avisar(){dispatchEvent(new CustomEvent('hidra:fundo',{detail:{id:atual}}));}
+  var existe=function(id){return LISTA.some(function(f){return f.id===id;});},atual=LISTA[0].id,modo='claro';
+  var MODOS=['claro','escuro'];
+  try{var s=localStorage.getItem(KEY);if(existe(s))atual=s;var k=localStorage.getItem(KEYM);if(MODOS.indexOf(k)>=0)modo=k;}catch(e){}
+  function avisar(){dispatchEvent(new CustomEvent('hidra:fundo',{detail:{id:atual,modo:modo}}));}
   window.HidraFundo={
     LISTA:LISTA,
     atual:function(){return atual;},
+    modo:function(){return modo;},
+    escolherModo:function(k){if(MODOS.indexOf(k)<0||k===modo)return;modo=k;try{localStorage.setItem(KEYM,k);}catch(e){}avisar();},
     escolher:function(id){if(!existe(id)||id===atual)return;atual=id;try{localStorage.setItem(KEY,id);}catch(e){}
       avisar();}
   };
   /* o mundo dos habitats, no iframe, acompanha a escolha feita nas Configurações */
-  addEventListener('storage',function(e){if(e.key===KEY&&existe(e.newValue)&&e.newValue!==atual){atual=e.newValue;avisar();}});
+  addEventListener('storage',function(e){if(e.key===KEY&&existe(e.newValue)&&e.newValue!==atual){atual=e.newValue;avisar();}
+    else if(e.key===KEYM&&MODOS.indexOf(e.newValue)>=0&&e.newValue!==modo){modo=e.newValue;avisar();}});
 })();
