@@ -47,6 +47,14 @@ Em **Configurações** você liga uma ou mais e escolhe o modelo padrão. Na fic
 - Modelos locais pequenos conversam bem, mas erram ao montar agentes. No LM Studio, carregue o modelo com pelo menos 32 mil de contexto; no Ollama a Hidra já pede isso.
 - A busca na internet embutida do Diretor só existe com a OpenRouter.
 
+## Idiomas
+
+Em **Configurações → Idioma**: português, inglês, alemão, russo e japonês. A troca é na hora e vale também para a língua em que o Diretor e os agentes respondem. Na primeira vez a Hidra segue o idioma do sistema.
+
+- O código é escrito em português. `app/idioma.js` traduz o que aparece na tela, e cada `app/idiomas/<id>.js` é uma lista de "texto em português" → "tradução", com `{}` no lugar do que muda. O que não está na lista aparece em português.
+- As traduções foram feitas por IA e ainda não passaram por falantes nativos. Para corrigir uma, mude a linha dela. Para um idioma novo, copie um dos arquivos, traduza e inclua o idioma na `LISTA` de `app/idioma.js` e em `LINGUAS`, no `nucleo/diretor.js`. `npm test` confere se falta algum texto.
+- Continuam como vieram: notícias, conversas, textos de agentes que não são da Hidra e as respostas prontas da demonstração no navegador. Os números seguem o formato brasileiro (1.234,56) em todos os idiomas.
+
 ## Criar um agente
 
 Clique em **Criar agente** e converse com o Diretor. Ele entende a ideia, descobre as fontes e ferramentas, monta a pasta, testa e pede a sua aprovação. Cada agente, inclusive o Diretor, tem a sua pasta em `agentes/`. Para escrever uma à mão, veja [docs/criar-agente.md](docs/criar-agente.md) e os exemplos em [modelos/](modelos). Para instalar o agente de outra pessoa, use **Instalar .zip**; ele chega parado, esperando a sua aprovação. Para mexer na base, leia [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -137,3 +137,14 @@ test('corpo do Diretor: vem com a Hidra, chega a quem já usava, e um .vrm do us
     fs.rmSync(meu); fs.rmSync(padrao); abrir(); assert.ok(!fs.existsSync(padrao), 'apagado pelo usuário, não volta'); assert.equal(m.n.corpoDoDiretor().arquivo, null);
   } finally { m.fim(); }
 });
+
+test('idioma: o Diretor, os agentes e a opinião respondem na língua escolhida', async () => {
+  const m = await comChave({ opcoes: prontos });
+  try {
+    const fins = () => m.eventos.filter(e => e.canal === 'chat' && (e.tipo === 'fim' || e.tipo === 'erro')).length;
+    const sistema = async () => { const n = m.pedidos.filter(x => x.corpo).length, f = fins(); m.n.conversar('ceo', 'oi'); await ate(() => fins() > f); return JSON.parse(m.pedidos.filter(x => x.corpo)[n].corpo).messages[0].content; };
+    assert.match(await sistema(), /Responda sempre em português do Brasil/); assert.equal(m.n.idioma(), 'pt');
+    m.n.definirIdioma('ja'); assert.equal(m.n.idioma(), 'ja'); assert.match(await sistema(), /Responda sempre em japonês/);
+    assert.throws(() => m.n.definirIdioma('klingon'), /Idioma inválido/); assert.throws(() => m.n.definirIdioma('constructor'), /Idioma inválido/);
+  } finally { m.fim(); }
+});

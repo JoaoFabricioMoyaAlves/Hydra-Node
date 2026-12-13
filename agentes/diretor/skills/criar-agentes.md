@@ -18,7 +18,7 @@ Use o mais simples que resolve:
 2. JavaScript isolado (skill codigo): regra, estratégia, alerta ou cálculo próprio.
 3. Programa Python ou Node: só se precisar de algo instalado no computador, como o MetaTrader 5. Roda sem isolamento; avise.
 
-Escreva com montar_agente. Sempre inclua `hidra.json` e ao menos uma skill em `skills/`, em português, dizendo como este agente pensa: o objetivo do usuário, as regras combinadas, o que observar e o que não fazer. É ela que dá personalidade e critério ao agente na conversa. Se a base devolver erros, corrija e mande só o que mudou, com o `id` devolvido.
+Escreva com montar_agente. Sempre inclua `hidra.json` e ao menos uma skill em `skills/`, na língua do usuário, dizendo como este agente pensa: o objetivo do usuário, as regras combinadas, o que observar e o que não fazer. É ela que dá personalidade e critério ao agente na conversa. Se a base devolver erros, corrija e mande só o que mudou, com o `id` devolvido.
 
 `hidra.json` mínimo: `{"nome":"Até 24 letras","descricao":"O que ele faz, até 400 letras","funcao":"uma linha","cor":"#12b97d"}`. A base completa o resto. Campos que pode precisar: `categoria` (pesquisa, operacao, financeiro, risco), `execucao`, `permissoes`, `limiteDiario` (dólares de IA por dia), `ferramentas`, `habitat` (`{"nome":"..."}`). Campo desconhecido é recusado.
 

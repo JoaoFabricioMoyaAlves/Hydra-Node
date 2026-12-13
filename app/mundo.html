@@ -5,6 +5,7 @@
 <title>Hidra — Mundo dos Agentes</title>
 <link rel="icon" type="image/png" href="img/logo.png">
 <script src="tema.js"></script>
+<script src="idioma.js"></script>
 <meta name="claude:search" content="Protótipo jogável em 3D de um mundo de agentes de IA: um chão preto onde cada agente instalado acende o próprio habitat. Você arrasta e gira os habitats numa grade, instala novos agentes, carrega personagens VRM do seu computador e passeia com WASD enquanto as miniaturas andam entre os espaços. Estilo de jogo de construção com habitats e criaturas, em noite escura com ilhas de luz.">
 <link href="fontes/fontes.css" rel="stylesheet">
 <style>
@@ -465,7 +466,7 @@ function teclado(dt){const v=dt*9*cam.dist/24;let dr=0,df=0;if(tec.has('w')||tec
 const v3=new THREE.Vector3();
 function rotulos(){const w=wrap.clientWidth,h=wrap.clientHeight;tags.classList.toggle('longe',cam.dist>30);
  const pos=(el,o,dy)=>{v3.copy(o);v3.y+=dy;v3.project(C);const vis=v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1;el.style.display=vis?'':'none';if(vis){el.style.left=((v3.x+1)/2*w).toFixed(1)+'px';el.style.top=((1-v3.y)/2*h).toFixed(1)+'px';}};
- ags.forEach(a=>{if(a.tx.textContent!==a.tarefa)a.tx.textContent=a.tarefa;pos(a.tag,a.g.position,a.vrm?1.32:.95);});
+ ags.forEach(a=>{if(a.escrito!==a.tarefa)a.tx.textContent=a.escrito=a.tarefa;pos(a.tag,a.g.position,a.vrm?1.32:.95);});
  habs.forEach(hb=>{if(modo==='editar'&&hb!==balaoH)pos(hb.placa,hb.g.position,3.3);else hb.placa.style.display='none';});
  if(balaoH)pos(balao,balaoH.g.position,3.2);}
 
@@ -483,7 +484,7 @@ function temaMundo(t){const p=new THREE.Color(t.pri);ceu.color.copy(p).multiplyS
  for(let i=0;i<a.count;i++){const c=Math.abs(o[i*3]-centro.r)<.01&&Math.abs(o[i*3+2]-centro.b)<.01?c1:c2;a.setXYZ(i,c.r,c.g,c.b);}a.needsUpdate=true;marca();}
 temaMundo(HidraTema.atual());addEventListener('hidra:tema',e=>temaMundo(e.detail));
 let q0='media';try{q0=localStorage.getItem(KEY+'-q')||'media';}catch(e){}setQual(q0);
-if(P){lerAgentes();$('#lVrm').hidden=true;inv=inv.filter(k=>CAT[k]);document.querySelectorAll('.marca p').forEach(p=>{p.textContent='Mundo dos agentes';});document.querySelectorAll('.nota').forEach(p=>{if(/Agentes de exemplo/.test(p.textContent))p.textContent='Para trocar um personagem, abra a ficha do agente na tela Agentes.';});}
+if(P){lerAgentes();$('#lVrm').hidden=true;inv=inv.filter(k=>CAT[k]);document.querySelectorAll('.marca p').forEach(p=>{p.textContent='Mundo dos agentes';});document.querySelectorAll('.nota').forEach(p=>{if(/Agentes de exemplo/.test(HidraIdioma.original(p)))p.textContent='Para trocar um personagem, abra a ficha do agente na tela Agentes.';});}
 tam();montar(carregar(),true);desenharInv();setModo('explorar');registrar('Diretor','a Hidra acordou','#5fd6ff');filaPendente();sincronizar();$('#carga').remove();requestAnimationFrame(quadro);
 if(!P)fila.then(vrmLocais);
 </script>
