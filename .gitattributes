@@ -2,3 +2,4 @@
 agentes/** text=auto eol=lf
 modelos/** text=auto eol=lf
 *.vrm binary
+*.ttf binary

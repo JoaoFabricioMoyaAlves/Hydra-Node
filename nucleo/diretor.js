@@ -44,7 +44,7 @@ function criarDiretor({ gateway, banco, filtro, agentes, emitir, posicoes, ranki
   /** A pasta do Diretor é lida a cada conversa: uma skill nova ou mudada vale na hora. */
   function daPasta() {
     const p = pastaUsuario && path.join(pastaUsuario, PASTA_DIRETOR); if (!p || !fs.existsSync(p)) return { skills: [], corpo: null, erro: '' };
-    try { const { arquivos, vrms } = lerPasta(p), d = lerDocumentos(arquivos, [...vrms.keys()]), c = [...vrms.keys()].find(k => k.startsWith('modelo3d/')); return { skills: d.skills || [], corpo: c ? path.join(p, c) : null, erro: d.erros.join(' ') }; } catch (e) { return { skills: [], corpo: null, erro: String(e.message || e) }; }
+    try { const { arquivos, vrms } = lerPasta(p), d = lerDocumentos(arquivos, [...vrms.keys()]), c = [...vrms.keys()].find(k => k.startsWith('modelo3d/')); const v = d.manifesto && d.manifesto.versao; return { versao: typeof v === 'string' ? v.slice(0, 20) : '', skills: d.skills || [], corpo: c ? path.join(p, c) : null, erro: d.erros.join(' ') }; } catch (e) { return { skills: [], corpo: null, erro: String(e.message || e) }; }
   }
 
   const equipe = () => agentes.todos().map(a => { const f = agentes.ficha(a); return { id: f.id, nome: f.nome, funcao: f.funcao, situacao: !f.aprovado ? 'aguardando aprovação do usuário' : f.pausado ? 'pausado' : f.estado + (f.motivo ? ' (' + f.motivo + ')' : ''), fazendo: f.tarefa || undefined }; });

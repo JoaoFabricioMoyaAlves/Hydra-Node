@@ -18,7 +18,7 @@ test('começo: só o Diretor, com pasta e skills; os prontos ficam no catálogo'
   const m = montar({ opcoes: prontos });
   try {
     await m.n.iniciar(); const e = m.n.estado(); assert.deepEqual(e.agentes, []); assert.deepEqual(e.problemas, []); assert.deepEqual(fs.readdirSync(m.pasta), ['diretor']);
-    assert.equal(e.prontos.length, 7); assert.equal(e.ceo.skills.length, 4); assert.equal(e.ceo.erroPasta, ''); assert.ok(!JSON.stringify(e.prontos).includes('arquivos'));
+    assert.equal(e.prontos.length, 7); assert.equal(e.ceo.skills.length, 4); assert.equal(e.ceo.erroPasta, ''); assert.equal(e.ceo.versao, require('../agentes/diretor/hidra.json').versao); assert.ok(!JSON.stringify(e.prontos).includes('arquivos'));
     await m.n.instalarPronto('cripto'); const f = m.n.estado(); assert.deepEqual([f.agentes[0].pasta, f.agentes[0].oficial, f.agentes[0].aprovado, f.prontos.length], ['neon', true, false, 6]); await assert.rejects(m.n.instalarPronto('cripto'));
     fs.appendFileSync(path.join(m.pasta, 'neon', 'agente.js'), '\n// meu'); await m.n.procurarAgentes(); assert.equal(m.n.estado().agentes[0].oficial, false);
   } finally { m.fim(); }

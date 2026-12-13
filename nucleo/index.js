@@ -42,7 +42,7 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
   const gateway = criarGateway({ cofre, filtro, banco, limiteDe: id => agentes.limite(id), buscar, endereco });
   const fichas = () => agentes.todos().map(a => { const f = agentes.ficha(a); f.credenciais = f.credenciais.map(c => ({ ...c, tem: cofre.tem(c.nome) })); return f; });
   const mudouCofre = () => { emitir({ canal: 'agentes', agentes: fichas(), ceo: fichaCeo() }); };
-  const fichaCeo = () => ({ limite: agentes.limite('ceo'), gasto: banco.gastoHoje('ceo'), modelo: (banco.agente('ceo') || {}).modelo || '', ...(d => ({ skills: d.skills.map(s => s.titulo), erroPasta: d.erro }))(diretor.daPasta()) });
+  const fichaCeo = () => ({ limite: agentes.limite('ceo'), gasto: banco.gastoHoje('ceo'), modelo: (banco.agente('ceo') || {}).modelo || '', ...(d => ({ versao: d.versao || '', skills: d.skills.map(s => s.titulo), erroPasta: d.erro }))(diretor.daPasta()) });
 
   const instalador = criarInstalador({ pastaUsuario, pastaProntos, pastaModelos, agentes, banco, lixeira });
 
