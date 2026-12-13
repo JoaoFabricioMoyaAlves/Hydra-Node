@@ -56,7 +56,6 @@
  "Muda os textos do programa e a língua em que o Diretor e os agentes respondem. Notícias e conversas antigas ficam como estão.": "アプリの表示と、ディレクターやエージェントが応答する言語を変更します。ニュースと過去の会話はそのままです。",
  "Idioma do programa": "アプリの言語",
  "Tema de cores": "カラーテーマ",
- "Pinta os botões, as linhas e a luz do salão do Diretor e do mundo dos habitats.": "ボタンや線、ディレクターの広間とハビタット世界の光の色を変えます。",
  "Cor principal": "メインカラー",
  "Cor de destaque": "アクセントカラー",
  "Ciano": "シアン",
@@ -1063,5 +1062,8 @@
  "Não consegui trocar a construção. Tente de novo.": "建築を変更できませんでした。もう一度お試しください。",
  "Não consegui abrir este modelo": "モデルを開けませんでした",
  "Cristal": "クリスタル",
- "Farol": "灯台"
+ "Farol": "灯台",
+ "Pinta os botões, as linhas e a luz do Salão da Hidra e do mundo dos habitats. Os outros fundos têm luz própria.": "ボタンや線、Hidraの広間とハビタット世界の光の色を変えます。ほかの背景には専用の照明があります。",
+ "Tela de fundo": "背景",
+ "O lugar onde o Diretor e os agentes aparecem.": "ディレクターとエージェントが現れる場所です。"
 });

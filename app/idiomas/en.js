@@ -56,7 +56,6 @@
  "Muda os textos do programa e a língua em que o Diretor e os agentes respondem. Notícias e conversas antigas ficam como estão.": "Changes the app's text and the language the Director and the agents reply in. News and past conversations stay as they are.",
  "Idioma do programa": "App language",
  "Tema de cores": "Color theme",
- "Pinta os botões, as linhas e a luz do salão do Diretor e do mundo dos habitats.": "Colors the buttons, the lines and the light in the Director's hall and the habitat world.",
  "Cor principal": "Main color",
  "Cor de destaque": "Accent color",
  "Ciano": "Cyan",
@@ -1063,5 +1062,8 @@
  "Não consegui trocar a construção. Tente de novo.": "I couldn't change the building. Try again.",
  "Não consegui abrir este modelo": "I couldn't open this model",
  "Cristal": "Crystal",
- "Farol": "Lighthouse"
+ "Farol": "Lighthouse",
+ "Pinta os botões, as linhas e a luz do Salão da Hidra e do mundo dos habitats. Os outros fundos têm luz própria.": "Colors the buttons, the lines and the light in Hidra's Hall and the habitat world. The other backgrounds have their own light.",
+ "Tela de fundo": "Background",
+ "O lugar onde o Diretor e os agentes aparecem.": "The place where the Director and the agents appear."
 });
