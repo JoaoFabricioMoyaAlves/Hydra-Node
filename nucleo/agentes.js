@@ -9,6 +9,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { conferirManifesto, fatos } = require('./manifesto.js'), { lerDocumentos } = require('./pasta.js');
 
+const MODELO = /^[\w.:~\/@+-]{1,150}$/; /* nome de um modelo de IA */
 const CORPO_DIRETOR = 'modelo3d/diretor.vrm'; /* o que vem com a Hidra; outro .vrm na mesma pasta toma o lugar dele */
 const PASTA_DIRETOR = 'diretor'; /* mora junto dos outros, mas não é um plugin: quem o lê é o diretor.js */
 const MAX_ARQUIVOS = 2000, MAX_BYTES = 50 * 1024 * 1024, MAX_VRM = 60 * 1024 * 1024;
@@ -142,7 +143,7 @@ function criarAgentes({ pastas, ehOficial = () => false, banco, executores, aoPe
     async pausar(id, sim) { const a = pega(id); banco.salvarAgente(id, { pausado: sim ? 1 : 0 }); parar(a); a.quedas = 0; aoMudar(); if (!sim) await ligar(a); },
     configurar(id, d) {
       const novo = {}; if ('limite' in d) { const v = Number(d.limite); if (!(v > 0 && v <= 50)) throw new Error('O limite precisa ficar entre 0 e 50 dólares.'); novo.limite = v; }
-      if ('modelo' in d) { if (d.modelo && !/^[\w.:~\/-]{1,100}$/.test(d.modelo)) throw new Error('Modelo inválido.'); novo.modelo = d.modelo || null; }
+      if ('modelo' in d) { if (d.modelo && !MODELO.test(d.modelo)) throw new Error('Modelo inválido.'); novo.modelo = d.modelo || null; }
       banco.salvarAgente(id, novo); aoMudar();
     },
     chamar(id, metodo, params, ms) { const a = lista.get(id); if (!a || !a.proc || a.estado !== 'ativo') return Promise.reject(new Error((a ? a.manifesto.nome : id) + ' não está ativo' + (a && a.motivo ? ': ' + a.motivo : '.'))); return a.proc.chamar(metodo, params, ms); },
@@ -166,4 +167,4 @@ function criarAgentes({ pastas, ehOficial = () => false, banco, executores, aoPe
     encerrar() { lista.forEach(parar); },
   };
 }
-module.exports = { criarAgentes, PASTA_DIRETOR, CORPO_DIRETOR, lerPasta, montarAgente, ehGltf };
+module.exports = { MODELO, criarAgentes, PASTA_DIRETOR, CORPO_DIRETOR, lerPasta, montarAgente, ehGltf };

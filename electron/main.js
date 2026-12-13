@@ -93,6 +93,7 @@ const CHAMADAS = {
   estado: () => nucleo.estado(), conversa: (c) => nucleo.conversa(c), conversar: (c, t) => nucleo.conversar(String(c), t), cancelar: (c) => nucleo.cancelar(String(c)), opinar: (id) => nucleo.opinar(String(id)),
   definirChave: (v) => nucleo.definirChave(v), apagarChave: () => nucleo.apagarChave(), apagarSegredo: (n) => nucleo.apagarSegredo(n), guardarSegredo: (n, v) => nucleo.guardarSegredo(n, v),
   modelos: () => nucleo.modelos(), definirModelo: (m) => nucleo.definirModelo(m && String(m)),
+  ligarIa: (id, onde) => nucleo.ligarIa(String(id), typeof onde === 'string' ? onde.slice(0, 200) : ''), desligarIa: (id) => nucleo.desligarIa(String(id)),
   procurarAgentes: () => nucleo.procurarAgentes(), abrirPastaAgentes: async (id) => { await shell.openPath(id === 'ceo' ? path.join(pastaAgentes(), 'diretor') : id == null ? pastaAgentes() : nucleo.agentes.pega(String(id)).pasta); return true; },
   aprovar: (id, imp) => nucleo.aprovar(String(id), String(imp)), revogar: (id) => nucleo.revogar(String(id)), pausar: (id, s) => nucleo.pausar(String(id), !!s), configurar: (id, d) => nucleo.configurar(String(id), d),
   candles: (p) => nucleo.candles(p || {}), mesa: (m) => nucleo.mesa(m),

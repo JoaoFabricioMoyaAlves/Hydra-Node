@@ -164,7 +164,7 @@ O exemplo completo da Binance está em [`agente-completo/carteira`](../modelos/a
 O agente **vê, interpreta e exporta** sempre no mesmo formato para NEWs / REG: título, fonte, horário, link, ativo, importância (1 a 3) e impacto (alta, baixa ou neutro).
 
 - `ignorar`, `importancia` e `ativos` são listas de palavras. Vale a palavra inteira, sem ligar para acento.
-- Com `interpretar: true` a IA da base lê os títulos novos, em lotes, e dá a importância e o impacto. Isso conta no limite de gasto do agente e aparece na aprovação. Sem chave da OpenRouter, sem limite ou com uma resposta inválida, valem as palavras, e o impacto fica em branco.
+- Com `interpretar: true` a IA da base lê os títulos novos, em lotes, e dá a importância e o impacto. Isso conta no limite de gasto do agente e aparece na aprovação. Sem uma inteligência ligada, sem limite ou com uma resposta inválida, valem as palavras, e o impacto fica em branco.
 - O título é dado de fora: a resposta da IA é conferida campo a campo, e só entra o que está na lista de valores aceitos.
 - Entram notícias das últimas 36 horas, até 25 por leitura, só com link https, e nenhuma se repete. `aCada` são minutos (5 a 1440).
 - Com `"conexao": "codigo"`, `hidra.noticias(async () => [{ titulo, link, t, resumo, ativo, fonte }])`.
@@ -237,7 +237,7 @@ Campos desconhecidos são recusados.
 | `categoria` | `pesquisa`, `operacao`, `financeiro` ou `risco`. Sem ela, a base deduz pelas pastas. Só um agente de operação (`operacao`, ou com a permissão `mesa`) tem gráfico na tela; os outros podem fornecer cotações a ele |
 | `execucao` | só se tiver código: `{"tipo":"js","entrada":"agente.js"}` ou `{"tipo":"programa","comando":"python","entrada":"agente.py"}` |
 | `cor` | `#rrggbb`, usada nas telas e no habitat |
-| `modelo`, `limiteDiario` | modelo sugerido da OpenRouter e limite de gasto por dia, em dólares. O usuário pode mudar |
+| `modelo`, `limiteDiario` | modelo sugerido da OpenRouter (só vale para quem usa a OpenRouter) e limite de gasto por dia, em dólares. O usuário pode mudar |
 | `ferramentas` | o que a LLM pode chamar no seu agente: `nome`, `descricao`, `parametros` (JSON Schema) |
 | `habitat` | `{"nome":"..."}`, o lugar dele no mundo 3D |
 
