@@ -9,8 +9,15 @@
 
 ## Personagem do Diretor
 
-O modelo 3D `agentes/diretor/modelo3d/diretor.vrm` ("Hidra Project", de Hidra) **não** está sob a licença MIT do
-código. Valem os termos gravados no próprio arquivo, no formato da [licença VRM 1.0](https://vrm.dev/licenses/1.0/).
+O modelo 3D `agentes/diretor/modelo3d/diretor.vrm` ("Hidra Project") foi criado por João Fabrício Moya Alves no
+VRoid Studio e **não** está sob a licença MIT do código. Valem os termos gravados no próprio arquivo, no formato da
+[licença VRM 1.0](https://vrm.dev/licenses/1.0/):
+
+- qualquer pessoa pode usar e redistribuir o personagem, com crédito ao autor;
+- só para uso pessoal e sem fins lucrativos;
+- não é permitido modificar o modelo, nem usá-lo em conteúdo sexual, violento em excesso, político, religioso ou de ódio.
+
+As peças prontas do VRoid Studio usadas nele continuam sob os [termos da pixiv](https://policies.pixiv.net/en.html).
 
 ## Uso e cópias
 
