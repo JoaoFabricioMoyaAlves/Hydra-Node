@@ -41,6 +41,7 @@ const TIPOS = {
   '.json': 'application/json; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.ttf': 'font/ttf',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
@@ -64,8 +65,8 @@ function lerInfoBuild() {
 const pastaPersonagens = () => path.join(app.getPath('userData'), 'personagens');
 const pastaAgentes = () => path.join(app.getPath('userData'), 'agentes');
 
-/* A interface só fala com o próprio programa e com as fontes do Google: nem um erro nela consegue mandar dados para fora. */
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
+/* A interface só fala com o próprio programa: nem um erro nela consegue mandar dados para fora. */
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
 
 /* ---------- Núcleo: cofre, IA, agentes e mesa ---------- */
 let nucleo = null, principal = null;

@@ -146,3 +146,10 @@ test('agentes prontos têm fim de linha fixo: a impressão é a mesma em qualque
   const fs = require('node:fs'), path = require('node:path'), { RAIZ } = require('./apoio.js');
   for (const f of fs.readdirSync(path.join(RAIZ, 'agentes'), { recursive: true }).map(String).filter(f => /\.(json|md|js|py)$/.test(f))) assert.ok(!fs.readFileSync(path.join(RAIZ, 'agentes', f)).includes(13), f);
 });
+
+test('interface: fontes dentro do programa, com licença, e nada do Google', () => {
+  const fs = require('node:fs'), path = require('node:path'), r = path.join(__dirname, '..'), ler = p => fs.readFileSync(path.join(r, p), 'utf8');
+  for (const p of ['app/index.html', 'app/mundo.html', 'electron/main.js']) assert.ok(!/fonts\.(googleapis|gstatic)/.test(ler(p)), p);
+  const usados = [...ler('app/fontes/fontes.css').matchAll(/url\(([^)]+)\)/g)].map(m => m[1]); assert.equal(usados.length, 2);
+  for (const n of [...usados, 'OFL-Manrope.txt', 'OFL-Cinzel.txt']) assert.ok(fs.statSync(path.join(r, 'app/fontes', n)).size > 1000, n);
+});

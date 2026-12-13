@@ -21,6 +21,8 @@ while ($l.IsListening) {
     } elseif ($Root -and $path -match '^/img/[A-Za-z0-9_-]+\.(png|jpg|svg)$') {
       $bytes = [System.IO.File]::ReadAllBytes((Join-Path $Root $path.TrimStart('/')))
       $res.ContentType = switch ($Matches[1]) { 'png' { 'image/png' } 'jpg' { 'image/jpeg' } default { 'image/svg+xml' } }
+    } elseif ($Root -and $path -match '^/fontes/[A-Za-z0-9_-]+\.(css|ttf)$') {
+      $bytes = [System.IO.File]::ReadAllBytes((Join-Path $Root $path.TrimStart('/'))); $res.ContentType = if ($path -like '*.css') { 'text/css; charset=utf-8' } else { 'font/ttf' }
     } elseif ($VrmDir -and $path -eq '/vrm/lista.json') {
       $names = @(Get-ChildItem $VrmDir -Filter *.vrm | ForEach-Object { '"' + $_.Name + '"' })
       $bytes = [System.Text.Encoding]::UTF8.GetBytes('[' + ($names -join ',') + ']'); $res.ContentType = 'application/json'

@@ -6,8 +6,7 @@
 <link rel="icon" type="image/png" href="img/logo.png">
 <script src="tema.js"></script>
 <meta name="claude:search" content="Protótipo visual do software Base do Projeto Hidra, uma plataforma open source de agentes de IA. Barra lateral com sete telas: chat com o agente Diretor (CEO) sobre um palco 3D com personagem VRM, modo espera em que o personagem anda pelo cenário, notícias e registros, gráficos operáveis, agentes com aprovação de confiança, mundo dos habitats, Gain Rank e configurações. Dados de exemplo.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="fontes/fontes.css" rel="stylesheet">
 <style>
 /* VOICE: lúdico e misterioso, um jogo à noite que também é ferramenta de trabalho
    IDEA: um salão escuro onde o Diretor espera sob um feixe de luz; as telas são painéis de vidro
@@ -1190,7 +1189,7 @@ const abrirMundo=d=>{const f=$('#t-hab iframe');if(f&&f.contentWindow)f.contentW
 function aplicarFichas(lista,ceo){const vivos=new Set(['ceo',...lista.map(f=>f.id)]);
  Object.keys(AG).forEach(k=>{if(!vivos.has(k)){delete AG[k];delete FN[k];delete MANIF[k];delete DESC[k];delete TIPO_AG[k];}});
  if(ceo)FN.ceo={aprovado:true,estado:'ativo',...ceo};
- MANIF.ceo={ver:NEST.versao||'0.1.0',autor:'Projeto Hidra (oficial)',ass:true,perm:[['Computador','só com a sua permissão, a cada uso',1],['Internet','lê páginas públicas'],['Cofre','não']]};DESC.ceo='O agente original da Hidra. Conversa com você sobre a sua ideia, monta a pasta do agente, testa e pede a sua aprovação. Coordena a equipe e usa este computador quando você permite. Senhas e chaves ele só conhece pelo nome.';
+ MANIF.ceo={ver:(FN.ceo&&FN.ceo.versao)||'?',autor:'Projeto Hidra (oficial)',ass:true,perm:[['Computador','só com a sua permissão, a cada uso',1],['Internet','lê páginas públicas'],['Cofre','não']]};DESC.ceo='O agente original da Hidra. Conversa com você sobre a sua ideia, monta a pasta do agente, testa e pede a sua aprovação. Coordena a equipe e usa este computador quando você permite. Senhas e chaves ele só conhece pelo nome.';
  lista.forEach(f=>{FN[f.id]=f;AG[f.id]={nome:f.nome,cat:f.funcao,cor:f.cor,tarefa:f.tarefa||(f.estado==='ativo'?'em espera':'parado')};DESC[f.id]=f.descricao;TIPO_AG[f.id]=f.categoria;
   MANIF[f.id]={ver:f.versao,autor:f.autor+(f.oficial?' (oficial)':''),ass:f.oficial,perm:f.fatos};
   if(f.fonte)f.ativos.forEach(a=>{try{ESPEC[idA(f.fonte.id,a.simbolo)]=HG.definirAtivo(a);}catch(e){}});
