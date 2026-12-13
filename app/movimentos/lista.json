@@ -1,0 +1,19 @@
+[
+ {"arq":"quaternius/Idle_Loop.vrma","tipo":"parado","laco":true},
+ {"arq":"quaternius/Idle_FoldArms_Loop.vrma","tipo":"parado","laco":true},
+ {"arq":"cmu/111_28.vrma","tipo":"parado","laco":false,"ini":0,"fim":15.8,"frente":true},
+ {"arq":"cmu/18_08.vrma","tipo":"parado","laco":false,"ini":1,"fim":9,"frente":true},
+
+ {"arq":"quaternius/Idle_Talking_Loop.vrma","tipo":"fala","laco":true},
+ {"arq":"cmu/18_08.vrma","tipo":"fala","laco":false,"ini":10,"fim":16.5,"frente":true},
+ {"arq":"cmu/19_08.vrma","tipo":"fala","laco":false,"ini":1,"fim":5.5,"frente":true},
+ {"arq":"cmu/19_08.vrma","tipo":"fala","laco":false,"ini":10,"fim":17,"frente":true},
+
+ {"arq":"quaternius/Walk_Loop.vrma","tipo":"andar","laco":true},
+ {"arq":"quaternius/Walk_Formal_Loop.vrma","tipo":"andar","laco":true},
+
+ {"arq":"quaternius/Yes.vrma","tipo":"gesto","laco":false},
+ {"arq":"cmu/137_28.vrma","tipo":"gesto","laco":false,"ini":14.5,"fim":24.5,"frente":true},
+ {"arq":"cmu/40_10.vrma","tipo":"gesto","laco":false,"ini":36,"fim":43,"frente":true},
+ {"arq":"cmu/40_11.vrma","tipo":"gesto","laco":false,"ini":20,"fim":29,"frente":true}
+]

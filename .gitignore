@@ -6,6 +6,8 @@
 vrm/
 # o corpo do Diretor, criado para a Hidra, é o único que vai junto
 !agentes/diretor/modelo3d/diretor.vrm
+# movimentos com licença que permite redistribuir (app/movimentos/LEIA-ME.md)
+!app/movimentos/**/*.vrma
 
 # Segredos e configurações locais
 .env
