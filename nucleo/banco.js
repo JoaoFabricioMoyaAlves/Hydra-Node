@@ -56,6 +56,7 @@ function criarBanco({ arquivo, limpar = x => x, limparItem = x => x, agora = () 
     ultimoMovimento: agente => q('SELECT MAX(t) t FROM movimentos WHERE agente=?').get(agente).t,
     /* gasto por dia */
     gastar(agente, usd, fichas) { q('INSERT INTO gastos VALUES(?,?,?,?,1) ON CONFLICT(dia,agente) DO UPDATE SET usd=usd+excluded.usd, fichas=fichas+excluded.fichas, chamadas=chamadas+1').run(diaDe(agora()), agente, usd, fichas); },
+    chamadasHoje: agente => { const r = q('SELECT chamadas FROM gastos WHERE dia=? AND agente=?').get(diaDe(agora()), agente); return r ? r.chamadas : 0; },
     gastoHoje: agente => { const r = q('SELECT usd FROM gastos WHERE dia=? AND agente=?').get(diaDe(agora()), agente); return r ? r.usd : 0; },
     /* decisões do usuário sobre cada agente */
     agente: id => puro(q('SELECT * FROM agentes WHERE id=?').get(id)),

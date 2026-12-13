@@ -1,12 +1,12 @@
 # Hidra (beta)
 
-Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO), coordena agentes-plugin criados pela comunidade, todos usando uma única chave de LLM (OpenRouter) guardada pela base. A interface é gamificada: cada agente tem um personagem 3D (VRM, do VRoid Studio, por exemplo).
+Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO), coordena agentes-plugin criados pela comunidade, todos usando a inteligência que você escolher (OpenRouter, um modelo no seu computador ou um agente como o Codex), sempre por meio da base. A interface é gamificada: cada agente tem um personagem 3D (VRM, do VRoid Studio, por exemplo).
 
 > Versão beta. As operações são sempre **simuladas**: não existe ordem real em corretora. Nada aqui é recomendação de investimento.
 
 ## O que já existe
 
-- **Diretor**: conversa com a LLM que você escolher na OpenRouter, delega aos agentes e junta as respostas.
+- **Diretor**: conversa pelo modelo que você escolher, delega aos agentes e junta as respostas.
 - **Agentes**: você vê as permissões, decide, e só então o agente roda, num sandbox sem arquivos e sem internet direta. Se um arquivo dele mudar, a Hidra pede aprovação de novo.
 - **Cofre**: senhas e chaves coladas no chat viram variáveis. O valor fica criptografado no computador, protegido pela conta do Windows.
 - **Gráficos operáveis**: cotações reais, com suporte e resistência de cada agente, e a sua boleta simulada. Cada gráfico pertence a um agente de operação; **Adicionar gráfico** abre a conversa com o Diretor, que usa um que você já tem ou monta outro.
@@ -26,9 +26,26 @@ Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO),
 
 ## Começar
 
-1. Abra o programa e coloque a chave da [OpenRouter](https://openrouter.ai/keys) em **Configurações**. Cada agente tem um limite de gasto por dia.
-2. Converse com o Diretor. Conte uma ideia de agente, ou instale um dos prontos em **Agentes**: esses funcionam mesmo sem chave.
+1. Abra o programa e ligue uma [inteligência](#inteligência) em **Configurações**. Cada agente tem um limite de gasto por dia.
+2. Converse com o Diretor. Conte uma ideia de agente, ou instale um dos prontos em **Agentes**: esses funcionam mesmo sem ela.
 3. Para a B3, instale a Ponte MT5 e o Mobdick em **Agentes**, instale o Python 3, rode `python -m pip install MetaTrader5`, abra o MetaTrader 5 e aprove os dois.
+
+## Inteligência
+
+Em **Configurações** você liga uma ou mais e escolhe o modelo padrão. Na ficha de cada agente dá para escolher outro.
+
+| Opção | Precisa de | Custo | Para onde vai a conversa |
+|---|---|---|---|
+| OpenRouter | uma [chave](https://openrouter.ai/keys) | por uso, com limite por agente | OpenRouter e o dono do modelo |
+| Ollama | o [Ollama](https://ollama.com) aberto e um modelo baixado | nenhum | não sai do computador, menos nos modelos marcados como "na nuvem" |
+| LM Studio ou outro servidor no formato OpenAI | o servidor ligado, neste computador ou na rede local | nenhum | não sai da sua rede |
+| Claude Code | o programa instalado e conectado com **chave de API** ou nuvem | por uso, com limite por agente | Anthropic |
+| Codex | o programa instalado e conectado | a cota do seu plano | OpenAI |
+
+- Claude Code e Codex entram só para pensar. Rodam numa pasta vazia, com as ferramentas deles desligadas; se um deles tentar usar uma, a Hidra para na hora. Mexer no computador continua passando pela sua permissão. A Hidra não lê nem guarda o login deles.
+- A assinatura do Claude (Pro, Max) não serve aqui: a Anthropic [não permite](https://code.claude.com/docs/en/legal-and-compliance) que outro programa use esse acesso.
+- Modelos locais pequenos conversam bem, mas erram ao montar agentes. No LM Studio, carregue o modelo com pelo menos 32 mil de contexto; no Ollama a Hidra já pede isso.
+- A busca na internet embutida do Diretor só existe com a OpenRouter.
 
 ## Criar um agente
 

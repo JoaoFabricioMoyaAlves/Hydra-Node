@@ -9,8 +9,9 @@ const { criarCofre } = require('./cofre.js');
 const { criarFiltro } = require('./filtro.js');
 const { criarBanco } = require('./banco.js');
 const { criarGateway, CHAVE } = require('./gateway.js');
+const { criarIas } = require('./ias.js');
 const { criarRede } = require('./rede.js');
-const { criarAgentes } = require('./agentes.js');
+const { MODELO, criarAgentes } = require('./agentes.js');
 const { criarDiretor } = require('./diretor.js');
 const { criarFuncoes } = require('./funcoes.js'), { resumirMovimentos } = require('./conexoes.js');
 require('../app/sdk/hidra-indicadores.js'); require('../app/sdk/hidra-analise.js'); /* os dois se apresentam como globais, como no navegador */
@@ -28,7 +29,7 @@ const doisDig = n => String(n).padStart(2, '0');
 const quando = t => { const d = new Date(t); return doisDig(d.getDate()) + '/' + doisDig(d.getMonth() + 1) + ' às ' + doisDig(d.getHours()) + ':' + doisDig(d.getMinutes()); };
 const curto = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]+/g, ' ').trim().slice(0, n);
 
-function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, lixeira, protetor, executores, emitir = () => {}, buscar, endereco, resolver, intervaloMesa = 10e3 }) {
+function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, lixeira, protetor, executores, emitir = () => {}, buscar, pecasIa, endereco, resolver, intervaloMesa = 10e3 }) {
   const cofre = criarCofre({ arquivo: path.join(pastaDados, 'cofre.json'), protetor });
   const filtro = criarFiltro(cofre);
   const banco = criarBanco({ arquivo: path.join(pastaDados, 'hidra.db'), limpar: filtro.limpar, limparItem: v => filtro.limparTudo(v, filtro.limparDados) });
@@ -39,7 +40,8 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
   executores = { ...executores, base: { iniciar: async () => ({ chamar: async m => { if (m === 'iniciar') return true; throw new Error('Este agente não tem código para isso.'); }, avisar() {}, parar() {} }) } };
   const pastaUsuario = (pastasAgentes.find(p => !p.oficial) || {}).caminho;
   const agentes = criarAgentes({ pastas: pastasAgentes, ehOficial: (id, imp) => instalador.ehOficial(id, imp), banco, executores, aoPedir: atender, aoDiagnostico: (a, tipo, texto) => diagnosticar(a.id, tipo, texto), aoMudar: () => { if (!avisoAgentes) avisoAgentes = setImmediate(() => { avisoAgentes = null; if (!fechado) { emitir({ canal: 'agentes', agentes: fichas(), ceo: fichaCeo() }); if (pronto) funcoes.volta(); } }); } });
-  const gateway = criarGateway({ cofre, filtro, banco, limiteDe: id => agentes.limite(id), buscar, endereco });
+  const ias = criarIas({ banco, buscar, ...pecasIa });
+  const gateway = criarGateway({ cofre, filtro, banco, ias, limiteDe: id => agentes.limite(id), buscar, endereco });
   const fichas = () => agentes.todos().map(a => { const f = agentes.ficha(a); f.credenciais = f.credenciais.map(c => ({ ...c, tem: cofre.tem(c.nome) })); return f; });
   const mudouCofre = () => { emitir({ canal: 'agentes', agentes: fichas(), ceo: fichaCeo() }); };
   const fichaCeo = () => ({ limite: agentes.limite('ceo'), gasto: banco.gastoHoje('ceo'), modelo: (banco.agente('ceo') || {}).modelo || '', ...(d => ({ versao: d.versao || '', skills: d.skills.map(s => s.titulo), erroPasta: d.erro }))(diretor.daPasta()) });
@@ -399,7 +401,7 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
       case 'candles': exige(perm.mercado || (a.manifesto.fonte && a.manifesto.fonte.id === p.fonte), 'mercado'); return candles(p);
       case 'pensar': { exige(perm.ia, 'ia');
         const ms = (Array.isArray(p.mensagens) ? p.mensagens : []).slice(-20).map(m => ({ role: ['system', 'assistant'].includes(m.papel) ? m.papel : 'user', content: String(m.texto || '').slice(0, 20000) }));
-        const d = banco.agente(a.id); return (await gateway.completar({ agente: a.id, modelo: d && d.modelo || a.manifesto.modelo || banco.ajuste('modelo'), mensagens: ms, maximo: Math.min(1500, Number(p.maximo) || 600) })).texto; }
+        return (await gateway.completar({ agente: a.id, modelo: gateway.escolher(a.id, a.manifesto.modelo), mensagens: ms, maximo: Math.min(1500, Number(p.maximo) || 600) })).texto; }
       case 'publicar': return registrar(a.id, p);
       case 'estado': a.tarefa = curto(p.texto, 80); emitir({ canal: 'tarefa', agente: a.id, texto: a.tarefa }); return true;
       case 'marcar': {
@@ -489,7 +491,7 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
       const conferir = () => conferirMesa().catch(() => {}); relogio = setInterval(conferir, intervaloMesa); if (relogio.unref) relogio.unref(); conferir();
       faxina(); faxineiro = setInterval(faxina, 6 * 36e5); if (faxineiro.unref) faxineiro.unref();
     },
-    estado: () => ({ temChave: gateway.temChave(), modelo: banco.ajuste('modelo') || '', cofre: cofre.nomes().filter(n => n !== CHAVE), agentes: fichas(), problemas: agentes.problemas(), ceo: fichaCeo(), registros: banco.registros(100), mesa: recentes(200).flatMap(mensagensDe), posicoes: [...abertas].map(resumo), avisos, posicoesSemAtivo: semAtivo, marcas: [...marcas.values()], ranking: ranking(), graficos, pedidos: diretor.pedidos(), prontos: prontosLivres(), diagnostico: Object.fromEntries([...diag].map(([id, d]) => [id, d.lista])) }),
+    estado: () => ({ temChave: gateway.temChave(), temIa: gateway.pronto(), ias: ias.estado(), modelo: banco.ajuste('modelo') || '', cofre: cofre.nomes().filter(n => n !== CHAVE), agentes: fichas(), problemas: agentes.problemas(), ceo: fichaCeo(), registros: banco.registros(100), mesa: recentes(200).flatMap(mensagensDe), posicoes: [...abertas].map(resumo), avisos, posicoesSemAtivo: semAtivo, marcas: [...marcas.values()], ranking: ranking(), graficos, pedidos: diretor.pedidos(), prontos: prontosLivres(), diagnostico: Object.fromEntries([...diag].map(([id, d]) => [id, d.lista])) }),
     conversa: c => banco.conversa(String(c), 40),
     conversar: diretor.conversar, cancelar: diretor.cancelar, opinar: diretor.opinar, responder: diretor.responder, corpoDoDiretor: () => { const { corpo, corpoPadrao } = diretor.daPasta(); return { arquivo: corpo, padrao: !!corpoPadrao }; },
     async definirChave(v) {
@@ -501,7 +503,10 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
     apagarSegredo(n) { if (n === CHAVE) throw new Error('Use o campo da chave.'); const ok = cofre.apagar(String(n)); mudouCofre(); return ok; },
     guardarSegredo(n, v) { if (n === CHAVE) throw new Error('Use o campo da chave.'); cofre.guardar(String(n), String(v).trim()); mudouCofre(); for (const a of agentes.todos()) if (a.credenciais.some(c => c.nome === n)) { funcoes.volta(a.id); /* quem esperava por ela tenta agora */ if (a.credenciais.every(c => cofre.tem(c.nome))) diretor.resolver('credenciais', a.id); } return true; },
     modelos: gateway.listarModelos,
-    definirModelo(m) { if (m && !/^[\w.:~\/-]{1,100}$/.test(m)) throw new Error('Modelo inválido.'); banco.ajuste('modelo', m || ''); return true; },
+    definirModelo(m) { if (m && !MODELO.test(m)) throw new Error('Modelo inválido.'); banco.ajuste('modelo', m || ''); return true; },
+    /** Liga uma inteligência (e testa). Se ainda não há nenhuma em uso, ela já vira o padrão. Devolve quantos modelos achou. */
+    async ligarIa(id, onde) { const l = await ias.ligar(id, onde); if (!gateway.pronto() && !(banco.agente('ceo') || {}).modelo) banco.ajuste('modelo', l[0].id); return l.length; },
+    desligarIa(id) { ias.desligar(id); const x = ias.ler(banco.ajuste('modelo')); if (x && x.id === id) banco.ajuste('modelo', ''); return true; },
     procurarAgentes: async () => { agentes.varrer(); await agentes.ligarTodos(); return { agentes: fichas(), problemas: agentes.problemas() }; },
     async aprovar(id, impressao) { await agentes.aprovar(id, impressao); diretor.resolver('agente', id); },
     revogar: agentes.revogar, pausar: agentes.pausar,

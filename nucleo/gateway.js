@@ -2,14 +2,17 @@
 /*
  * Gateway da LLM (a "chama"). É o ÚNICO lugar que lê a chave da OpenRouter. Os agentes pedem a chamada à base;
  * aqui a base confere o limite de gasto do dia, limpa segredos do texto, faz a chamada e anota o custo.
+ * O modelo pode ser da OpenRouter ou de outra inteligência que o usuário ligou (ias.js).
  */
+const { paraOpenAI, lerOpenAI } = require('./protocolo.js');
 const CHAVE = 'OPENROUTER_API_KEY';
 const ENDERECO = 'https://openrouter.ai/api/v1';
 const RESERVA = 0.02; /* US$ reservados por chamada em andamento, para várias ao mesmo tempo não furarem o limite */
+const CHAMADAS_PLANO = 200; /* por dia, para um agente-plugin que usa a cota do plano do usuário: ali não há custo em US$ para limitar */
 
 class ErroGateway extends Error { constructor(codigo, msg) { super(msg); this.codigo = codigo; } }
 
-function criarGateway({ cofre, filtro, banco, limiteDe, buscar = fetch, endereco = ENDERECO }) {
+function criarGateway({ cofre, filtro, banco, ias, limiteDe, buscar = fetch, endereco = ENDERECO }) {
   const reservado = new Map(), semBusca = new Set(); /* modelos que recusaram a busca na internet */
   let modelos = null, modelosEm = 0;
 
@@ -24,21 +27,41 @@ function criarGateway({ cofre, filtro, banco, limiteDe, buscar = fetch, endereco
    * @returns {Promise<{texto:string, chamadas:Array<{id,nome,args}>, usd:number}>}
    */
   async function completar(o) {
+    if (ias.ler(o.modelo)) return porOutraIa(o);
     if (!o.busca || semBusca.has(o.modelo)) return chamar({ ...o, busca: false });
     try { return await chamar(o); }
     catch (e) { if (!['http_400', 'http_404', 'http_422'].includes(e.codigo)) throw e; const r = await chamar({ ...o, busca: false }); semBusca.add(o.modelo); return r; }
+  }
+  const limpas = mensagens => mensagens.map(m => (m.role === 'tool' ? { ...m, content: filtro.limparDados(m.content) } : filtro.limparTudo(m)));
+  function reservar(agente) {
+    const limite = limiteDe(agente), emUso = reservado.get(agente) || 0;
+    if (banco.gastoHoje(agente) + emUso + RESERVA > limite) throw new ErroGateway('limite', 'Limite de gasto de hoje atingido (US$ ' + limite.toFixed(2).replace('.', ',') + ').');
+    reservado.set(agente, emUso + RESERVA);
+  }
+  const soltar = agente => reservado.set(agente, Math.max(0, (reservado.get(agente) || 0) - RESERVA));
+  /* no computador é de graça e o Codex usa a cota do plano; só o Claude Code cobra por chamada */
+  async function porOutraIa({ agente, modelo, mensagens, ferramentas, aoTexto = () => {}, sinal, maximo = 1500, espera = 120e3 }) {
+    const { id } = ias.ler(modelo), paga = id === 'claude';
+    if (agente !== 'ceo' && ias.pagaPlano(id) && banco.chamadasHoje(agente) >= CHAMADAS_PLANO) throw new ErroGateway('limite', 'Este agente já usou as ' + CHAMADAS_PLANO + ' chamadas de hoje.');
+    if (paga) reservar(agente);
+    try {
+      const r = await ias.chamar(modelo, { mensagens: limpas(mensagens), ferramentas, aoTexto, sinal, maximo, espera });
+      banco.gastar(agente, r.usd, r.fichas); return r;
+    } catch (e) {
+      /* parou no meio sem dizer o custo: conta a reserva */
+      if (paga && ['programa', 'tempo', 'rede', 'ferramenta'].includes(e.codigo)) banco.gastar(agente, e.usd || RESERVA, e.fichas || 0);
+      throw new ErroGateway(e.codigo || 'ia', filtro.limpar(String(e.message)));
+    } finally { if (paga) soltar(agente); }
   }
   /* busca: a OpenRouter procura na internet quando o modelo pede, e cobra por isso junto da chamada */
   async function chamar({ agente, modelo, mensagens, ferramentas, aoTexto = () => {}, sinal, maximo = 1500, espera = 120e3, busca }) {
     const chave = cofre.usar(CHAVE);
     if (!chave) throw new ErroGateway('sem_chave', 'Falta a chave da OpenRouter. Coloque em Configurações.');
-    const limite = limiteDe(agente), emUso = reservado.get(agente) || 0;
-    if (banco.gastoHoje(agente) + emUso + RESERVA > limite) throw new ErroGateway('limite', 'Limite de gasto de hoje atingido (US$ ' + limite.toFixed(2).replace('.', ',') + ').');
-    reservado.set(agente, emUso + RESERVA);
-    let texto = '', uso = null; const partes = [];
+    reservar(agente);
+    const res = { texto: '', chamadas: [], uso: null };
     try {
-      const corpo = { model: modelo || 'openrouter/auto', messages: mensagens.map(m => (m.role === 'tool' ? { ...m, content: filtro.limparDados(m.content) } : filtro.limparTudo(m))), stream: true, max_tokens: maximo, usage: { include: true } };
-      if (ferramentas && ferramentas.length) corpo.tools = ferramentas.map(f => ({ type: 'function', function: { name: f.nome, description: f.descricao, parameters: f.parametros || { type: 'object', properties: {} } } }));
+      const corpo = { model: modelo || 'openrouter/auto', messages: limpas(mensagens), stream: true, max_tokens: maximo, usage: { include: true } };
+      if (ferramentas && ferramentas.length) corpo.tools = paraOpenAI(ferramentas);
       if (busca) corpo.tools = [...(corpo.tools || []), { type: 'openrouter:web_search', parameters: { max_results: 5 } }];
       const tempo = AbortSignal.timeout(espera);
       let r;
@@ -47,28 +70,22 @@ function criarGateway({ cofre, filtro, banco, limiteDe, buscar = fetch, endereco
           headers: { authorization: 'Bearer ' + chave, 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
       } catch (e) { throw new ErroGateway('rede', sinal && sinal.aborted ? 'Cancelado.' : 'Não consegui falar com a OpenRouter. Confira a internet.'); }
       if (!r.ok) throw await explicar(r);
-      const dec = new TextDecoder(); let resto = '';
-      const linha = l => {
-        if (!l.startsWith('data:')) return; const d = l.slice(5).trim(); if (!d || d === '[DONE]') return;
-        let j; try { j = JSON.parse(d); } catch { return; }
-        if (j.error) throw new ErroGateway('modelo', 'O modelo parou com erro: ' + filtro.limpar(String(j.error.message || '')).slice(0, 200));
-        if (j.usage) uso = j.usage;
-        const dl = j.choices && j.choices[0] && j.choices[0].delta; if (!dl) return;
-        if (dl.content) { texto += dl.content; aoTexto(dl.content); }
-        for (const t of dl.tool_calls || []) { const p = partes[t.index || 0] || (partes[t.index || 0] = { id: '', nome: '', args: '' }); if (t.id) p.id = t.id; if (t.function && t.function.name) p.nome += t.function.name; if (t.function && t.function.arguments) p.args += t.function.arguments; }
-      };
-      for await (const b of r.body) { resto += dec.decode(b, { stream: true }); let i; while ((i = resto.indexOf('\n')) >= 0) { linha(resto.slice(0, i).trim()); resto = resto.slice(i + 1); } }
-      linha(resto.trim());
-      return { texto, chamadas: partes.filter(p => p && p.nome), usd: uso && Number(uso.cost) || 0 };
+      await lerOpenAI(r.body, res, { aoTexto, erro: m => new ErroGateway('modelo', 'O modelo parou com erro: ' + filtro.limpar(m).slice(0, 200)) });
+      return { texto: res.texto, chamadas: res.chamadas, usd: res.uso && Number(res.uso.cost) || 0 };
     } finally {
-      reservado.set(agente, Math.max(0, (reservado.get(agente) || 0) - RESERVA));
+      soltar(agente); const { uso, texto, chamadas } = res;
       /* sem informação de custo (queda no meio da resposta), conta a reserva: errar para mais protege o bolso */
       if (uso) banco.gastar(agente, Number.isFinite(Number(uso.cost)) ? Number(uso.cost) : RESERVA, Number(uso.total_tokens) || 0);
-      else if (texto || partes.length) banco.gastar(agente, RESERVA, 0);
+      else if (texto || chamadas.length) banco.gastar(agente, RESERVA, 0);
     }
   }
 
+  /** Tudo que dá para escolher. A lista da OpenRouter só entra com a chave, ou quando ainda não há outra inteligência ligada. */
   async function listarModelos() {
+    const outros = await ias.modelos(); if (outros.length && !cofre.tem(CHAVE)) return outros;
+    try { return [...outros, ...(await daOpenRouter()).map(m => ({ ...m, grupo: 'OpenRouter' }))]; } catch (e) { if (outros.length) return outros; throw e; }
+  }
+  async function daOpenRouter() {
     if (modelos && Date.now() - modelosEm < 36e5) return modelos;
     const r = await buscar(endereco + '/models', { signal: AbortSignal.timeout(20e3) });
     if (!r.ok) throw await explicar(r);
@@ -87,6 +104,10 @@ function criarGateway({ cofre, filtro, banco, limiteDe, buscar = fetch, endereco
     const d = (await r.json()).data || {};
     return { limite: d.limit == null ? null : Number(d.limit), resta: d.limit_remaining == null ? null : Number(d.limit_remaining) };
   }
-  return { completar, listarModelos, testarChave, temChave: () => cofre.tem(CHAVE) };
+  /** Qual modelo vale: o que o usuário escolheu para o agente, o que o autor sugeriu (só da OpenRouter e com chave) ou o padrão. */
+  const escolher = (id, sugerido) => (banco.agente(id) || {}).modelo || (sugerido && !ias.ler(sugerido) && cofre.tem(CHAVE) ? sugerido : '') || banco.ajuste('modelo') || '';
+  /** Esse agente (ou o Diretor) tem com o que pensar? */
+  const pronto = (id = 'ceo', sugerido) => { const x = ias.ler(escolher(id, sugerido)); return x ? ias.ligada(x.id) : cofre.tem(CHAVE); };
+  return { completar, listarModelos, testarChave, escolher, pronto, temChave: () => cofre.tem(CHAVE) };
 }
 module.exports = { criarGateway, ErroGateway, CHAVE };
