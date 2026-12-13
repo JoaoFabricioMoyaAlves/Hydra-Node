@@ -32,3 +32,19 @@
   };
   addEventListener('storage',function(e){if(e.key!==KEY)return;atual=ler();pintar(atual);avisar();});
 })();
+/* Tela de fundo do palco: o salão da Hidra ou um cenário de app/fundos/. Para somar um, basta o arquivo e uma linha aqui. */
+(function(){
+  var KEY='hidra-fundo';
+  var LISTA=[
+    {id:'salao',nome:'Salão da Hidra',foto:'fundos/salao.webp'},
+    {id:'backrooms',nome:'Backrooms',foto:'fundos/backrooms.webp',arquivo:'./fundos/backrooms.js'}
+  ];
+  var existe=function(id){return LISTA.some(function(f){return f.id===id;});},atual=LISTA[0].id;
+  try{var s=localStorage.getItem(KEY);if(existe(s))atual=s;}catch(e){}
+  window.HidraFundo={
+    LISTA:LISTA,
+    atual:function(){return atual;},
+    escolher:function(id){if(!existe(id)||id===atual)return;atual=id;try{localStorage.setItem(KEY,id);}catch(e){}
+      dispatchEvent(new CustomEvent('hidra:fundo',{detail:{id:id}}));}
+  };
+})();

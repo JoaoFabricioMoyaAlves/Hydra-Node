@@ -56,7 +56,6 @@
  "Muda os textos do programa e a língua em que o Diretor e os agentes respondem. Notícias e conversas antigas ficam como estão.": "Меняет тексты программы и язык ответов Директора и агентов. Новости и прошлые разговоры остаются без изменений.",
  "Idioma do programa": "Язык программы",
  "Tema de cores": "Цветовая тема",
- "Pinta os botões, as linhas e a luz do salão do Diretor e do mundo dos habitats.": "Окрашивает кнопки, линии и свет в зале Директора и в мире сред.",
  "Cor principal": "Основной цвет",
  "Cor de destaque": "Акцентный цвет",
  "Ciano": "Циан",
@@ -1063,5 +1062,8 @@
  "Não consegui trocar a construção. Tente de novo.": "Не удалось сменить постройку. Попробуйте ещё раз.",
  "Não consegui abrir este modelo": "Не удалось открыть модель",
  "Cristal": "Кристалл",
- "Farol": "Маяк"
+ "Farol": "Маяк",
+ "Pinta os botões, as linhas e a luz do Salão da Hidra e do mundo dos habitats. Os outros fundos têm luz própria.": "Окрашивает кнопки, линии и свет в Зале Hidra и в мире сред. У других фонов свой свет.",
+ "Tela de fundo": "Фон",
+ "O lugar onde o Diretor e os agentes aparecem.": "Место, где появляются Директор и агенты."
 });

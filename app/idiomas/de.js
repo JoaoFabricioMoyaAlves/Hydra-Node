@@ -56,7 +56,6 @@
  "Muda os textos do programa e a língua em que o Diretor e os agentes respondem. Notícias e conversas antigas ficam como estão.": "Ändert die Texte des Programms und die Sprache, in der der Direktor und die Agenten antworten. Nachrichten und alte Gespräche bleiben unverändert.",
  "Idioma do programa": "Sprache des Programms",
  "Tema de cores": "Farbschema",
- "Pinta os botões, as linhas e a luz do salão do Diretor e do mundo dos habitats.": "Färbt die Schaltflächen, die Linien und das Licht im Saal des Direktors und in der Habitat-Welt.",
  "Cor principal": "Hauptfarbe",
  "Cor de destaque": "Akzentfarbe",
  "Ciano": "Cyan",
@@ -1063,5 +1062,8 @@
  "Não consegui trocar a construção. Tente de novo.": "Das Gebäude konnte nicht geändert werden. Versuche es erneut.",
  "Não consegui abrir este modelo": "Modell ließ sich nicht öffnen",
  "Cristal": "Kristall",
- "Farol": "Leuchtturm"
+ "Farol": "Leuchtturm",
+ "Pinta os botões, as linhas e a luz do Salão da Hidra e do mundo dos habitats. Os outros fundos têm luz própria.": "Färbt die Schaltflächen, die Linien und das Licht in Hidras Saal und in der Habitat-Welt. Die anderen Hintergründe haben ihr eigenes Licht.",
+ "Tela de fundo": "Hintergrund",
+ "O lugar onde o Diretor e os agentes aparecem.": "Der Ort, an dem der Direktor und die Agenten erscheinen."
 });
