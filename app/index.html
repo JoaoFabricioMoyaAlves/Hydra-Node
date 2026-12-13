@@ -415,7 +415,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
     <div class="card"><h3>Cofre de segredos</h3><p>Senhas coladas no chat viram variáveis. O valor fica criptografado no seu computador; chat, logs e modelo só veem o nome.</p>
       <ul class="cofre" id="cofre"></ul></div>
     <div class="card"><h3>Personagem do Diretor</h3><p>Qualquer .vrm do VRoid Studio. Fica salvo só neste navegador.</p>
-      <div class="linha-bt"><label class="bt">Escolher .vrm<input class="fVrm" type="file" accept=".vrm"></label><button class="bt" id="bEsq">Esquecer personagem</button></div><p class="nota" id="vrmInfo"></p></div>
+      <div class="linha-bt"><label class="bt">Escolher .vrm<input class="fVrm" type="file" accept=".vrm"></label><button class="bt" id="bEsq">Voltar ao padrão</button></div><p class="nota" id="vrmInfo"></p></div>
     <div class="card"><h3>Movimentos (mocap)</h3><p>Animações prontas deixam os personagens mais naturais. Aceita .glb, .fbx (Mixamo) e .vrma. Sugestão gratuita e livre (CC0): Universal Animation Library, da Quaternius, versão Standard em GLB. Fica salvo só neste navegador.</p>
       <div class="linha-bt"><label class="bt">Adicionar movimentos<input id="fMov" type="file" accept=".glb,.gltf,.fbx,.vrma" multiple></label><button class="bt" id="bMovEsq">Esquecer movimentos</button></div><p class="nota" id="movInfo">Sem movimentos carregados: usando a animação própria do app.</p></div>
     <div class="card"><h3>Desempenho</h3><p>O modo trading leve desliga os efeitos para não disputar a placa de vídeo com o MetaTrader.</p>
@@ -1565,7 +1565,7 @@ const idbOp=async(modo,f)=>{try{const db=await idb();return await new Promise(re
 async function corpoDe(k){const b=await idbOp('readonly',s=>s.get('ag-'+k));if(b)return {buf:b,pac:false};if(!window.Hidra.pacote||!window.Hidra.pacote(k))return null;
  try{const r=await fetch('personagem/'+k);if(r.ok)return {buf:await r.arrayBuffer(),pac:true};}catch(e){}ui('vrm-agente',{k,ok:false,pac:true});return null;}
 addEventListener('hidra:vrm-arquivo',async e=>{if(await vestir(e.detail.buf,true)){await idbOp('readwrite',s=>s.put(e.detail.buf,'ceo'));ui('corpo',{k:'ceo'});}});
-addEventListener('hidra:vrm-esquecer',async()=>{esquecer();await idbOp('readwrite',s=>s.delete('ceo'));ui('corpo',{k:'ceo'});});
+addEventListener('hidra:vrm-esquecer',async()=>{esquecer();await idbOp('readwrite',s=>s.delete('ceo'));ui('corpo',{k:'ceo'});await vestirPadrao();});
 /* personagem próprio de um agente: valida, guarda e, se o gráfico dele estiver aberto, já mostra */
 addEventListener('hidra:vrm-agente-arquivo',async e=>{const {k,buf}=e.detail;try{const p=await montarVRM(buf);p.k=k;retratoDe(p,k);await idbOp('readwrite',s=>s.put(buf,'ag-'+k));
   if(agDet===k){if(vis===agP)vis=null;descartar(agP);agP=p;trocarVisivel();}else descartar(p);ui('vrm-agente',{k,ok:true,nome:p.nome});}catch(x){ui('vrm-agente',{k,ok:false});}});
@@ -1854,13 +1854,13 @@ function quadro(agora){requestAnimationFrame(quadro);let dt=Math.max(0,Math.min(
  for(let i=0;i<NP;i++){pp[i*3+1]+=pv[i]*dt;pp[i*3]+=Math.sin(T*.3+i)*.002;if(pp[i*3+1]>5)pp[i*3+1]=0;}pg.attributes.position.needsUpdate=true;
  if(QUAL[Q].pos&&(modo()==='chat'||modo()==='espera'||modo()==='ficha'))comp.render();else R.render(S,C);}
 setQual(Q);camera(0,true);aviso.remove();requestAnimationFrame(quadro);
-/* carrega o personagem salvo; no teste local, usa o primeiro .vrm da pasta */
+/* o corpo do Diretor: o que você escolheu ou, sem escolha, o padrão (no teste local, o primeiro .vrm da pasta) */
 /* movimentos salvos neste navegador */
 (async()=>{const ks=(await idbOp('readonly',s=>s.getAllKeys())||[]).filter(k=>String(k).startsWith('mov:'));if(!ks.length){resumoMovs();return;}
  const lista=[];for(const k of ks){const buf=await idbOp('readonly',s=>s.get(k));if(buf)lista.push({buf,nome:String(k).slice(4)});}await carregarMovs(lista);resumoMovs();})();
-(async()=>{const salvo=await idbOp('readonly',s=>s.get('ceo'));if(salvo&&await vestir(salvo))return;
- try{const r=await fetch('vrm/lista.json');if(r.ok){const l=await r.json();if(Array.isArray(l)&&l.length){ui('vrm-status',{tem:false,carregando:true,msg:'Baixando personagem…'});const b=await fetch('vrm/'+encodeURIComponent(String(l[0])));if(b.ok&&await vestir(await b.arrayBuffer()))return;}}}catch(e){}
- ui('vrm-status',{tem:false});})();
+async function vestirPadrao(){try{const r=await fetch('vrm/lista.json');if(r.ok){const l=await r.json();if(Array.isArray(l)&&l.length){ui('vrm-status',{tem:false,carregando:true,msg:'Baixando personagem…'});const b=await fetch('vrm/'+encodeURIComponent(String(l[0])));if(b.ok&&await vestir(await b.arrayBuffer()))return;}}}catch(e){}
+ ui('vrm-status',{tem:false});}
+(async()=>{const salvo=await idbOp('readonly',s=>s.get('ceo'));if(!(salvo&&await vestir(salvo)))await vestirPadrao();})();
 </script>
 <script>setTimeout(()=>{const m=document.getElementById('palcoMsg');if(m)m.textContent='Não foi possível carregar o motor 3D. As telas funcionam mesmo assim.';},15000);</script>
 </body></html>

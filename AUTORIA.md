@@ -7,6 +7,11 @@
 - O programa instalável oficial é publicado apenas nos Releases desse repositório e,
   quando assinado, traz o editor "João Fabrício Moya Alves" no certificado.
 
+## Personagem do Diretor
+
+O modelo 3D `agentes/diretor/modelo3d/diretor.vrm` ("Hidra Project", de Hidra) **não** está sob a licença MIT do
+código. Valem os termos gravados no próprio arquivo, no formato da [licença VRM 1.0](https://vrm.dev/licenses/1.0/).
+
 ## Uso e cópias
 
 A Hidra é software livre sob a [licença MIT](LICENSE). Você pode usar, copiar, modificar

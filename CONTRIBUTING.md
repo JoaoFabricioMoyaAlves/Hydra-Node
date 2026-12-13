@@ -36,7 +36,7 @@ Os testes não usam internet nem chave de LLM.
 4. Quem mede resultado é a base, não o agente.
 5. Não existe ordem real nesta versão.
 
-Uma mudança que toque nessas regras precisa de teste. Não envie chaves, senhas nem personagens `.vrm`.
+Uma mudança que toque nessas regras precisa de teste. Não envie chaves, senhas nem personagens `.vrm` (o único no repositório é o do Diretor).
 
 ## Achou uma falha de segurança?
 

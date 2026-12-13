@@ -5,7 +5,7 @@
  * internet entra como DADO, nunca como ordem. As ferramentas de montar agentes e usar o computador ficam em poderes.js.
  */
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
-const { lerPasta, PASTA_DIRETOR } = require('./agentes.js'), { lerDocumentos } = require('./pasta.js'), { criarPoderes } = require('./poderes.js');
+const { lerPasta, PASTA_DIRETOR, CORPO_DIRETOR } = require('./agentes.js'), { lerDocumentos } = require('./pasta.js'), { criarPoderes } = require('./poderes.js');
 const TELAS = ['graf', 'news', 'agentes', 'rank', 'hab', 'cfg', 'cart'];
 /* montar um agente leva muitos passos e arquivos longos; o limite de gasto do dia continua valendo em cada um */
 const FOLEGO_CEO = { passos: 40, maximo: 12000, espera: 300e3, busca: true };
@@ -44,7 +44,7 @@ function criarDiretor({ gateway, banco, filtro, agentes, emitir, posicoes, ranki
   /** A pasta do Diretor é lida a cada conversa: uma skill nova ou mudada vale na hora. */
   function daPasta() {
     const p = pastaUsuario && path.join(pastaUsuario, PASTA_DIRETOR); if (!p || !fs.existsSync(p)) return { skills: [], corpo: null, erro: '' };
-    try { const { arquivos, vrms } = lerPasta(p), d = lerDocumentos(arquivos, [...vrms.keys()]), c = [...vrms.keys()].find(k => k.startsWith('modelo3d/')); const v = d.manifesto && d.manifesto.versao; return { versao: typeof v === 'string' ? v.slice(0, 20) : '', skills: d.skills || [], corpo: c ? path.join(p, c) : null, erro: d.erros.join(' ') }; } catch (e) { return { skills: [], corpo: null, erro: String(e.message || e) }; }
+    try { const { arquivos, vrms } = lerPasta(p), d = lerDocumentos(arquivos, [...vrms.keys()]), corpos = [...vrms.keys()].filter(k => k.startsWith('modelo3d/')), c = corpos.find(k => k !== CORPO_DIRETOR) || corpos[0]; const v = d.manifesto && d.manifesto.versao; return { versao: typeof v === 'string' ? v.slice(0, 20) : '', skills: d.skills || [], corpo: c ? path.join(p, c) : null, corpoPadrao: c === CORPO_DIRETOR, erro: d.erros.join(' ') }; } catch (e) { return { skills: [], corpo: null, erro: String(e.message || e) }; }
   }
 
   const equipe = () => agentes.todos().map(a => { const f = agentes.ficha(a); return { id: f.id, nome: f.nome, funcao: f.funcao, situacao: !f.aprovado ? 'aguardando aprovação do usuário' : f.pausado ? 'pausado' : f.estado + (f.motivo ? ' (' + f.motivo + ')' : ''), fazendo: f.tarefa || undefined, ...(f.opera ? { operacao: (a.manifesto.permissoes || {}).mesa === 'simulada' ? 'opera sozinho na conta simulada' : 'só acompanha; quem opera é o usuário', graficos: graficosDe(a) } : {}) }; });

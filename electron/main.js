@@ -143,11 +143,12 @@ async function servir(request) {
   if (caminho === 'vrm/lista.json') {
     let nomes = [];
     try { nomes = fs.readdirSync(pastaPersonagens()).filter((n) => n.toLowerCase().endsWith('.vrm')); } catch {}
-    if (nucleo && nucleo.corpoDoDiretor()) nomes.unshift('@diretor'); /* o que está em agentes/diretor/modelo3d vem antes */
+    /* vale o primeiro: um .vrm seu em agentes/diretor/modelo3d, depois a pasta de personagens, depois o que vem com a Hidra */
+    const c = nucleo && nucleo.corpoDoDiretor(); if (c && c.arquivo) nomes[c.padrao ? 'push' : 'unshift']('@diretor');
     return resposta(JSON.stringify(nomes), TIPOS['.json']);
   }
   if (caminho.startsWith('vrm/')) {
-    const arquivo = caminho === 'vrm/@diretor' ? nucleo && nucleo.corpoDoDiretor() : dentro(pastaPersonagens(), caminho.slice(4));
+    const arquivo = caminho === 'vrm/@diretor' ? nucleo && nucleo.corpoDoDiretor().arquivo : dentro(pastaPersonagens(), caminho.slice(4));
     if (!arquivo || !fs.existsSync(arquivo)) return resposta('', 'text/plain', 404);
     return resposta(fs.readFileSync(arquivo), TIPOS['.vrm']);
   }
