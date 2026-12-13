@@ -48,7 +48,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\serve.ps1 -Root app -P
 
 Abra http://localhost:8766. Para carregar um personagem automaticamente no teste, passe `-VrmDir <pasta com arquivos .vrm>`; ou escolha um `.vrm` pela própria interface (fica salvo só no navegador).
 
-Os arquivos `.vrm` não vão para este repositório. No programa, o personagem de um agente é o que você escolher na ficha dele; sem escolha, o que veio no pacote do agente; sem nenhum, um holograma.
+O único `.vrm` deste repositório é o corpo do Diretor (`agentes/diretor/modelo3d/diretor.vrm`), que tem [termos próprios](AUTORIA.md#personagem-do-diretor). No programa, o personagem de um agente é o que você escolher na ficha dele; sem escolha, o que veio no pacote do agente; sem nenhum, um holograma.
 
 ## Programa para Windows (instalador)
 
@@ -63,7 +63,7 @@ npm run build      # gera dist\Hidra-Setup-<versão>.exe
 
 Atualização automática: o programa instalado procura versões novas nos Releases do GitHub deste repositório. Para publicar uma versão, aumente `version` no `package.json` e rode `npm run release` com a variável `GH_TOKEN` definida.
 
-O primeiro `.vrm` da pasta aberta por **Ajuda > Abrir pasta de personagens** é usado no Diretor, se você não escolher outro. O dos agentes se escolhe na ficha de cada um.
+O primeiro `.vrm` da pasta aberta por **Ajuda > Abrir pasta de personagens** toma o lugar do personagem padrão do Diretor, se você não escolher outro na ficha dele. O dos agentes se escolhe na ficha de cada um.
 
 ## Autoria
 

@@ -491,7 +491,7 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
     },
     estado: () => ({ temChave: gateway.temChave(), modelo: banco.ajuste('modelo') || '', cofre: cofre.nomes().filter(n => n !== CHAVE), agentes: fichas(), problemas: agentes.problemas(), ceo: fichaCeo(), registros: banco.registros(100), mesa: recentes(200).flatMap(mensagensDe), posicoes: [...abertas].map(resumo), avisos, posicoesSemAtivo: semAtivo, marcas: [...marcas.values()], ranking: ranking(), graficos, pedidos: diretor.pedidos(), prontos: prontosLivres(), diagnostico: Object.fromEntries([...diag].map(([id, d]) => [id, d.lista])) }),
     conversa: c => banco.conversa(String(c), 40),
-    conversar: diretor.conversar, cancelar: diretor.cancelar, opinar: diretor.opinar, responder: diretor.responder, corpoDoDiretor: () => diretor.daPasta().corpo,
+    conversar: diretor.conversar, cancelar: diretor.cancelar, opinar: diretor.opinar, responder: diretor.responder, corpoDoDiretor: () => { const { corpo, corpoPadrao } = diretor.daPasta(); return { arquivo: corpo, padrao: !!corpoPadrao }; },
     async definirChave(v) {
       v = String(v || '').trim(); if (!/^[\x21-\x7e]{16,300}$/.test(v)) throw new Error('Isso não parece uma chave da OpenRouter.');
       const antes = cofre.usar(CHAVE); cofre.guardar(CHAVE, v);

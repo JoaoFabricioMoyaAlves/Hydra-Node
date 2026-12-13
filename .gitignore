@@ -4,6 +4,8 @@
 *.fbx
 *.glb
 vrm/
+# o corpo do Diretor, criado para a Hidra, é o único que vai junto
+!agentes/diretor/modelo3d/diretor.vrm
 
 # Segredos e configurações locais
 .env

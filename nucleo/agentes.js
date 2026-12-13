@@ -9,6 +9,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { conferirManifesto, fatos } = require('./manifesto.js'), { lerDocumentos } = require('./pasta.js');
 
+const CORPO_DIRETOR = 'modelo3d/diretor.vrm'; /* o que vem com a Hidra; outro .vrm na mesma pasta toma o lugar dele */
 const PASTA_DIRETOR = 'diretor'; /* mora junto dos outros, mas não é um plugin: quem o lê é o diretor.js */
 const MAX_ARQUIVOS = 2000, MAX_BYTES = 50 * 1024 * 1024, MAX_VRM = 60 * 1024 * 1024;
 
@@ -165,4 +166,4 @@ function criarAgentes({ pastas, ehOficial = () => false, banco, executores, aoPe
     encerrar() { lista.forEach(parar); },
   };
 }
-module.exports = { criarAgentes, PASTA_DIRETOR, lerPasta, montarAgente, ehGltf };
+module.exports = { criarAgentes, PASTA_DIRETOR, CORPO_DIRETOR, lerPasta, montarAgente, ehGltf };

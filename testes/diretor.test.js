@@ -126,3 +126,14 @@ test('gráfico: só com agente de operação; o Diretor procura o ativo e o entr
     assert.deepEqual(m.n.estado().graficos.map(g => [g.agente, g.tf]), [['vigia', '1D']]);
   } finally { m.fim(); }
 });
+
+test('corpo do Diretor: vem com a Hidra, chega a quem já usava, e um .vrm do usuário toma o lugar', async () => {
+  const m = montar({ opcoes: prontos }), { criarInstalador } = require('../nucleo/instalador.js'), d = path.join(m.pasta, 'diretor'), padrao = path.join(d, 'modelo3d', 'diretor.vrm'), origem = path.join(RAIZ, 'agentes/diretor/modelo3d/diretor.vrm');
+  const abrir = () => criarInstalador({ pastaUsuario: m.pasta, pastaProntos: prontos.pastaProntos, agentes: m.n.agentes, banco: m.n.banco }).preparar();
+  try {
+    await m.n.iniciar(); assert.deepEqual(m.n.corpoDoDiretor(), { arquivo: padrao, padrao: true }); assert.ok(fs.readFileSync(padrao).equals(fs.readFileSync(origem))); assert.equal(m.n.estado().ceo.erroPasta, '');
+    const antes = m.n.banco.ajuste('diretor:arquivos'); delete antes['modelo3d/diretor.vrm']; delete antes['modelo3d/modelo.json']; m.n.banco.ajuste('diretor:arquivos', antes); fs.rmSync(padrao); fs.rmSync(path.join(d, 'modelo3d/modelo.json')); abrir(); assert.ok(fs.existsSync(padrao), 'versão anterior ganha o corpo');
+    const meu = path.join(d, 'modelo3d', 'meu.vrm'); fs.copyFileSync(origem, meu); assert.deepEqual(m.n.corpoDoDiretor(), { arquivo: meu, padrao: false }); assert.equal(m.n.estado().ceo.erroPasta, '');
+    fs.rmSync(meu); fs.rmSync(padrao); abrir(); assert.ok(!fs.existsSync(padrao), 'apagado pelo usuário, não volta'); assert.equal(m.n.corpoDoDiretor().arquivo, null);
+  } finally { m.fim(); }
+});

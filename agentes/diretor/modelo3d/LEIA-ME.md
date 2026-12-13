@@ -1,3 +1,3 @@
 # O corpo do Diretor
 
-Coloque aqui um `.vrm` e ele vira o personagem do Diretor, na próxima vez que a Hidra abrir. Vale também o botão **Escolher .vrm** na ficha dele, que tem prioridade sobre este arquivo. Sem nenhum, aparece um holograma.
+`diretor.vrm` é o personagem que vem com a Hidra. Para trocar, use o botão **Trocar .vrm** na ficha dele, ou coloque outro `.vrm` nesta pasta: ele toma o lugar do padrão na próxima vez que a Hidra abrir. A escolha feita na ficha tem prioridade, e **Voltar ao padrão**, em Configurações, desfaz essa escolha.

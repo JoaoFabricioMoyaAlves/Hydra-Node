@@ -50,7 +50,9 @@ function criarInstalador({ pastaUsuario, pastaProntos, pastaModelos, agentes, ba
     const origem = path.join(pastaProntos, PASTA_DIRETOR), destino = path.join(pastaUsuario, PASTA_DIRETOR);
     if (fs.existsSync(origem)) {
       const hash = b => crypto.createHash('sha256').update(b).digest('hex'), antes = banco.ajuste('diretor:arquivos') || {}, agora = {}, nova = !fs.existsSync(destino);
-      for (const [nome, c] of lerPasta(origem).arquivos) {
+      const lido = lerPasta(origem);
+      for (const nome of [...lido.arquivos.keys(), ...lido.vrms.keys()]) {
+        const c = lido.arquivos.get(nome) || fs.readFileSync(path.join(origem, ...nome.split('/')));
         const f = path.join(destino, ...nome.split('/')), tem = fs.existsSync(f); agora[nome] = hash(c);
         if (tem ? antes[nome] !== agora[nome] && hash(fs.readFileSync(f)) === antes[nome] : nova || !antes[nome]) gravar(destino, [[nome, c]]);
       }
