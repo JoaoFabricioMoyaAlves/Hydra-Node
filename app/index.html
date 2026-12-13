@@ -1050,7 +1050,7 @@ const CARTS=[
   movimentos:[{t:Date.now()-54e5,tipo:'saida',detalhe:'venda',ativo:'SOL',qtd:7,preco:211.4,valor:1479.8,resultado:62.3},{t:Date.now()-18e7,tipo:'entrada',detalhe:'compra',ativo:'SOL',qtd:7,preco:202.5,valor:1417.5},{t:Date.now()-26e7,tipo:'entrada',detalhe:'depósito',ativo:'USDT',qtd:3782.5,preco:null,valor:3782.5}]}];
 let cartSel=null,cartVez=0;
 const dinh=(v,m,o)=>v==null?'—':HG.formatarValor(v,m,o),qtdTx=v=>v==null?'—':v.toLocaleString('pt-BR',{maximumFractionDigits:8});
-async function renderCart(){const v=++cartVez;let l=CARTS.map(c=>({nomeAgente:AG[c.agente].nome,cor:AG[c.agente].cor,faltam:[],ativo:true,semPreco:0,...c}));
+async function renderCart(){const v=++cartVez;let l=N?[]:CARTS.map(c=>({nomeAgente:AG[c.agente].nome,cor:AG[c.agente].cor,faltam:[],ativo:true,semPreco:0,...c}));
  if(N)try{l=await N.carteiras();}catch(e){$('#cartDet').replaceChildren(el('p','nota',e.message));return;}
  if(v!==cartVez||tela!=='cart')return;const foco=document.activeElement&&document.activeElement.dataset.cart;
  l.forEach(c=>{EX[c.agente]=EX[c.agente]||{nome:c.nomeAgente,cor:c.cor};});const c=l.find(x=>x.id===cartSel)||l[0];cartSel=c?c.id:null;
