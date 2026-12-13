@@ -96,7 +96,6 @@ const CHAMADAS = {
   procurarAgentes: () => nucleo.procurarAgentes(), abrirPastaAgentes: async (id) => { await shell.openPath(id === 'ceo' ? path.join(pastaAgentes(), 'diretor') : id == null ? pastaAgentes() : nucleo.agentes.pega(String(id)).pasta); return true; },
   aprovar: (id, imp) => nucleo.aprovar(String(id), String(imp)), revogar: (id) => nucleo.revogar(String(id)), pausar: (id, s) => nucleo.pausar(String(id), !!s), configurar: (id, d) => nucleo.configurar(String(id), d),
   candles: (p) => nucleo.candles(p || {}), mesa: (m) => nucleo.mesa(m),
-  procurarAtivos: (p) => nucleo.procurarAtivos(textos(p, 'texto', 'fonte')), adicionarGrafico: (p) => nucleo.adicionarGrafico(textos(p, 'fonte', 'simbolo', 'tf', 'agente')),
   mudarGrafico: (id, p) => nucleo.mudarGrafico(String(id), textos(p, 'agente')), removerGrafico: (id) => nucleo.removerGrafico(String(id)),
   instalarPronto: (id) => nucleo.instalarPronto(String(id)),
   responder: (id, r) => nucleo.responder(String(id), { sim: !!(r && r.sim === true), ...(r && typeof r.comentario === 'string' ? { comentario: r.comentario } : {}) }),

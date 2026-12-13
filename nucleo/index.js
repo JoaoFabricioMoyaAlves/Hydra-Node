@@ -93,12 +93,18 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
     return { itens: [...itens.values()].sort((a, b) => nota(a) - nota(b)).slice(0, 60) /* empate: vale a ordem da fonte, que conhece os próprios ativos */, erros };
   }
   const exigeTempo = (dono, tf) => { if (!Object.hasOwn(HG.TEMPOS, String(tf)) || !temposDe(dono.manifesto.fonte).includes(tf)) throw new Error(dono.manifesto.fonte.nome + ' não fornece o tempo ' + curto(tf, 10) + '.'); };
-  const exigeAgente = id => { if (!agentes.aprovado(id)) throw new Error('Escolha um agente aprovado.'); return id; };
-  /** A especificação vem sempre da fonte, nunca da tela. agente: quem aparece no gráfico (sem ele, o dono da fonte). */
+  /* um gráfico só existe ligado a um agente de operação que possa ler aquela fonte */
+  const exigeAgente = (id, fonte) => {
+    if (!agentes.aprovado(id)) throw new Error('Escolha um agente aprovado.');
+    const a = agentes.pega(id), m = a.manifesto; if (!agentes.opera(a)) throw new Error(m.nome + ' não é um agente de operação. Um gráfico precisa de um.');
+    if (!(m.permissoes || {}).mercado && !(m.fonte && m.fonte.id === fonte)) throw new Error(m.nome + ' não tem a permissão "mercado", para ler cotações de outra fonte.');
+    return id;
+  };
+  /** A especificação vem sempre da fonte, nunca da tela. agente: o de operação que cuida do gráfico (sem ele, o dono da fonte). */
   async function adicionarGrafico({ fonte, simbolo, tf, agente } = {}) {
     simbolo = curto(simbolo, 40); const dono = donoDaFonte(String(fonte)); if (!dono || !agentes.aprovado(dono.id)) throw new Error('A fonte deste ativo não está aprovada.');
     if (graficos.length >= MAX_GRAFICOS) throw new Error('Limite de ' + MAX_GRAFICOS + ' gráficos adicionados. Remova algum antes.');
-    exigeTempo(dono, tf); const quem = agente ? exigeAgente(String(agente)) : dono.id;
+    exigeTempo(dono, tf); const quem = exigeAgente(agente ? String(agente) : dono.id, dono.manifesto.fonte.id);
     const decl = (dono.manifesto.ativos || []).find(x => x.simbolo.trim() === simbolo);
     let espec = decl ? HG.definirAtivo(decl) : achados.get(chaveAtivo(dono.manifesto.fonte.id, simbolo));
     if (!espec && dono.manifesto.fonte.procura) espec = (await procurarNaFonte(dono, simbolo)).find(x => x.simbolo === simbolo);
@@ -111,7 +117,7 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
     const g = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), fonte: dono.manifesto.fonte.id, simbolo, tf, qtd, agente: quem, espec: { ...espec } };
     guardarGraficos([...graficos, g]); return g;
   }
-  function mudarGrafico(id, { agente } = {}) { if (!graficos.some(g => g.id === id)) throw new Error('Gráfico não encontrado.'); exigeAgente(String(agente)); guardarGraficos(graficos.map(g => (g.id === id ? { ...g, agente: String(agente) } : g))); return true; }
+  function mudarGrafico(id, { agente } = {}) { const x = graficos.find(g => g.id === id); if (!x) throw new Error('Gráfico não encontrado.'); exigeAgente(String(agente), x.fonte); guardarGraficos(graficos.map(g => (g.id === id ? { ...g, agente: String(agente) } : g))); return true; }
   function removerGrafico(id) { if (!graficos.some(g => g.id === id)) throw new Error('Gráfico não encontrado.'); guardarGraficos(graficos.filter(g => g.id !== id)); return true; }
 
   /** Sem "fonte", vale a do próprio agente; senão, a única aprovada que tem o símbolo. */
@@ -470,7 +476,7 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
     return l;
   }
 
-  const diretor = criarDiretor({ gateway, banco, filtro, agentes, emitir, posicoes, ranking, ferramentasDaBase, pastaUsuario, instalador, funcoes, rede, maquina: criarMaquina({ fechada: pastaDados, aberta: pastaUsuario }), diagnosticoDe: id => (diag.get(id) || { lista: [] }).lista, faltam: a => a.credenciais.filter(c => !cofre.tem(c.nome)).map(c => c.nome), mudou: () => mudouCofre() });
+  const diretor = criarDiretor({ procurarAtivos, adicionarGrafico, graficosDe: a => [...(a.manifesto.graficos || []), ...graficos.filter(g => g.agente === a.id)].map(g => g.simbolo + ' ' + g.tf), gateway, banco, filtro, agentes, emitir, posicoes, ranking, ferramentasDaBase, pastaUsuario, instalador, funcoes, rede, maquina: criarMaquina({ fechada: pastaDados, aberta: pastaUsuario }), diagnosticoDe: id => (diag.get(id) || { lista: [] }).lista, faltam: a => a.credenciais.filter(c => !cofre.tem(c.nome)).map(c => c.nome), mudou: () => mudouCofre() });
   let relogio = null, faxineiro = null, ponteiro = null;
   const faxina = () => { if (!fechado && banco.apagarAntigos()) setTimeout(faxina, 50).unref(); };
 

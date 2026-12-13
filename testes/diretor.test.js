@@ -18,7 +18,7 @@ test('começo: só o Diretor, com pasta e skills; os prontos ficam no catálogo'
   const m = montar({ opcoes: prontos });
   try {
     await m.n.iniciar(); const e = m.n.estado(); assert.deepEqual(e.agentes, []); assert.deepEqual(e.problemas, []); assert.deepEqual(fs.readdirSync(m.pasta), ['diretor']);
-    assert.equal(e.prontos.length, 7); assert.equal(e.ceo.skills.length, 4); assert.equal(e.ceo.erroPasta, ''); assert.equal(e.ceo.versao, require('../agentes/diretor/hidra.json').versao); assert.ok(!JSON.stringify(e.prontos).includes('arquivos'));
+    assert.equal(e.prontos.length, 7); assert.equal(e.ceo.skills.length, 5); assert.equal(e.ceo.erroPasta, ''); assert.equal(e.ceo.versao, require('../agentes/diretor/hidra.json').versao); assert.ok(!JSON.stringify(e.prontos).includes('arquivos'));
     await m.n.instalarPronto('cripto'); const f = m.n.estado(); assert.deepEqual([f.agentes[0].pasta, f.agentes[0].oficial, f.agentes[0].aprovado, f.prontos.length], ['neon', true, false, 6]); await assert.rejects(m.n.instalarPronto('cripto'));
     fs.appendFileSync(path.join(m.pasta, 'neon', 'agente.js'), '\n// meu'); await m.n.procurarAgentes(); assert.equal(m.n.estado().agentes[0].oficial, false);
   } finally { m.fim(); }
@@ -111,4 +111,18 @@ test('página: vira texto com os links, e endereço interno é recusado', async 
   assert.equal(textoDaPagina('<script>x()</script><h1>API</h1><p>Veja <a href="https://a.com/doc">a doc</a> &amp; mais</p>'), 'API\nVeja a doc (https://a.com/doc) & mais');
   const m = await comChave({ roteiro: [{ chamada: ['abrir_pagina', { url: 'https://interno.exemplo/' }] }, { chamada: ['abrir_pagina', { url: 'http://exemplo.com/' }] }, { texto: 'a' }], rede: async () => new Response('segredo'), opcoes: { resolver: async () => [{ address: '192.168.0.1' }] } });
   try { m.n.conversar('ceo', 'abra'); await fimDaConversa(m); assert.match(resposta(m, 1).erro, /interno/); assert.match(resposta(m, 2).erro, /https/); } finally { m.fim(); }
+});
+
+test('gráfico: só com agente de operação; o Diretor procura o ativo e o entrega a um da equipe', async () => {
+  const roteiro = [{ chamada: ['procurar_ativo', { texto: 'bitcoin' }] }, { chamada: ['adicionar_grafico', { agente: 'leitor', fonte: 'minha', simbolo: 'BTCUSDT', tf: '1h' }] }, { chamada: ['adicionar_grafico', { agente: 'vigia', fonte: 'minha', simbolo: 'BTCUSDT', tf: '1D' }] }, { texto: 'Pronto.' }];
+  const m = await comChave({ roteiro, rede: async () => KLINES() }), G = { ...GRAFICO, tempos: { '1h': '1h', '1D': '1d' } };
+  try {
+    await m.n.montarAgente({ nome: 'Vigia', arquivos: arq({ 'hidra.json': HIDRA, 'skills/a.md': '# A\nb', 'grafico/conexao.json': G }) }); await m.n.montarAgente({ nome: 'Leitor', arquivos: arq({ 'hidra.json': { ...HIDRA, categoria: 'pesquisa' }, 'skills/a.md': '# A\nb' }) });
+    await m.n.montarAgente({ nome: 'Espia', arquivos: arq({ 'hidra.json': { ...HIDRA, categoria: 'operacao' }, 'skills/a.md': '# A\nb' }) });
+    for (const id of ['vigia', 'leitor', 'espia']) await m.aprovar(id); await assert.rejects(m.n.adicionarGrafico({ agente: 'espia', fonte: 'minha', simbolo: 'BTCUSDT', tf: '1h' }), /permissão "mercado"/);
+    assert.deepEqual(m.n.estado().agentes.map(a => [a.id, a.opera]).sort(), [['espia', true], ['leitor', false], ['vigia', true]]);
+    m.n.conversar('ceo', 'Quero operar Bitcoin'); await fimDaConversa(m); const sistema = JSON.parse(m.pedidos.find(x => x.corpo).corpo).messages[0].content; assert.match(sistema, /só aparece ligado a um agente de operação/); assert.match(sistema, /"graficos":\["BTCUSDT 1h"\]/);
+    assert.deepEqual(resposta(m, 1).ativos.map(x => [x.fonte, x.simbolo, x.tempos]), [['minha', 'BTCUSDT', ['1h', '5h', '1D']]]); assert.match(JSON.stringify(resposta(m, 2)), /não é um agente de operação/); assert.equal(resposta(m, 3).naTela, 'BTCUSDT 1D');
+    assert.deepEqual(m.n.estado().graficos.map(g => [g.agente, g.tf]), [['vigia', '1D']]);
+  } finally { m.fim(); }
 });

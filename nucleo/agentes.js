@@ -93,6 +93,8 @@ function criarAgentes({ pastas, ehOficial = () => false, banco, executores, aoPe
   const pega = id => { const a = lista.get(id); if (!a) throw new Error('Agente "' + id + '" não encontrado.'); return a; };
   const decisao = id => banco.agente(id) || {};
   const aprovado = a => !!a.impressao && decisao(a.id).impressao === a.impressao;
+  /* agente de operação: só ele tem gráfico na tela */
+  const opera = a => a.manifesto.categoria === 'operacao' || (a.manifesto.permissoes || {}).mesa === 'simulada';
   const limite = id => { const d = decisao(id); if (d.limite != null) return d.limite; const a = lista.get(id); return a ? Number(a.manifesto.limiteDiario) || 0.5 : 2; };
 
   function desligar(a) { const p = a.proc; a.proc = null; clearTimeout(a.relogio); a.estado = 'parado'; if (p) { try { p.parar(); } catch {} } }
@@ -155,8 +157,9 @@ function criarAgentes({ pastas, ehOficial = () => false, banco, executores, aoPe
       if (crypto.createHash('sha256').update(b).digest('hex') !== v.hash) throw new Error('O personagem mudou depois da aprovação.');
       return b;
     },
+    opera,
     ficha: a => { const d = decisao(a.id), m = a.manifesto, ok = aprovado(a); return {
-      id: a.id, nome: m.nome, versao: m.versao, autor: m.autor, oficial: a.oficial, pasta: path.basename(a.pasta), descricao: m.descricao, funcao: m.funcao || m.descricao.slice(0, 60), categoria: m.categoria, cor: m.cor || '#8fd3ff', impressao: a.impressao,
+      id: a.id, nome: m.nome, versao: m.versao, autor: m.autor, oficial: a.oficial, pasta: path.basename(a.pasta), descricao: m.descricao, funcao: m.funcao || m.descricao.slice(0, 60), categoria: m.categoria, opera: opera(a), cor: m.cor || '#8fd3ff', impressao: a.impressao,
       aprovado: ok, conferindo: !!a.selando, mudou: !!d.impressao && !ok && !a.selando, pausado: !!d.pausado, estado: a.estado, motivo: a.motivo, tarefa: a.tarefa || '', fatos: fatos(m, a.conexoes), funcoes: a.funcoes, skills: a.skills.map(s => s.titulo), credenciais: a.credenciais, limite: limite(a.id), gasto: banco.gastoHoje(a.id), modelo: d.modelo || '',
       graficos: m.graficos || [], ativos: m.ativos || [], fonte: m.fonte || null, habitat: m.habitat || null, personagem: m.personagem || null, isolado: m.execucao.tipo !== 'programa' }; },
     encerrar() { lista.forEach(parar); },

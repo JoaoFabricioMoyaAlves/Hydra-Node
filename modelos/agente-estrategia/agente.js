@@ -1,7 +1,7 @@
 'use strict';
 /*
  * Modelo de agente que opera: cruzamento de duas médias, com stop e alvo pelo ATR (a oscilação média dos candles).
- * Para usar: aprove o agente, vá em Gráficos > Adicionar ativo e escolha este agente. Guia: docs/criar-agente.md
+ * Para usar: aprove o agente e, em Gráficos > Adicionar gráfico, peça ao Diretor um gráfico para ele. Guia: docs/criar-agente.md
  */
 const CURTA = 9, LONGA = 21, STOP = 2, ALVO = 3; /* períodos das médias; distância do stop e do alvo, em ATRs */
 
@@ -45,7 +45,7 @@ hidra.aoMudarPosicao(async ({ tipo, origem, posicao }) => {
 hidra.aoIniciar(() => {
   hidra.aCada(60000, async () => {
     const gs = await hidra.graficos(), hoje = new Date().toDateString();
-    if (!gs.length) return hidra.estado('esperando um gráfico: Gráficos > Adicionar ativo');
+    if (!gs.length) return hidra.estado('esperando um gráfico: Gráficos > Adicionar gráfico');
     for (const g of gs) {
       await hidra.estado('acompanhando ' + g.simbolo + ' ' + g.tf);
       await cuidar(g);

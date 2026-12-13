@@ -5,8 +5,5 @@
   "busca": "codigo",
   "ativos": [
     { "simbolo": "USDBRL", "nome": "Dólar comercial (venda)", "tick": 0.0001, "valorTick": 0.0001, "moeda": "BRL", "unidade": "dólares", "passoQtd": 1 }
-  ],
-  "graficos": [
-    { "simbolo": "USDBRL", "tf": "1D", "qtd": 1000 }
   ]
 }
