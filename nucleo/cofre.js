@@ -1,3 +1,4 @@
+/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * Cofre local. Cada valor é cifrado com AES-256-GCM; a chave-mestra é aleatória e só é gravada depois de

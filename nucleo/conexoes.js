@@ -1,3 +1,4 @@
+/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * conexao.json: o documento que diz à base como ler um gráfico, uma carteira ou notícias, sem código. Aqui ficam a

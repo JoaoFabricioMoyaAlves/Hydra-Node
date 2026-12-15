@@ -1,3 +1,4 @@
+/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /* Ponte entre um agente no sandbox e a base. Só dois verbos: pedir algo à base e receber um pedido dela. */
 const { contextBridge, ipcRenderer } = require('electron');

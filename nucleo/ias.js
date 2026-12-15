@@ -1,3 +1,4 @@
+/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * As outras inteligências, além da OpenRouter: modelos que rodam neste computador (Ollama, LM Studio e parecidos) e

@@ -322,6 +322,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 .tema i{display:flex;height:24px;border-radius:7px;overflow:hidden;background:#000;padding:4px;gap:4px}.tema i span{border-radius:4px}.tema i span:first-child{flex:3}.tema i span:last-child{flex:2}
 .tema:hover{border-color:rgba(255,255,255,.3)}.tema[aria-checked=true]{border-color:var(--hid);box-shadow:inset 0 0 0 1px var(--hid)}
 .fundos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.fundo{padding:6px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:var(--pan2);font-size:13px;font-weight:700;text-align:left}
+.autoria{grid-column:1/-1;margin:6px 0 0;text-align:center;font-size:12px;color:var(--mut,#8a9a94)}
 .fundo-modos{display:flex;gap:8px;margin-top:10px}.fundo-modos[hidden]{display:none}.fundo-modos .bt{flex:1}.fundo-modos [aria-checked=true]{border-color:var(--hid);color:var(--hid);box-shadow:inset 0 0 0 1px var(--hid)}
 .fundo img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:9px;margin-bottom:8px;background:#000}.fundo span{padding:0 4px 4px;display:block}.fundo:hover{border-color:rgba(255,255,255,.3)}.fundo[aria-checked=true]{border-color:var(--hid);box-shadow:inset 0 0 0 1px var(--hid)}
 .tema-pers{display:flex;gap:18px;flex-wrap:wrap}
@@ -436,6 +437,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
       <label class="toggle"><input type="checkbox" id="tLeve">Modo trading leve</label>
       <label class="campo">Modo espera do chat depois de<select class="sel" id="selEsp"><option value="10">10 segundos (para testar)</option><option value="60">1 minuto</option><option value="300">5 minutos</option><option value="0">Nunca</option></select></label></div>
     <div class="card"><h3>Limite de gasto por agente</h3><p>Ao chegar no limite do dia o agente pausa sozinho e o Diretor avisa.</p><div id="limites"></div></div>
+    <p class="autoria">© 2026 João Fabrício Moya Alves · <span>Software livre sob a licença MIT</span></p>
   </div>
 </section>
 </main>

@@ -1,3 +1,4 @@
+/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 /* Deutsch: texto em português -> tradução. {} marca a parte variável ({1}, {2} quando a ordem muda). */
 (function (textos) {
   if (typeof module !== 'undefined' && module.exports) module.exports = textos;
@@ -1068,5 +1069,6 @@
  "O lugar onde o Diretor e os agentes aparecem. Muda também o mundo dos habitats.": "Der Ort, an dem der Direktor und die Agenten erscheinen. Ändert auch die Habitat-Welt.",
  "Claro": "Hell",
  "Escuro": "Dunkel",
- "Modo do cenário": "Modus der Szene"
+ "Modo do cenário": "Modus der Szene",
+ "Software livre sob a licença MIT": "Freie Software unter der MIT-Lizenz"
 });

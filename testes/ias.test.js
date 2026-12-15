@@ -1,3 +1,4 @@
+/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /* As outras inteligências: servidores locais de mentira e programas de mentira (um script que imita a saída do Claude Code e do Codex). */
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path');

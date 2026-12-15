@@ -1,3 +1,4 @@
+/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /* Stops no candle da entrada, texto da LLM aos pedaços, selo de mesmo autor, ativos procurados e avisos de posição. */
 const test = require('node:test'), assert = require('node:assert');
