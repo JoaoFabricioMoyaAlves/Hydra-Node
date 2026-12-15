@@ -110,6 +110,8 @@ const CHAMADAS = {
     return r.canceled || !r.filePaths[0] ? null : nucleo.instalarZip(r.filePaths[0]);
   },
   removerAgente: (id) => nucleo.removerAgente(String(id)),
+  atualizacao: () => infoAtualizacao(), procurarAtualizacao: () => { procurarAtualizacoes(principal); return infoAtualizacao(); }, reiniciarParaAtualizar: () => reiniciarParaAtualizar(),
+  definirAtualizacao: (ligada) => { gravarPrefs({ atualizarSozinho: ligada === true }); mudarAtualizacao({}); if (ligada === true) procurarAtualizacoes(principal); return infoAtualizacao(); },
   carteiras: () => nucleo.carteiras(), atualizarFuncoes: async (id) => { await nucleo.atualizarFuncoes(String(id)); return true; },
 };
 /* só a página principal do programa pode chamar o núcleo */
@@ -232,32 +234,59 @@ function montarMenu(janela) {
   Menu.setApplicationMenu(Menu.buildFromTemplate(modelo));
 }
 
-function procurarAtualizacoes(janela, avisarSeNada = false) {
+/* ---------- Atualizações ----------
+   Com a atualização automática ligada (o padrão), o programa procura uma versão nova ao abrir e a cada 6 horas,
+   baixa sem atrapalhar e instala sozinho quando você fecha. A escolha fica em preferencias.json, na pasta de dados. */
+const arqPrefs = () => path.join(app.getPath('userData'), 'preferencias.json');
+function lerPrefs() { try { return { atualizarSozinho: true, ...JSON.parse(fs.readFileSync(arqPrefs(), 'utf8')) }; } catch { return { atualizarSozinho: true }; } }
+function gravarPrefs(muda) { fs.writeFileSync(arqPrefs(), JSON.stringify({ ...lerPrefs(), ...muda }, null, 1)); }
+const ATUALIZA = { estado: 'parado', nova: null, progresso: 0 };
+let atualizador = null, pedidoMenu = false;
+const infoAtualizacao = () => ({ versao: app.getVersion(), instalado: app.isPackaged, ligada: lerPrefs().atualizarSozinho, ...ATUALIZA });
+function mudarAtualizacao(muda) {
+  Object.assign(ATUALIZA, muda);
+  if (principal && !principal.isDestroyed()) principal.webContents.send('hidra:evento', { canal: 'atualizacao', atualizacao: infoAtualizacao() });
+}
+function procurarAtualizacoes(janela, menu = false) {
   if (!app.isPackaged) {
-    if (avisarSeNada) dialog.showMessageBox(janela, { message: T('Atualizações só funcionam no programa instalado.') });
+    if (menu) dialog.showMessageBox(janela, { message: T('Atualizações só funcionam no programa instalado.') });
     return;
   }
-  const { autoUpdater } = require('electron-updater');
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.removeAllListeners();
-  autoUpdater.on('update-downloaded', (ev) => {
-    dialog.showMessageBox(janela, {
-      type: 'info',
-      title: T('Atualização pronta'),
-      message: T(`O Hydra Node ${ev.version} foi baixada.`),
-      detail: T('Ela será instalada quando você fechar o programa. Quer reiniciar agora?'),
-      buttons: [T('Reiniciar agora'), T('Depois')],
-    }).then(({ response }) => { if (response === 0) autoUpdater.quitAndInstall(); });
-  });
-  autoUpdater.on('update-not-available', () => {
-    if (avisarSeNada) dialog.showMessageBox(janela, { message: T('Você já está na versão mais recente do Hydra Node.') });
-  });
-  autoUpdater.on('error', (erro) => {
-    if (avisarSeNada) dialog.showMessageBox(janela, { type: 'warning', message: T('Não foi possível procurar atualizações agora.'), detail: String(erro && erro.message || erro) });
-  });
-  autoUpdater.checkForUpdates().catch(() => {});
+  if (menu) pedidoMenu = true;
+  if (ATUALIZA.estado === 'procurando' || ATUALIZA.estado === 'baixando') return;
+  if (ATUALIZA.estado === 'pronta') { if (menu) avisarPronta(janela); return; }
+  if (!atualizador) {
+    atualizador = require('electron-updater').autoUpdater;
+    atualizador.autoDownload = true;
+    atualizador.autoInstallOnAppQuit = true; /* baixada, ela entra sozinha quando o programa fecha */
+    atualizador.on('checking-for-update', () => mudarAtualizacao({ estado: 'procurando' }));
+    atualizador.on('update-available', (i) => mudarAtualizacao({ estado: 'baixando', nova: i.version, progresso: 0 }));
+    atualizador.on('download-progress', (p) => mudarAtualizacao({ progresso: Math.round(p.percent || 0) }));
+    atualizador.on('update-not-available', () => {
+      mudarAtualizacao({ estado: 'em-dia' });
+      if (pedidoMenu) { pedidoMenu = false; dialog.showMessageBox(principal, { message: T('Você já está na versão mais recente do Hydra Node.') }); }
+    });
+    atualizador.on('update-downloaded', (i) => {
+      mudarAtualizacao({ estado: 'pronta', nova: i.version, progresso: 100 });
+      if (pedidoMenu) { pedidoMenu = false; avisarPronta(principal); }
+    });
+    atualizador.on('error', (erro) => {
+      mudarAtualizacao({ estado: 'erro' });
+      if (pedidoMenu) { pedidoMenu = false; dialog.showMessageBox(principal, { type: 'warning', message: T('Não foi possível procurar atualizações agora.'), detail: String(erro && erro.message || erro) }); }
+    });
+  }
+  atualizador.checkForUpdates().catch(() => {});
 }
+function avisarPronta(janela) {
+  dialog.showMessageBox(janela, {
+    type: 'info',
+    title: T('Atualização pronta'),
+    message: T(`O Hydra Node ${ATUALIZA.nova} foi baixado.`),
+    detail: T('Ele será instalado quando você fechar o programa. Quer reiniciar agora?'),
+    buttons: [T('Reiniciar agora'), T('Depois')],
+  }).then(({ response }) => { if (response === 0) reiniciarParaAtualizar(); });
+}
+function reiniciarParaAtualizar() { if (ATUALIZA.estado === 'pronta' && atualizador) atualizador.quitAndInstall(true, true); return true; }
 
 function criarJanela() {
   const janela = new BrowserWindow({
@@ -301,7 +330,8 @@ if (!app.requestSingleInstanceLock()) {
     try { ligarNucleo(); } catch (e) { dialog.showErrorBox('O Hydra Node não conseguiu abrir', 'Não consegui abrir os dados em ' + app.getPath('userData') + '.\n\n' + e.message); app.exit(1); return; }
     idioma.usar(nucleo.idioma());
     principal = criarJanela();
-    setTimeout(() => procurarAtualizacoes(principal), 5000);
+    const sozinho = () => { if (lerPrefs().atualizarSozinho) procurarAtualizacoes(principal); };
+    setTimeout(sozinho, 5000); setInterval(sozinho, 6 * 60 * 60 * 1000);
   });
   app.on('window-all-closed', () => app.quit());
   app.on('will-quit', () => { if (nucleo) { nucleo.encerrar(); nucleo = null; } });
