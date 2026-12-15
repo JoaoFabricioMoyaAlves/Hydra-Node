@@ -8,10 +8,10 @@
     "url": "https://github.com/JoaoFabricioMoyaAlves"
   },
   "license": "MIT",
-  "homepage": "https://github.com/JoaoFabricioMoyaAlves/hydra-node",
+  "homepage": "https://github.com/JoaoFabricioMoyaAlves/Hydra-Node",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JoaoFabricioMoyaAlves/hydra-node.git"
+    "url": "https://github.com/JoaoFabricioMoyaAlves/Hydra-Node.git"
   },
   "main": "electron/main.js",
   "scripts": {
@@ -95,7 +95,7 @@
       {
         "provider": "github",
         "owner": "JoaoFabricioMoyaAlves",
-        "repo": "hydra-node",
+        "repo": "Hydra-Node",
         "releaseType": "release"
       }
     ]

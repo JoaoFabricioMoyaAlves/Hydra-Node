@@ -3,7 +3,7 @@
 **Hydra Node** foi criado por **João Fabrício Moya Alves**, em **Pacaembu, SP, Brasil**, em **2026**.
 
 - Primeiro commit público: 10/12/2026, no repositório
-  [JoaoFabricioMoyaAlves/hydra-node](https://github.com/JoaoFabricioMoyaAlves/hydra-node).
+  [JoaoFabricioMoyaAlves/Hydra-Node](https://github.com/JoaoFabricioMoyaAlves/Hydra-Node).
 - O programa instalável oficial é publicado apenas nos Releases desse repositório e,
   quando assinado, traz o editor "João Fabrício Moya Alves" no certificado.
 

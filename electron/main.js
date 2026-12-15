@@ -19,7 +19,7 @@ const AUTORIA = Object.freeze({
   autor: 'João Fabrício Moya Alves',
   local: 'Pacaembu, SP, Brasil',
   criado: '2026',
-  repositorio: 'https://github.com/JoaoFabricioMoyaAlves/hydra-node',
+  repositorio: 'https://github.com/JoaoFabricioMoyaAlves/Hydra-Node',
 });
 
 const RAIZ = path.join(__dirname, '..');
