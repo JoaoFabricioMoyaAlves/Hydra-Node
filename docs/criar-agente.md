@@ -1,4 +1,4 @@
-# Criar um agente para a Hidra
+# Criar um agente para o Hydra Node
 
 Um agente é uma pasta. Documentos em um padrão simples dizem de onde vêm o gráfico, a carteira e as notícias dele, e código é opcional. A base cuida do resto: chave da LLM, internet, cofre, mesa simulada, medição e telas.
 
@@ -19,8 +19,8 @@ agentes/
 ```
 
 - **Diretor**: `agentes/diretor/skills/*.md` é o que ele sabe fazer. Mude ou acrescente um `.md` e ele vale na próxima mensagem. As regras de segurança ficam no código e não dependem desses arquivos.
-- **Agentes prontos**: Arauto, Neon, Magma e os outros vêm com a Hidra, mas só entram na pasta quando você clica em **Instalar**.
-- Quando a Hidra é atualizada, ela troca só os arquivos dela em que você não mexeu.
+- **Agentes prontos**: Arauto, Neon, Magma e os outros vêm com o Hydra Node, mas só entram na pasta quando você clica em **Instalar**.
+- Quando o Hydra Node é atualizado, ele troca só os arquivos dele em que você não mexeu.
 
 ## À mão, do zero ao ranking
 
@@ -41,7 +41,7 @@ Os exemplos, que o Diretor também consulta, ficam em [`modelos/`](../modelos):
 | [`fonte-js`](../modelos/fonte-js) | fornecer cotações e procurar ativos |
 | [`agente-python`](../modelos/agente-python) | o protocolo do tipo `programa` |
 
-A aprovação vale para o conteúdo exato da pasta. Se qualquer arquivo mudar, o agente para e a Hidra pede aprovação de novo. Enquanto você programa, isso acontece a cada alteração.
+A aprovação vale para o conteúdo exato da pasta. Se qualquer arquivo mudar, o agente para e o Hydra Node pede aprovação de novo. Enquanto você programa, isso acontece a cada alteração.
 
 ## A pasta do agente
 
@@ -114,7 +114,7 @@ Se os documentos bastarem, **não escreva código**: deixe `execucao` fora do `h
 }
 ```
 
-- `tempos` liga cada tempo da Hidra ao nome dele na API. Os tempos que a API não tem a base monta juntando velas menores, quando dá: `5h` sai de `1h`, por exemplo.
+- `tempos` liga cada tempo do Hydra Node ao nome dele na API. Os tempos que a API não tem a base monta juntando velas menores, quando dá: `5h` sai de `1h`, por exemplo.
 - `campos` precisa de `t` e `c`. Se a API só dá o fechamento, cada candle abre no fechamento do anterior.
 - Parâmetros da `url`: `{simbolo}`, `{tf}`, `{n}`, `{de}` e `{ate}`. `maximo` é o teto de candles por pedido. `folga` (1 a 10) alarga o período de `{de}` para cobrir feriados e fins de semana.
 - `codigos` troca o símbolo pelo nome dele na API: `{"USDBRL": 1}`.
@@ -205,9 +205,9 @@ Um `.vrm` e o `modelo.json`:
 
 ### habitat/
 
-A construção do agente no mundo 3D. Sem esta pasta ele usa a padrão. O `habitat.json` é só texto: quem desenha é a Hidra, então código aqui não roda. Há três jeitos, e o segundo e o terceiro se misturam.
+A construção do agente no mundo 3D. Sem esta pasta ele usa a padrão. O `habitat.json` é só texto: quem desenha é o Hydra Node, então código aqui não roda. Há três jeitos, e o segundo e o terceiro se misturam.
 
-**Um modelo pronto.** Ponha um `.glb` (ou `.gltf`, com o `.bin` e as texturas ao lado) na pasta. A Hidra centraliza e ajusta o tamanho:
+**Um modelo pronto.** Ponha um `.glb` (ou `.gltf`, com o `.bin` e as texturas ao lado) na pasta. O Hydra Node centraliza e ajusta o tamanho:
 
 ```json
 { "nome": "Taverna", "arquivo": "taverna.glb", "autor": "Quem modelou", "licenca": "CC0 1.0", "link": "https://exemplo.com/modelo" }
@@ -246,8 +246,8 @@ A construção do agente no mundo 3D. Sem esta pasta ele usa a padrão. O `habit
 - Até 150 peças e 20 MB. Modelos com compressão Draco, Meshopt ou KTX2 não abrem. Animações do arquivo tocam sozinhas; luzes e câmeras dele são ignoradas.
 - `autor` e `licenca` são obrigatórios quando há um modelo, e aparecem na aprovação e na ficha. Só inclua o que você tem direito de distribuir.
 - Mudar a construção pede aprovação de novo, e ela é refeita na hora, com o mundo aberto.
-- O Diretor também aceita: `agentes/diretor/habitat/`. A mudança dele vale sem aprovação, depois de **Procurar de novo** na tela Agentes ou de reabrir a Hidra.
-- No mundo, um clique num habitat e **Alterar** abre todas as construções: as das pastas dos agentes aprovados, as que vêm com a Hidra e os desenhos dela. A troca é só aparência: fica nas preferências do usuário, não muda a pasta e não pede aprovação.
+- O Diretor também aceita: `agentes/diretor/habitat/`. A mudança dele vale sem aprovação, depois de **Procurar de novo** na tela Agentes ou de reabrir o Hydra Node.
+- No mundo, um clique num habitat e **Alterar** abre todas as construções: as das pastas dos agentes aprovados, as que vêm com o Hydra Node e os desenhos dela. A troca é só aparência: fica nas preferências do usuário, não muda a pasta e não pede aprovação.
 - Há uma casa com torre feita só de formas em [`modelos/agente-completo`](../modelos/agente-completo/habitat/habitat.json).
 
 ## Com ou sem código
@@ -448,7 +448,7 @@ O processo não recebe as variáveis de ambiente do usuário, só as básicas do
 
 Compacte a pasta num `.zip`, com o `hidra.json` na raiz ou dentro de uma única pasta. Quem for usar clica em **Agentes > Instalar .zip**. O agente chega parado e só roda depois da aprovação.
 
-A Hidra recusa o `.zip` com caminhos para fora da pasta, atalhos, nomes reservados do Windows, nomes repetidos, senha, conteúdo grande demais ou um `id` que já existe. Para atualizar, remova a versão antiga antes; **Remover agente** manda a pasta para a Lixeira e guarda o histórico de operações e registros.
+O Hydra Node recusa o `.zip` com caminhos para fora da pasta, atalhos, nomes reservados do Windows, nomes repetidos, senha, conteúdo grande demais ou um `id` que já existe. Para atualizar, remova a versão antiga antes; **Remover agente** manda a pasta para a Lixeira e guarda o histórico de operações e registros.
 
 ## Antes de publicar
 

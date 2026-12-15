@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 /* O que os cenários de app/fundos/ têm em comum: sorteio fixo, ruído, texturas desenhadas na hora e o corte do que tapa a vista. */
 import * as THREE from 'three';
 

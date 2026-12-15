@@ -1,6 +1,6 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 /*
- * Hidra · indicadores técnicos (SDK 1.2)
+ * Hydra Node · indicadores técnicos (SDK 1.2)
  * ---------------------------------------------------------------------------
  * Cálculo e desenho dos indicadores do menu π do gráfico. Não depende do app:
  * recebe candles ({t,o,h,l,c,v}) e devolve séries alinhadas aos candles.

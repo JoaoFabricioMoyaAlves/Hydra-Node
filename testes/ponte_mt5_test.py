@@ -1,4 +1,4 @@
-# Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md).
+# Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md).
 """Ponte MT5 contra um MetaTrader5 de mentira. Só biblioteca padrão: python -m unittest testes/ponte_mt5_test.py"""
 import importlib.util
 import io

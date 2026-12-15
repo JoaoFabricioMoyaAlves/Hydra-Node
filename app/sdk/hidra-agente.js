@@ -1,6 +1,6 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 /*
- * Hidra · SDK do agente em JavaScript (contrato 1). A base carrega este arquivo antes do agente, dentro do
+ * Hydra Node · SDK do agente em JavaScript (contrato 1). A base carrega este arquivo antes do agente, dentro do
  * sandbox, e ele cria o objeto global "hidra". O agente não tem arquivos nem internet: tudo passa pela base.
  * Guia: docs/criar-agente.md
  */

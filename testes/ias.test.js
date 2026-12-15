@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /* As outras inteligências: servidores locais de mentira e programas de mentira (um script que imita a saída do Claude Code e do Codex). */
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path');
@@ -63,7 +63,7 @@ test('Ollama: liga sem chave, vira o padrão, usa as ferramentas da base e pede 
     m.n.desligarIa('ollama'); assert.equal(m.n.estado().temIa, false); assert.equal(m.n.estado().modelo, '');
   } finally { m.fim(); }
 });
-test('modelo local sem ferramentas próprias usa as da Hidra por texto, e o segredo não chega nele', async () => {
+test('modelo local sem ferramentas próprias usa as do Hydra Node por texto, e o segredo não chega nele', async () => {
   const o = ollama([{ content: 'Vou olhar.\n<usar>{"nome":"listar_agentes","args":{}}</usar>' }, { content: 'Pronto.' }], ['completion']), m = montar({ rede: o.rede });
   try {
     m.n.guardarSegredo('CORRETORA_SENHA', 'valor-secreto-123'); await m.n.ligarIa('ollama', ''); m.n.conversar('ceo', 'a senha é valor-secreto-123');
@@ -71,7 +71,7 @@ test('modelo local sem ferramentas próprias usa as da Hidra por texto, e o segr
     assert.ok(!JSON.stringify(o.pedidos).includes('valor-secreto-123')); assert.ok(!JSON.stringify(m.eventos).includes('<usar>'));
   } finally { m.fim(); }
 });
-test('servidor no formato OpenAI: se ele recusa ferramentas, a Hidra tenta de novo por texto', async () => {
+test('servidor no formato OpenAI: se ele recusa ferramentas, o Hydra Node tenta de novo por texto', async () => {
   const corpos = [], rede = async (u, o) => { if (u.endsWith('/models')) return json({ data: [{ id: 'text-embedding-x' }, { id: 'org/modelo@q4_k_m' }] }); const c = JSON.parse(o.body); corpos.push(c); return c.tools ? json({ error: { message: 'tools is not supported' } }, 400) : sse([{ choices: [{ delta: { content: 'Oi!' } }] }, { choices: [], usage: { total_tokens: 7 } }]); };
   const m = montar({ rede });
   try {
@@ -94,7 +94,7 @@ test('Claude Code: com chave de API responde, usa as ferramentas da base e anota
     assert.equal(fs.existsSync(a.cwd), false, 'a pasta temporária some');
   } finally { m.fim(); }
 });
-test('Claude Code com a assinatura ou sem login não liga, e a Hidra diz o motivo', async () => {
+test('Claude Code com a assinatura ou sem login não liga, e o Hydra Node diz o motivo', async () => {
   for (const [login, dito] of [[{ loggedIn: true, authMethod: 'claude.ai' }, /assinatura/], [{ loggedIn: false, authMethod: 'none' }, /sem login/]]) {
     const p = programa(login, []), m = montar({ opcoes: { pecasIa: { achar: p.achar } } });
     try { await assert.rejects(m.n.ligarIa('claude'), dito); assert.equal(m.n.estado().temIa, false); } finally { m.fim(); }

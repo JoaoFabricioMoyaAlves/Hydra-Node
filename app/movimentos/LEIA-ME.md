@@ -1,4 +1,4 @@
-# Movimentos que vêm com a Hidra
+# Movimentos que vêm com o Hydra Node
 
 O Diretor e os outros agentes usam estes movimentos para respirar, conversar, andar e gesticular. Eles já vêm no formato
 VRM Animation (`.vrma`), convertidos pelo projeto [open-vrma](https://huggingface.co/datasets/Sanami/open-vrma), que

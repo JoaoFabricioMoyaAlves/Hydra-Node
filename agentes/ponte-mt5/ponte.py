@@ -1,5 +1,5 @@
-# Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md).
-# Hidra - Ponte MT5: entrega candles do MetaTrader 5 à base, por JSON-RPC (uma mensagem por linha).
+# Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md).
+# Hydra Node - Ponte MT5: entrega candles do MetaTrader 5 à base, por JSON-RPC (uma mensagem por linha).
 # Só usa funções de leitura. Preparar: instale o Python 3 e rode  python -m pip install MetaTrader5
 import calendar
 import json

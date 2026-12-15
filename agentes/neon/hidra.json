@@ -1,5 +1,5 @@
 {
-  "hidra": 1, "id": "cripto", "nome": "Neon", "versao": "1.0.0", "autor": "Projeto Hidra", "categoria": "operacao", "cor": "#ff4fd8",
+  "hidra": 1, "id": "cripto", "nome": "Neon", "versao": "1.0.0", "autor": "Projeto Hydra Node", "categoria": "operacao", "cor": "#ff4fd8",
   "funcao": "Cripto com dados da Binance",
   "descricao": "Acompanha Bitcoin, Ethereum e Solana com as cotações públicas da Binance. Marca suporte e resistência, registra mudanças de tendência e testa uma estratégia simples com operações simuladas.",
   "execucao": { "tipo": "js", "entrada": "agente.js" },

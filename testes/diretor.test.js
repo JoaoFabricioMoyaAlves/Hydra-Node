@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /* O Diretor cria agentes pela conversa, usa o computador só com licença, e todo mundo mora na pasta agentes. */
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
@@ -128,7 +128,7 @@ test('gráfico: só com agente de operação; o Diretor procura o ativo e o entr
   } finally { m.fim(); }
 });
 
-test('corpo do Diretor: vem com a Hidra, chega a quem já usava, e um .vrm do usuário toma o lugar', async () => {
+test('corpo do Diretor: vem com o Hydra Node, chega a quem já usava, e um .vrm do usuário toma o lugar', async () => {
   const m = montar({ opcoes: prontos }), { criarInstalador } = require('../nucleo/instalador.js'), d = path.join(m.pasta, 'diretor'), padrao = path.join(d, 'modelo3d', 'diretor.vrm'), origem = path.join(RAIZ, 'agentes/diretor/modelo3d/diretor.vrm');
   const abrir = () => criarInstalador({ pastaUsuario: m.pasta, pastaProntos: prontos.pastaProntos, agentes: m.n.agentes, banco: m.n.banco }).preparar();
   try {

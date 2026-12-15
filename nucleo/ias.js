@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * As outras inteligências, além da OpenRouter: modelos que rodam neste computador (Ollama, LM Studio e parecidos) e
@@ -6,7 +6,7 @@
  * Quem chama é sempre o gateway, com o texto já sem segredos. O modelo escolhido é "conexão:modelo", como "ollama:qwen3:8b".
  *
  * Claude Code e Codex entram só como cérebro: rodam numa pasta vazia e sem as ferramentas deles, porque usar o computador
- * é coisa que só a Hidra faz, pedindo permissão. Esta parte nunca lê nem guarda o login deles.
+ * é coisa que só o Hydra Node faz, pedindo permissão. Esta parte nunca lê nem guarda o login deles.
  */
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { acharPrograma, rodarPrograma } = require('./programas.js');
@@ -100,7 +100,7 @@ function criarIas({ banco, buscar = fetch, achar = acharPrograma, rodar = rodarP
     const prog = programa(id), nome = TIPOS[id].nome; if (id === 'claude') await conferirClaude(prog);
     const t = emTexto(o.mensagens, o.ferramentas), sep = separar(o.aoTexto), pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'hidra-ia-')), arq = path.join(pasta, 'instrucoes.md');
     const r = { usd: 0, fichas: 0, erro: '', veio: false }, dizer = x => { r.veio = true; sep.mandar(String(x)); };
-    const proibido = oque => { throw falha('ferramenta', 'O ' + nome + ' tentou usar uma ferramenta própria (' + oque + ') e foi parado. Aqui só valem as ferramentas da Hidra.'); };
+    const proibido = oque => { throw falha('ferramenta', 'O ' + nome + ' tentou usar uma ferramenta própria (' + oque + ') e foi parado. Aqui só valem as ferramentas do Hydra Node.'); };
     const escolha = opcao => (modelo === 'padrao' ? [] : [opcao, modelo]);
     const jeito = {
       claude: {

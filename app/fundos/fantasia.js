@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 /* Tela de fundo "Dark Fantasy", em dois modos. Claro: noite azul de lua crescente, pinheiros e um castelo de torres finas na pedra.
    Escuro: céu preto com nebulosas, uma torre no alto do morro, o caminho rosa e o mato vermelho. Tudo é desenhado aqui, sem imagens de fora. */
 import * as THREE from 'three';

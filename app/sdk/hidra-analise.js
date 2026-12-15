@@ -1,6 +1,6 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 /*
- * Hidra · contas prontas de análise, usadas pelos agentes de mercado. Tudo calculado em código sobre candles
+ * Hydra Node · contas prontas de análise, usadas pelos agentes de mercado. Tudo calculado em código sobre candles
  * {t,o,h,l,c,v}; nenhuma conta é feita pela IA.
  */
 (function (raiz) {

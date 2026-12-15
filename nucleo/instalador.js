@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * Instalar, montar e remover agentes. Tudo acontece dentro da pasta de agentes do usuário, onde moram todos eles, inclusive o
@@ -33,7 +33,7 @@ function criarInstalador({ pastaUsuario, pastaProntos, pastaModelos, agentes, ba
     agentes.varrer(); agentes.pega(id); return id;
   }
 
-  /* ---------- agentes prontos: vêm com a Hidra e só entram na pasta do usuário quando ele quer ---------- */
+  /* ---------- agentes prontos: vêm com o Hydra Node e só entram na pasta do usuário quando ele quer ---------- */
   let lidos = null;
   function prontos() {
     if (lidos) return lidos; lidos = [];
@@ -44,11 +44,11 @@ function criarInstalador({ pastaUsuario, pastaProntos, pastaModelos, agentes, ba
     }
     return lidos;
   }
-  let casas = null; /* construções que vêm com a Hidra: as dos agentes prontos e as dos exemplos */
+  let casas = null; /* construções que vêm com o Hydra Node: as dos agentes prontos e as dos exemplos */
   const habitats = () => casas || (casas = [...prontos(), ...exemplos()].filter(x => x.habitat).map(x => ({ id: x.id, nome: x.nome, habitat: x.habitat, arquivos: x.arquivos })));
   const exemplos = () => { try { return fs.readdirSync(pastaModelos).sort().map(d => { const { arquivos, vrms } = lerPasta(path.join(pastaModelos, d)), { manifesto, habitat } = montarAgente(arquivos, vrms); return { id: d, nome: manifesto.nome, descricao: manifesto.descricao, habitat, arquivos }; }); } catch { return []; } };
-  const postos = v => (v ? banco.ajuste('prontos', v) : banco.ajuste('prontos') || {}); /* id → a impressão que a Hidra colocou */
-  /** Ao abrir: põe a pasta do Diretor e atualiza o que a Hidra colocou e o usuário não mexeu. O que ele mudou nunca é trocado. */
+  const postos = v => (v ? banco.ajuste('prontos', v) : banco.ajuste('prontos') || {}); /* id → a impressão que o Hydra Node colocou */
+  /** Ao abrir: põe a pasta do Diretor e atualiza o que o Hydra Node colocou e o usuário não mexeu. O que ele mudou nunca é trocado. */
   function preparar() {
     if (!pastaUsuario) return; exigePasta(); limparRestos(); if (!pastaProntos) return;
     const origem = path.join(pastaProntos, PASTA_DIRETOR), destino = path.join(pastaUsuario, PASTA_DIRETOR);

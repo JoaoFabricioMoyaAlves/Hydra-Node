@@ -1,5 +1,5 @@
 {
-  "hidra": 1, "id": "risco", "nome": "Sentinela", "versao": "1.0.0", "autor": "Projeto Hidra", "categoria": "risco", "cor": "#ff7a70",
+  "hidra": 1, "id": "risco", "nome": "Sentinela", "versao": "1.0.0", "autor": "Projeto Hydra Node", "categoria": "risco", "cor": "#ff7a70",
   "funcao": "Gestão de risco da mesa simulada",
   "descricao": "Vigia as posições simuladas, as suas e as dos agentes. Avisa quando uma posição está sem stop loss ou quando o prejuízo aberto passa de 3% do valor dela. Só lê, nunca mexe em posição.",
   "execucao": { "tipo": "js", "entrada": "agente.js" },

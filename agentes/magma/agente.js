@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /* Magma: séries temporais abertas do Banco Central (SGS). */
 const SERIES = [{ n: 432, nome: 'Selic (meta)', un: '% ao ano' }, { n: 433, nome: 'IPCA do mês', un: '%' }, { n: 1, nome: 'Dólar (venda)', un: 'R$' }, { n: 24369, nome: 'Desemprego', un: '%' }];

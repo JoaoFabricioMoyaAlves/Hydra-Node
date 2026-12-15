@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 /* Tela de fundo "Backrooms": um andar vazio de escritório que não acaba, com papel de parede amarelo, carpete e luz fria de teto.
    Tudo é desenhado aqui, sem imagens de fora. A luz é calculada uma vez, lâmpada por lâmpada e com a sombra das paredes, e gravada
    nos vértices: o cenário tem profundidade e quase não pesa na placa de vídeo. */

@@ -1,4 +1,4 @@
-# Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md).
+# Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md).
 # Modelo de agente em Python: JSON-RPC 2.0, uma mensagem por linha, em stdin/stdout.
 # Use print só com file=sys.stderr: o stdout é a conversa com a base. Guia: docs/criar-agente.md
 import json

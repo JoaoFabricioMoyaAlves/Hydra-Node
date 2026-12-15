@@ -1,8 +1,8 @@
 # Ligar uma carteira
 
-Esta pasta vira uma função quando você cria os dois arquivos abaixo. A Hidra só lê a carteira: não existe pedido de compra, venda ou saque aqui. Crie a chave na corretora **só com permissão de leitura**.
+Esta pasta vira uma função quando você cria os dois arquivos abaixo. O Hydra Node só lê a carteira: não existe pedido de compra, venda ou saque aqui. Crie a chave na corretora **só com permissão de leitura**.
 
-`credenciais.json` tem apenas os nomes. Os valores a Hidra pede na ficha do agente e guarda no cofre deste computador:
+`credenciais.json` tem apenas os nomes. Os valores o Hydra Node pede na ficha do agente e guarda no cofre deste computador:
 
 ```json
 {

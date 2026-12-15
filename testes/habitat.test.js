@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /* A construção de cada agente no mundo 3D: pasta habitat/. */
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path');
@@ -39,7 +39,7 @@ test('habitat: só aparece depois da aprovação, só serve modelos e texturas, 
   } finally { m.fim(); }
 });
 
-test('habitat: o exemplo que vem com a Hidra é válido', () => {
+test('habitat: o exemplo que vem com o Hydra Node é válido', () => {
   const t = fs.readFileSync(path.join(RAIZ, 'modelos/agente-completo/habitat/habitat.json')), x = ler(JSON.parse(t)); assert.equal(x.erros, ''); assert.ok(x.r.pecas.length > 15); assert.equal(x.r.credito, null); assert.throws(() => arquivoDoHabitat(x.m, 'habitat.json'));
 });
 

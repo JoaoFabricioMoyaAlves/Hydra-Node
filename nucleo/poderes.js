@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * O que só o Diretor pode fazer: montar agentes, ler páginas da internet e usar este computador. Quem decide é sempre o
@@ -23,7 +23,7 @@ function textoDaPagina(h) {
 }
 
 function criarPoderes({ agentes, instalador, funcoes, rede, maquina, banco, filtro, pedir, procurarAtivos, adicionarGrafico, diagnosticoDe, faltam, mudou }) {
-  const pastasLiberadas = new Set(), sitesLiberados = new Set(); /* valem até a Hidra fechar */
+  const pastasLiberadas = new Set(), sitesLiberados = new Set(); /* valem até o Hydra Node fechar */
   const soDados = t => filtro.limparDados(t);
   const resumo = a => { const f = agentes.ficha(a), d = diagnosticoDe(a.id).slice(-8); return { id: a.id, nome: f.nome, aprovado: f.aprovado, estado: f.pausado ? 'pausado' : f.estado, motivo: f.motivo || undefined, fazendo: f.tarefa || undefined, funcoes: f.funcoes, faltamCredenciais: faltam(a), problemas: d.map(x => x.tipo + ': ' + x.texto) }; };
   /** Espera o agente ligar e a primeira leitura dele terminar, para a resposta já dizer se funcionou. */
@@ -38,7 +38,7 @@ function criarPoderes({ agentes, instalador, funcoes, rede, maquina, banco, filt
   async function licenca(sinal, d) { const r = await pedir({ especie: 'maquina', ...d }, sinal); if (!r.sim) throw new Error('O usuário não permitiu.' + (r.comentario ? ' Ele respondeu: ' + r.comentario : ' Pergunte o que ele prefere, sem insistir.')); }
   async function daPasta(caminho, motivo, sinal, ehArquivo) {
     const r = maquina.real(caminho), pasta = ehArquivo ? path.dirname(r) : r;
-    if (![...pastasLiberadas].some(p => dentroDe(p, r))) { await licenca(sinal, { titulo: 'Ler esta pasta do computador', detalhe: pasta, motivo: curto(motivo, 300), nota: 'Vale para tudo dentro dela, só leitura, até a Hidra fechar. O que for lido vai para o modelo de IA.' }); pastasLiberadas.add(pasta); }
+    if (![...pastasLiberadas].some(p => dentroDe(p, r))) { await licenca(sinal, { titulo: 'Ler esta pasta do computador', detalhe: pasta, motivo: curto(motivo, 300), nota: 'Vale para tudo dentro dela, só leitura, até o Hydra Node fechar. O que for lido vai para o modelo de IA.' }); pastasLiberadas.add(pasta); }
     viuPrivado(); return r;
   }
 
@@ -62,7 +62,7 @@ function criarPoderes({ agentes, instalador, funcoes, rede, maquina, banco, filt
       fazer(a) { const x = agentes.pega(String(a.id)); if (!a.arquivo) return { ...resumo(x), arquivos: [...x.arquivos.keys(), ...x.vrms.keys()] }; const b = x.arquivos.get(String(a.arquivo)); if (!b) throw new Error('Esse arquivo não existe.'); return pedaco(b.toString('utf8'), a.de); } },
     { nome: 'ver_exemplo', diz: () => 'consultando um exemplo', descricao: 'Pastas de exemplo que funcionam. Sem "exemplo", lista todas; com "exemplo" e "arquivo", devolve o texto.', parametros: obj({ exemplo: txt('id do exemplo'), arquivo: txt('caminho do arquivo'), de: { type: 'integer', description: 'posição para continuar um arquivo longo' } }),
       fazer(a) { const l = instalador.exemplos(), x = l.find(e => e.id === a.exemplo); if (!x) return l.map(e => ({ id: e.id, descricao: e.descricao, arquivos: [...e.arquivos.keys()] })); const b = x.arquivos.get(String(a.arquivo)); if (!b) return { arquivos: [...x.arquivos.keys()] }; return pedaco(b.toString('utf8'), a.de); } },
-    { nome: 'instalar_pronto', diz: a => 'instalando ' + curto(a.id, 40), descricao: 'Instala um dos agentes prontos que vêm com a Hidra. Ele ainda precisa de pedir_aprovacao.', parametros: obj({ id: txt('id do agente pronto') }, ['id']), async fazer(a) { const id = await instalador.instalarPronto(String(a.id)); mudou(); return { instalado: id, proximo: 'Use pedir_aprovacao.' }; } },
+    { nome: 'instalar_pronto', diz: a => 'instalando ' + curto(a.id, 40), descricao: 'Instala um dos agentes prontos que vêm com o Hydra Node. Ele ainda precisa de pedir_aprovacao.', parametros: obj({ id: txt('id do agente pronto') }, ['id']), async fazer(a) { const id = await instalador.instalarPronto(String(a.id)); mudou(); return { instalado: id, proximo: 'Use pedir_aprovacao.' }; } },
     { nome: 'procurar_ativo', diz: a => 'procurando ' + curto(a.texto, 40), descricao: 'Procura um ativo pelo nome ou código nas fontes de cotação já aprovadas. Devolve fonte, símbolo e tempos para usar em adicionar_grafico.', parametros: obj({ texto: txt('nome ou código, como BTC ou PETR4') }, ['texto']),
       async fazer(a) { const r = await procurarAtivos({ texto: a.texto }); return { ativos: r.itens.slice(0, 20).map(i => ({ fonte: i.fonte, simbolo: i.ativo.simbolo, nome: i.ativo.nome, moeda: i.ativo.moeda, tempos: i.tempos })), erros: r.erros, ...(r.itens.length ? {} : { nota: 'Nenhuma fonte aprovada tem este ativo.' }) }; } },
     { nome: 'adicionar_grafico', diz: a => 'colocando o gráfico de ' + curto(a.simbolo, 40), descricao: 'Coloca um gráfico na tela, ligado a um agente de operação já aprovado, que passa a cuidar dele.', parametros: obj({ agente: txt('id do agente de operação'), fonte: txt('fonte, de procurar_ativo'), simbolo: txt('símbolo exato, de procurar_ativo'), tf: txt('tempo, um dos que a fonte oferece') }, ['agente', 'fonte', 'simbolo', 'tf']),
@@ -70,8 +70,8 @@ function criarPoderes({ agentes, instalador, funcoes, rede, maquina, banco, filt
     { nome: 'pausar_agente', diz: a => (a.pausar === false ? 'reativando ' : 'pausando ') + curto(a.id, 40), descricao: 'Pausa ou reativa um agente já aprovado, quando o usuário pedir.', parametros: obj({ id: txt('id do agente'), pausar: { type: 'boolean' } }, ['id', 'pausar']), async fazer(a) { await agentes.pausar(String(a.id), a.pausar !== false); return resumo(agentes.pega(String(a.id))); } },
     { nome: 'abrir_pagina', diz: a => 'lendo ' + curto(a.url, 80), descricao: 'Lê um endereço https público: documentação, RSS ou a resposta de uma API sem senha. Só leitura. Use para conferir de verdade o formato antes de escrever um documento.', parametros: obj({ url: txt('endereço https completo'), de: { type: 'integer', description: 'posição para continuar uma página longa' } }, ['url']),
       async fazer(a, { sinal }) {
-        const u = new URL(String(a.url)); if (banco.ajuste('diretor:privado') && !sitesLiberados.has(u.hostname)) { await licenca(sinal, { titulo: 'Abrir este site', detalhe: u.href, nota: 'O Diretor já leu dados seus (arquivos, comandos ou carteira), então pergunta antes de abrir um site novo. Vale para este site até a Hidra fechar.' }); sitesLiberados.add(u.hostname); }
-        const r = await rede.pedir('ceo', { permissoes: {} }, { url: u.href, cabecalhos: { 'user-agent': 'Hidra' } }, { livre: true });
+        const u = new URL(String(a.url)); if (banco.ajuste('diretor:privado') && !sitesLiberados.has(u.hostname)) { await licenca(sinal, { titulo: 'Abrir este site', detalhe: u.href, nota: 'O Diretor já leu dados seus (arquivos, comandos ou carteira), então pergunta antes de abrir um site novo. Vale para este site até o Hydra Node fechar.' }); sitesLiberados.add(u.hostname); }
+        const r = await rede.pedir('ceo', { permissoes: {} }, { url: u.href, cabecalhos: { 'user-agent': 'Hydra Node' } }, { livre: true });
         return { status: r.status, tipo: r.tipo, url: r.url, ...pedaco(/html/i.test(r.tipo) ? textoDaPagina(r.texto) : r.texto, a.de) };
       } },
     { nome: 'ver_pasta', diz: () => 'olhando uma pasta do computador', descricao: 'Lista uma pasta deste computador. O usuário precisa permitir.', parametros: obj({ caminho: txt('caminho completo'), motivo: txt('por que você precisa, em uma frase') }, ['caminho', 'motivo']), async fazer(a, { sinal }) { return maquina.verPasta(await daPasta(a.caminho, a.motivo, sinal, false)); } },

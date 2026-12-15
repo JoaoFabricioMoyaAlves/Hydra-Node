@@ -1,5 +1,5 @@
 {
-  "hidra": 1, "id": "macro", "nome": "Magma", "versao": "1.0.0", "autor": "Projeto Hidra", "categoria": "financeiro", "cor": "#ff9a45",
+  "hidra": 1, "id": "macro", "nome": "Magma", "versao": "1.0.0", "autor": "Projeto Hydra Node", "categoria": "financeiro", "cor": "#ff9a45",
   "funcao": "Indicadores do Banco Central",
   "descricao": "Lê os dados abertos do Banco Central (Selic, IPCA, dólar e desemprego) e registra em NEWs / REG quando sai um número novo.",
   "execucao": { "tipo": "js", "entrada": "agente.js" },

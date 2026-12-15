@@ -1,5 +1,5 @@
 {
-  "hidra": 1, "id": "trade", "nome": "Mobdick", "versao": "1.0.0", "autor": "Projeto Hidra", "categoria": "operacao", "cor": "#3ddc84",
+  "hidra": 1, "id": "trade", "nome": "Mobdick", "versao": "1.0.0", "autor": "Projeto Hydra Node", "categoria": "operacao", "cor": "#3ddc84",
   "funcao": "Day e swing trade na B3 via MetaTrader 5",
   "descricao": "Lê os candles da B3 pela Ponte MT5, marca suporte e resistência, registra mudanças de tendência e testa uma estratégia simples com operações simuladas. Nunca envia ordens à corretora.",
   "execucao": { "tipo": "js", "entrada": "agente.js" },

@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * A pasta de um agente. Cada subpasta é uma função dele, descrita por um documento padrão:
@@ -35,7 +35,7 @@ function lerDocumentos(arquivos, corpos = []) {
       if (!obj(v) || !NOME_VAR.test(v.nome || '')) { e(nome + ': cada variável precisa de "nome" em letras maiúsculas, como "MINHA_CHAVE".'); continue; }
       const extra = Object.keys(v).find(k => !['nome', 'descricao', 'comoObter', 'dominio'].includes(k));
       if (v.nome === 'OPENROUTER_API_KEY') e('A chave da LLM nunca é entregue a um agente.');
-      else if (extra) e(nome + ': tire "' + extra + '" de ' + v.nome + '. O valor de uma credencial nunca fica na pasta: a Hidra pede ao usuário e guarda no cofre.');
+      else if (extra) e(nome + ': tire "' + extra + '" de ' + v.nome + '. O valor de uma credencial nunca fica na pasta: o Hydra Node pede ao usuário e guarda no cofre.');
       else if ([v.descricao, v.comoObter].some(x => x != null && (typeof x !== 'string' || x.length > 300))) e(nome + ': a explicação de ' + v.nome + ' precisa ser um texto de até 300 caracteres.');
       else { credenciais.set(v.nome, { nome: v.nome, descricao: v.descricao || '', comoObter: v.comoObter || '' }); if (v.dominio != null) { internet.add(v.dominio); liberarVariavel(v.nome, v.dominio); } }
     }
@@ -66,8 +66,8 @@ function lerDocumentos(arquivos, corpos = []) {
     } else {
       const f = { id: m.id, nome: m.nome, ...(obj(g.fonte) ? g.fonte : {}) };
       if (g.conexao === 'api') {
-        if (!obj(g.tempos) || !Object.keys(g.tempos).length || Object.values(g.tempos).some(v => typeof v !== 'string' && typeof v !== 'number')) e('grafico/conexao.json: "tempos" liga cada tempo da Hidra ao nome dele na API, como {"1h": "60min"}.');
-        else { f.tempos = C.temposDe(g); const errado = Object.keys(g.tempos).find(t => !f.tempos.includes(t)); if (errado) e('grafico/conexao.json: a Hidra não tem o tempo "' + errado + '".'); }
+        if (!obj(g.tempos) || !Object.keys(g.tempos).length || Object.values(g.tempos).some(v => typeof v !== 'string' && typeof v !== 'number')) e('grafico/conexao.json: "tempos" liga cada tempo do Hydra Node ao nome dele na API, como {"1h": "60min"}.');
+        else { f.tempos = C.temposDe(g); const errado = Object.keys(g.tempos).find(t => !f.tempos.includes(t)); if (errado) e('grafico/conexao.json: o Hydra Node não tem o tempo "' + errado + '".'); }
         conferir(g.candles, 'candles', 'grafico/conexao.json, "candles"');
       } else if (g.tempos != null) f.tempos = g.tempos;
       if (g.busca === 'codigo') f.procura = true; else if (g.busca != null) { f.procura = true; conferir(g.busca, 'busca', 'grafico/conexao.json, "busca"'); }

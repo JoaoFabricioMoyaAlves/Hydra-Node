@@ -1,17 +1,17 @@
 {
   "name": "hidra",
-  "productName": "Hidra",
+  "productName": "Hydra Node",
   "version": "0.2.0",
-  "description": "Hidra: plataforma open source de agentes de IA. Criado por João Fabrício Moya Alves, Pacaembu - SP, Brasil.",
+  "description": "Hydra Node: plataforma open source de agentes de IA. Criado por João Fabrício Moya Alves, Pacaembu - SP, Brasil.",
   "author": {
     "name": "João Fabrício Moya Alves",
     "url": "https://github.com/JoaoFabricioMoyaAlves"
   },
   "license": "MIT",
-  "homepage": "https://github.com/JoaoFabricioMoyaAlves/project-hidra-beta",
+  "homepage": "https://github.com/JoaoFabricioMoyaAlves/hydra-node",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JoaoFabricioMoyaAlves/project-hidra-beta.git"
+    "url": "https://github.com/JoaoFabricioMoyaAlves/hydra-node.git"
   },
   "main": "electron/main.js",
   "scripts": {
@@ -33,7 +33,7 @@
   },
   "build": {
     "appId": "br.com.joaofabriciomoyaalves.hidra",
-    "productName": "Hidra",
+    "productName": "Hydra Node",
     "copyright": "© 2026 João Fabrício Moya Alves - Pacaembu, SP, Brasil",
     "directories": {
       "output": "dist",
@@ -69,8 +69,8 @@
         }
       ],
       "icon": "app/img/logo.png",
-      "legalTrademarks": "Hidra - criado por João Fabrício Moya Alves",
-      "artifactName": "Hidra-Setup-${version}.${ext}"
+      "legalTrademarks": "Hydra Node - criado por João Fabrício Moya Alves",
+      "artifactName": "Hydra-Node-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -79,8 +79,8 @@
       "license": "LICENSE",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Hidra",
-      "uninstallDisplayName": "Hidra ${version} - João Fabrício Moya Alves"
+      "shortcutName": "Hydra Node",
+      "uninstallDisplayName": "Hydra Node ${version} - João Fabrício Moya Alves"
     },
     "linux": {
       "target": [
@@ -95,7 +95,7 @@
       {
         "provider": "github",
         "owner": "JoaoFabricioMoyaAlves",
-        "repo": "project-hidra-beta",
+        "repo": "hydra-node",
         "releaseType": "release"
       }
     ]

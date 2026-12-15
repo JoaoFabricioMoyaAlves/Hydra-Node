@@ -1,5 +1,5 @@
 /*
- * Hidra: programa de computador (Electron).
+ * Hydra Node: programa de computador (Electron).
  * Criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026.
  * © 2026 João Fabrício Moya Alves. Licença MIT: este aviso deve ser mantido
  * em todas as cópias ou partes substanciais do software (ver LICENSE e AUTORIA.md).
@@ -19,13 +19,15 @@ const AUTORIA = Object.freeze({
   autor: 'João Fabrício Moya Alves',
   local: 'Pacaembu, SP, Brasil',
   criado: '2026',
-  repositorio: 'https://github.com/JoaoFabricioMoyaAlves/project-hidra-beta',
+  repositorio: 'https://github.com/JoaoFabricioMoyaAlves/hydra-node',
 });
 
 const RAIZ = path.join(__dirname, '..');
 const APP_DIR = path.join(RAIZ, 'app');
 const ESQUEMA = 'hidra';
 const ORIGEM = `${ESQUEMA}://app`;
+/* O nome mudou de Hidra para Hydra Node, mas os dados continuam na mesma pasta: quem já usava não perde nada. */
+if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', path.join(app.getPath('appData'), 'Hidra'));
 const CDN = 'https://cdn.jsdelivr.net/npm/';
 
 /* Bibliotecas 3D que o app pedia ao CDN: aqui vêm de dentro do programa, sem internet. */
@@ -104,7 +106,7 @@ const CHAMADAS = {
   instalarPronto: (id) => nucleo.instalarPronto(String(id)),
   responder: (id, r) => nucleo.responder(String(id), { sim: !!(r && r.sim === true), ...(r && typeof r.comentario === 'string' ? { comentario: r.comentario } : {}) }),
   instalarZip: async () => {
-    const r = await dialog.showOpenDialog(principal, { title: T('Instalar agente'), properties: ['openFile'], filters: [{ name: T('Agente da Hidra (.zip)'), extensions: ['zip'] }] });
+    const r = await dialog.showOpenDialog(principal, { title: T('Instalar agente'), properties: ['openFile'], filters: [{ name: T('Agente do Hydra Node (.zip)'), extensions: ['zip'] }] });
     return r.canceled || !r.filePaths[0] ? null : nucleo.instalarZip(r.filePaths[0]);
   },
   removerAgente: (id) => nucleo.removerAgente(String(id)),
@@ -147,7 +149,7 @@ async function servir(request) {
   if (caminho === 'vrm/lista.json') {
     let nomes = [];
     try { nomes = fs.readdirSync(pastaPersonagens()).filter((n) => n.toLowerCase().endsWith('.vrm')); } catch {}
-    /* vale o primeiro: um .vrm seu em agentes/diretor/modelo3d, depois a pasta de personagens, depois o que vem com a Hidra */
+    /* vale o primeiro: um .vrm seu em agentes/diretor/modelo3d, depois a pasta de personagens, depois o que vem com o Hydra Node */
     const c = nucleo && nucleo.corpoDoDiretor(); if (c && c.arquivo) nomes[c.padrao ? 'push' : 'unshift']('@diretor');
     return resposta(JSON.stringify(nomes), TIPOS['.json']);
   }
@@ -184,8 +186,8 @@ function mostrarSobre(janela) {
   const info = lerInfoBuild();
   dialog.showMessageBox(janela, {
     type: 'info',
-    title: T('Sobre a Hidra'),
-    message: `Hidra ${app.getVersion()}`,
+    title: T('Sobre o Hydra Node'),
+    message: `Hydra Node ${app.getVersion()}`,
     detail:
       T(`Criado por ${AUTORIA.autor}`) + '\n' +
       `${AUTORIA.local} - ${AUTORIA.criado}\n\n` +
@@ -223,7 +225,7 @@ function montarMenu(janela) {
         { label: T('Abrir pasta de agentes'), click: () => shell.openPath(pastaAgentes()) },
         { label: T('Procurar atualizações'), click: () => procurarAtualizacoes(janela, true) },
         { type: 'separator' },
-        { label: T('Sobre a Hidra'), click: () => mostrarSobre(janela) },
+        { label: T('Sobre o Hydra Node'), click: () => mostrarSobre(janela) },
       ],
     },
   ];
@@ -243,13 +245,13 @@ function procurarAtualizacoes(janela, avisarSeNada = false) {
     dialog.showMessageBox(janela, {
       type: 'info',
       title: T('Atualização pronta'),
-      message: T(`A Hidra ${ev.version} foi baixada.`),
+      message: T(`O Hydra Node ${ev.version} foi baixada.`),
       detail: T('Ela será instalada quando você fechar o programa. Quer reiniciar agora?'),
       buttons: [T('Reiniciar agora'), T('Depois')],
     }).then(({ response }) => { if (response === 0) autoUpdater.quitAndInstall(); });
   });
   autoUpdater.on('update-not-available', () => {
-    if (avisarSeNada) dialog.showMessageBox(janela, { message: T('Você já está na versão mais recente da Hidra.') });
+    if (avisarSeNada) dialog.showMessageBox(janela, { message: T('Você já está na versão mais recente do Hydra Node.') });
   });
   autoUpdater.on('error', (erro) => {
     if (avisarSeNada) dialog.showMessageBox(janela, { type: 'warning', message: T('Não foi possível procurar atualizações agora.'), detail: String(erro && erro.message || erro) });
@@ -264,7 +266,7 @@ function criarJanela() {
     minWidth: 900,
     minHeight: 600,
     backgroundColor: '#05080a',
-    title: 'Hidra',
+    title: 'Hydra Node',
     icon: path.join(APP_DIR, 'img', 'logo.png'),
     show: false,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'preload.js') },
@@ -296,7 +298,7 @@ if (!app.requestSingleInstanceLock()) {
   app.setAppUserModelId('br.com.joaofabriciomoyaalves.hidra');
   app.whenReady().then(() => {
     protocol.handle(ESQUEMA, servir);
-    try { ligarNucleo(); } catch (e) { dialog.showErrorBox('A Hidra não conseguiu abrir', 'Não consegui abrir os dados em ' + app.getPath('userData') + '.\n\n' + e.message); app.exit(1); return; }
+    try { ligarNucleo(); } catch (e) { dialog.showErrorBox('O Hydra Node não conseguiu abrir', 'Não consegui abrir os dados em ' + app.getPath('userData') + '.\n\n' + e.message); app.exit(1); return; }
     idioma.usar(nucleo.idioma());
     principal = criarJanela();
     setTimeout(() => procurarAtualizacoes(principal), 5000);

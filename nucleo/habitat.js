@@ -1,8 +1,8 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * A construção de um agente no mundo 3D: habitat/habitat.json, com modelos .glb/.gltf da própria pasta e formas simples.
- * São só dados, nunca código: quem desenha é a Hidra. Por isso uma construção de fora não consegue fazer nada além de aparecer.
+ * São só dados, nunca código: quem desenha é o Hydra Node. Por isso uma construção de fora não consegue fazer nada além de aparecer.
  */
 const crypto = require('node:crypto'), { obj } = require('./conexoes.js');
 
@@ -18,7 +18,7 @@ const ehGltf = (b, tamanho) => b.length >= 20 && b.toString('latin1', 0, 4) === 
 function problemaNoModelo(arquivos, nome) {
   const b = arquivos.get(nome); let j;
   try { if (/\.glb$/i.test(nome)) { if (!ehGltf(b, b.length)) throw 0; j = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))); } else j = JSON.parse(b.toString('utf8').replace(/^﻿/, '')); if (!obj(j) || !obj(j.asset)) throw 0; } catch { return nome + ' não é um modelo glTF 2.0 válido.'; }
-  const ext = (Array.isArray(j.extensionsRequired) ? j.extensionsRequired : []).find(x => SEM_SUPORTE.includes(x)); if (ext) return nome + ' usa uma compressão que a Hidra não abre (' + ext + '). Exporte sem compressão.';
+  const ext = (Array.isArray(j.extensionsRequired) ? j.extensionsRequired : []).find(x => SEM_SUPORTE.includes(x)); if (ext) return nome + ' usa uma compressão que o Hydra Node não abre (' + ext + '). Exporte sem compressão.';
   for (const x of [].concat(j.buffers || [], j.images || [])) {
     const u = obj(x) ? x.uri : null; if (u == null || /^data:/i.test(u)) continue;
     let alvo = ''; try { alvo = decodeURIComponent(String(u)); } catch {}
@@ -41,7 +41,7 @@ function lerHabitat(arquivos, h, e) {
   if (h.link != null && (typeof h.link !== 'string' || !/^https:\/\/[^\s"'<>]{4,300}$/.test(h.link))) ruim('"link" precisa ser um endereço https.');
   const usados = new Set(), doArquivo = a => { const n = 'habitat/' + a; if (typeof a !== 'string' || !MODELO.test(a) || !arquivos.has(n)) { ruim('não encontrei o modelo "' + String(a).slice(0, 80) + '" na pasta habitat/. Use um .glb ou .gltf.'); return false; } usados.add(n); return true; };
   let pecas = [];
-  if (h.pecas == null) { /* um modelo só: a Hidra centraliza e ajusta o tamanho */
+  if (h.pecas == null) { /* um modelo só: o Hydra Node centraliza e ajusta o tamanho */
     const a = h.arquivo != null ? h.arquivo : modelos.length === 1 ? modelos[0].slice(8) : null;
     if (a == null) ruim(modelos.length ? 'há mais de um modelo na pasta. Diga qual em "arquivo", ou monte com "pecas".' : 'falta a construção: ponha um modelo .glb na pasta ou descreva as "pecas".'); else if (doArquivo(a)) pecas = [{ arquivo: a, caber: true }];
   } else if (h.arquivo != null) ruim('use "arquivo" ou "pecas", não os dois.');
@@ -78,7 +78,7 @@ function arquivoDoHabitat(arquivos, nome) {
 const DESENHOS = ['padrao', 'ceo', 'trade', 'news', 'cripto', 'pesq', 'risco', 'macro'];
 /**
  * Todas as construções conhecidas e qual cada agente usa. Uma construção é citada por "agente.<id>" (da pasta dele), "pronto.<id>"
- * (vem com a Hidra, mesmo sem instalar) ou "base.<desenho>". A escolha do usuário é só aparência: fica nos ajustes, nunca na pasta
+ * (vem com o Hydra Node, mesmo sem instalar) ou "base.<desenho>". A escolha do usuário é só aparência: fica nos ajustes, nunca na pasta
  * do agente, então não pede aprovação de novo. Se a escolhida sumir, o agente volta para a dele.
  */
 function criarHabitats({ agentes, banco, instalador, doDiretor }) {
@@ -103,7 +103,7 @@ function criarHabitats({ agentes, banco, instalador, doDiretor }) {
       if (id !== 'ceo') agentes.pega(id); const e = { ...escolhas() }, [tipo, qual] = String(ref).split('.');
       if (ref == null || ref === 'agente.' + id) delete e[id];
       else if (tipo === 'base') { if (!DESENHOS.includes(qual)) throw new Error('Essa construção não existe.'); e[id] = ref; }
-      else { const x = achar(ref); if (!x) throw new Error('Essa construção não está disponível. Confira se o agente dela está aprovado.'); const p = instalador.habitats().find(y => y.habitat.v === x.habitat.v); e[id] = p ? 'pronto.' + p.id : ref; } /* a que vem com a Hidra continua valendo mesmo se o dono for removido */
+      else { const x = achar(ref); if (!x) throw new Error('Essa construção não está disponível. Confira se o agente dela está aprovado.'); const p = instalador.habitats().find(y => y.habitat.v === x.habitat.v); e[id] = p ? 'pronto.' + p.id : ref; } /* a que vem com o Hydra Node continua valendo mesmo se o dono for removido */
       escolhas(e); return true;
     },
     esquecer(id) { const e = { ...escolhas() }; if (e[id]) { delete e[id]; escolhas(e); } },

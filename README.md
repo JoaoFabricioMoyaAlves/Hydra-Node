@@ -1,4 +1,4 @@
-# Hidra (beta)
+# Hydra Node (beta)
 
 Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO), coordena agentes-plugin criados pela comunidade, todos usando a inteligência que você escolher (OpenRouter, um modelo no seu computador ou um agente como o Codex), sempre por meio da base. A interface é gamificada: cada agente tem um personagem 3D (VRM, do VRoid Studio, por exemplo).
 
@@ -7,7 +7,7 @@ Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO),
 ## O que já existe
 
 - **Diretor**: conversa pelo modelo que você escolher, delega aos agentes e junta as respostas.
-- **Agentes**: você vê as permissões, decide, e só então o agente roda, num sandbox sem arquivos e sem internet direta. Se um arquivo dele mudar, a Hidra pede aprovação de novo.
+- **Agentes**: você vê as permissões, decide, e só então o agente roda, num sandbox sem arquivos e sem internet direta. Se um arquivo dele mudar, o Hydra Node pede aprovação de novo.
 - **Cofre**: senhas e chaves coladas no chat viram variáveis. O valor fica criptografado no computador, protegido pela conta do Windows.
 - **Gráficos operáveis**: cotações reais, com suporte e resistência de cada agente, e a sua boleta simulada. Cada gráfico pertence a um agente de operação; **Adicionar gráfico** abre a conversa com o Diretor, que usa um que você já tem ou monta outro.
 - **Carteiras**: entradas, saídas, gain, loss e saldos de cada carteira. A conta simulada de cada agente aparece sozinha; uma carteira de verdade entra pela pasta `carteira/` de um agente, só para leitura.
@@ -42,18 +42,18 @@ Em **Configurações** você liga uma ou mais e escolhe o modelo padrão. Na fic
 | Claude Code | o programa instalado e conectado com **chave de API** ou nuvem | por uso, com limite por agente | Anthropic |
 | Codex | o programa instalado e conectado | a cota do seu plano | OpenAI |
 
-- Claude Code e Codex entram só para pensar. Rodam numa pasta vazia, com as ferramentas deles desligadas; se um deles tentar usar uma, a Hidra para na hora. Mexer no computador continua passando pela sua permissão. A Hidra não lê nem guarda o login deles.
+- Claude Code e Codex entram só para pensar. Rodam numa pasta vazia, com as ferramentas deles desligadas; se um deles tentar usar uma, o Hydra Node para na hora. Mexer no computador continua passando pela sua permissão. O Hydra Node não lê nem guarda o login deles.
 - A assinatura do Claude (Pro, Max) não serve aqui: a Anthropic [não permite](https://code.claude.com/docs/en/legal-and-compliance) que outro programa use esse acesso.
-- Modelos locais pequenos conversam bem, mas erram ao montar agentes. No LM Studio, carregue o modelo com pelo menos 32 mil de contexto; no Ollama a Hidra já pede isso.
+- Modelos locais pequenos conversam bem, mas erram ao montar agentes. No LM Studio, carregue o modelo com pelo menos 32 mil de contexto; no Ollama o Hydra Node já pede isso.
 - A busca na internet embutida do Diretor só existe com a OpenRouter.
 
 ## Idiomas
 
-Em **Configurações → Idioma**: português, inglês, alemão, russo e japonês. A troca é na hora e vale também para a língua em que o Diretor e os agentes respondem. Na primeira vez a Hidra segue o idioma do sistema.
+Em **Configurações → Idioma**: português, inglês, alemão, russo e japonês. A troca é na hora e vale também para a língua em que o Diretor e os agentes respondem. Na primeira vez o Hydra Node segue o idioma do sistema.
 
 - O código é escrito em português. `app/idioma.js` traduz o que aparece na tela, e cada `app/idiomas/<id>.js` é uma lista de "texto em português" → "tradução", com `{}` no lugar do que muda. O que não está na lista aparece em português.
 - As traduções foram feitas por IA e ainda não passaram por falantes nativos. Para corrigir uma, mude a linha dela. Para um idioma novo, copie um dos arquivos, traduza e inclua o idioma na `LISTA` de `app/idioma.js` e em `LINGUAS`, no `nucleo/diretor.js`. `npm test` confere se falta algum texto.
-- Continuam como vieram: notícias, conversas, textos de agentes que não são da Hidra e as respostas prontas da demonstração no navegador. Os números seguem o formato brasileiro (1.234,56) em todos os idiomas.
+- Continuam como vieram: notícias, conversas, textos de agentes que não são do Hydra Node e as respostas prontas da demonstração no navegador. Os números seguem o formato brasileiro (1.234,56) em todos os idiomas.
 
 ## Criar um agente
 

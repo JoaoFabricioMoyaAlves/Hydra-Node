@@ -1,11 +1,11 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /* Acha e roda um programa instalado pelo usuário, sem passar por um terminal: o texto vai pela entrada, nunca pela linha de comando. */
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), { spawn } = require('node:child_process');
 const { porLinha } = require('./protocolo.js');
 const falha = (codigo, msg) => Object.assign(new Error(msg), { codigo });
 
-/** Um executável nas pastas de sempre ou, no Windows, o pacote do npm, que roda pelo Node da Hidra. Devolve {arquivo, antes, env} ou null. */
+/** Um executável nas pastas de sempre ou, no Windows, o pacote do npm, que roda pelo Node do Hydra Node. Devolve {arquivo, antes, env} ou null. */
 function acharPrograma({ comando, pacote }, env = process.env, casa = os.homedir()) {
   const win = process.platform === 'win32';
   const pastas = [...String(env.PATH || env.Path || '').split(path.delimiter), path.join(casa, '.local', 'bin'),
