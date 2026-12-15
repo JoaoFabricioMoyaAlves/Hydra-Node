@@ -1,4 +1,30 @@
-# Hydra Node (beta)
+<p align="center">
+  <img src="app/img/logo.png" width="128" alt="Logo do Hydra Node">
+</p>
+
+<h1 align="center">Hydra Node</h1>
+
+<p align="center">
+  <b>Plataforma open source de agentes de IA para trading, com um mundo 3D.</b><br>
+  Um Diretor coordena a equipe; a comunidade cria os agentes.
+</p>
+
+<p align="center">
+  <a href="https://github.com/JoaoFabricioMoyaAlves/Hydra-Node/releases/latest"><img src="https://img.shields.io/github/v/release/JoaoFabricioMoyaAlves/Hydra-Node?label=vers%C3%A3o&color=10b981" alt="Versão"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/JoaoFabricioMoyaAlves/Hydra-Node?label=licen%C3%A7a&color=10b981" alt="Licença MIT"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white" alt="Windows 10 e 11">
+  <a href="https://discord.gg/9ccwjKj9k"><img src="https://img.shields.io/badge/Discord-comunidade-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/JoaoFabricioMoyaAlves/Hydra-Node/releases/latest"><b>Baixar</b></a> ·
+  <a href="https://discord.gg/9ccwjKj9k"><b>Discord</b></a> ·
+  <a href="docs/criar-agente.md"><b>Criar um agente</b></a>
+</p>
+
+<p align="center">
+  <img src=".github/readme/diretor.webp" width="860" alt="O Diretor no palco, passando pelos cenários Salão do Hydra Node, Backrooms e Dark Fantasy claro e escuro">
+</p>
 
 Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO), coordena agentes-plugin criados pela comunidade, todos usando a inteligência que você escolher (OpenRouter, um modelo no seu computador ou um agente como o Codex), sempre por meio da base. A interface é gamificada: cada agente tem um personagem 3D (VRM, do VRoid Studio, por exemplo).
 
@@ -11,6 +37,14 @@ Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO),
 3. Depois de instalado, o Hydra Node se atualiza sozinho quando sai uma versão nova.
 
 Dúvidas, ideias e agentes da comunidade: [Discord do Hydra Node](https://discord.gg/9ccwjKj9k).
+
+## Imagens
+
+| Mundo dos habitats | Gráficos operáveis |
+|---|---|
+| <img src=".github/readme/habitats.webp" alt="Mundo dos habitats girando, com a floresta e o castelo do Dark Fantasy"> | <img src=".github/readme/graficos.png" alt="Gráfico de BTCUSDT do agente Neon, com a boleta simulada"> |
+| **Agentes** | **NEWs / REG** |
+| <img src=".github/readme/agentes.png" alt="Tela de agentes com o Diretor e os agentes prontos ativos"> | <img src=".github/readme/noticias.png" alt="Registros publicados pelos agentes Lupa e Magma"> |
 
 ## O que já existe
 
