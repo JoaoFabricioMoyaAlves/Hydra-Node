@@ -4,6 +4,14 @@ Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO),
 
 > Versão beta. As operações são sempre **simuladas**: não existe ordem real em corretora. Nada aqui é recomendação de investimento.
 
+## Baixar
+
+1. Na página de [Releases](https://github.com/JoaoFabricioMoyaAlves/Hydra-Node/releases/latest), baixe o `Hydra-Node-Setup-<versão>.exe` (Windows 10 ou 11, 64 bits).
+2. Abra o instalador. O programa ainda não tem assinatura digital, então o Windows pode mostrar "O Windows protegeu o computador": clique em **Mais informações → Executar assim mesmo**.
+3. Depois de instalado, o Hydra Node se atualiza sozinho quando sai uma versão nova.
+
+Dúvidas, ideias e agentes da comunidade: [Discord do Hydra Node](https://discord.gg/9ccwjKj9k).
+
 ## O que já existe
 
 - **Diretor**: conversa pelo modelo que você escolher, delega aos agentes e junta as respostas.
@@ -83,7 +91,7 @@ O programa é feito com Electron e embute as bibliotecas 3D. Para gerar, use o N
 npm install
 npm test           # testes do núcleo
 npm start          # abre o programa a partir do código
-npm run build      # gera dist\Hidra-Setup-<versão>.exe
+npm run build      # gera dist\Hydra-Node-Setup-<versão>.exe
 ```
 
 Atualização automática: o programa instalado procura versões novas nos Releases do GitHub deste repositório. Para publicar uma versão, aumente `version` no `package.json` e rode `npm run release` com a variável `GH_TOKEN` definida.
