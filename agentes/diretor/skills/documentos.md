@@ -21,7 +21,7 @@ Com API:
   "graficos": [{ "simbolo": "BTCUSDT", "tf": "1h", "qtd": 0.02 }]
 }
 ```
-- `tempos`: tempo da Hidra → nome na API. Tempos da Hidra: 1m, 5m, 15m, 1h, 5h, 1D e maiores. Os que faltam são montados com velas menores, quando dá.
+- `tempos`: tempo do Hydra Node → nome na API. Tempos do Hydra Node: 1m, 5m, 15m, 1h, 5h, 1D e maiores. Os que faltam são montados com velas menores, quando dá.
 - `campos` precisa de `t` e `c`. Parâmetros: {simbolo} {tf} {n} {de} {ate}. `folga` (1 a 10) alarga o período de {de}.
 - `codigos`: `{"USDBRL": 1}` troca o símbolo pelo nome na API. `pedidosPorMinuto`: 5 a 600.
 - `tick` é a menor variação do preço e `valorTick` quanto ela vale para 1 unidade. Confira na fonte; não chute.

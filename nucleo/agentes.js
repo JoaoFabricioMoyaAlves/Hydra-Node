@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * Gerenciador de agentes: acha as pastas, confere o hidra.json, guarda a decisão do usuário e liga ou desliga
@@ -11,7 +11,7 @@ const crypto = require('node:crypto');
 const { conferirManifesto, fatos } = require('./manifesto.js'), { lerDocumentos } = require('./pasta.js'), { ehGltf } = require('./habitat.js');
 
 const MODELO = /^[\w.:~\/@+-]{1,150}$/; /* nome de um modelo de IA */
-const CORPO_DIRETOR = 'modelo3d/diretor.vrm'; /* o que vem com a Hidra; outro .vrm na mesma pasta toma o lugar dele */
+const CORPO_DIRETOR = 'modelo3d/diretor.vrm'; /* o que vem com o Hydra Node; outro .vrm na mesma pasta toma o lugar dele */
 const PASTA_DIRETOR = 'diretor'; /* mora junto dos outros, mas não é um plugin: quem o lê é o diretor.js */
 const MAX_ARQUIVOS = 2000, MAX_BYTES = 50 * 1024 * 1024, MAX_VRM = 60 * 1024 * 1024;
 

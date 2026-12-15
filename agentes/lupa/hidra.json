@@ -1,5 +1,5 @@
 {
-  "hidra": 1, "id": "pesq", "nome": "Lupa", "versao": "1.0.0", "autor": "Projeto Hidra", "categoria": "pesquisa", "cor": "#a99eff",
+  "hidra": 1, "id": "pesq", "nome": "Lupa", "versao": "1.0.0", "autor": "Projeto Hydra Node", "categoria": "pesquisa", "cor": "#a99eff",
   "funcao": "Pesquisa e backtest",
   "descricao": "Testa estratégias simples sobre candles reais. Ela manda só os sinais: quem simula as operações, desconta o custo e mede o resultado é a base. Os números vão para o Gain Rank.",
   "execucao": { "tipo": "js", "entrada": "agente.js" },

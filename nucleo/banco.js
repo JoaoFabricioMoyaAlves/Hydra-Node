@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /* Dados locais em um único arquivo SQLite (módulo que já vem no Node). Todo texto passa pelo filtro antes de gravar. */
 const { DatabaseSync } = require('node:sqlite');

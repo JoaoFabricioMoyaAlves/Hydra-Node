@@ -1,11 +1,11 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
-/* Tema de cores da Hidra: duas cores (principal e destaque) que pintam a interface e o ambiente 3D.
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/* Tema de cores do Hydra Node: duas cores (principal e destaque) que pintam a interface e o ambiente 3D.
    Carregado no <head> de cada tela para aplicar o tema salvo antes do primeiro desenho.
    Quem precisa reagir (palco 3D, habitats) ouve o evento 'hidra:tema' na própria janela. */
 (function(){
   var KEY='hidra-tema';
   var LISTA=[
-    {id:'hidra',nome:'Hidra',pri:'#12b97d',sec:'#e3241f'},
+    {id:'hidra',nome:'Hydra Node',pri:'#12b97d',sec:'#e3241f'},
     {id:'ciano',nome:'Ciano',pri:'#5fd6ff',sec:'#8a7dff'},
     {id:'ouro',nome:'Ouro',pri:'#f5b942',sec:'#ff5a3c'},
     {id:'violeta',nome:'Violeta',pri:'#a98bff',sec:'#ff4fd8'},
@@ -32,12 +32,12 @@
   };
   addEventListener('storage',function(e){if(e.key!==KEY)return;atual=ler();pintar(atual);avisar();});
 })();
-/* Tela de fundo do palco: o salão da Hidra ou um cenário de app/fundos/. Para somar um, basta o arquivo e uma linha aqui.
+/* Tela de fundo do palco: o salão do Hydra Node ou um cenário de app/fundos/. Para somar um, basta o arquivo e uma linha aqui.
    Um cenário pode ter modos (claro, escuro): a escolha fica guardada e chega a ele em criar({modo}). */
 (function(){
   var KEY='hidra-fundo',KEYM='hidra-fundo-modo';
   var LISTA=[
-    {id:'salao',nome:'Salão da Hidra',foto:'fundos/salao.webp'},
+    {id:'salao',nome:'Salão do Hydra Node',foto:'fundos/salao.webp'},
     {id:'backrooms',nome:'Backrooms',foto:'fundos/backrooms.webp',arquivo:'./fundos/backrooms.js'},
     {id:'fantasia',nome:'Dark Fantasy',arquivo:'./fundos/fantasia.js',modos:[{id:'claro',nome:'Claro',foto:'fundos/fantasia-claro.webp'},{id:'escuro',nome:'Escuro',foto:'fundos/fantasia-escuro.webp'}]}
   ];

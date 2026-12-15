@@ -1,9 +1,9 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * Os dois jeitos de conversar com um modelo:
  *  - OpenAI: o formato da OpenRouter, do LM Studio e de quase todo servidor local;
- *  - texto: para quem não aceita as ferramentas da Hidra (Claude Code, Codex e modelos locais simples). O catálogo vai
+ *  - texto: para quem não aceita as ferramentas do Hydra Node (Claude Code, Codex e modelos locais simples). O catálogo vai
  *    escrito nas instruções, e o modelo pede uma ferramenta num bloco <usar>{"nome":…,"args":…}</usar>.
  */
 const paraOpenAI = fs => fs.map(f => ({ type: 'function', function: { name: f.nome, description: f.descricao, parameters: f.parametros || { type: 'object', properties: {} } } }));
@@ -41,7 +41,7 @@ function emTexto(mensagens, ferramentas) {
     else conversa.push({ de: m.role === 'assistant' ? 'você' : 'usuário', texto: (m.content || '') + (m.tool_calls || []).map(c => '\n' + ABRE + '{"nome":' + JSON.stringify(c.function.name) + ',"args":' + c.function.arguments + '}' + FECHA).join('') });
   }
   const sistema = mensagens.filter(m => m.role === 'system').map(m => m.content).join('\n\n') + (ferramentas && ferramentas.length
-    ? '\n\n# Ferramentas da Hidra\nEstas são as suas únicas ferramentas; não use nenhuma outra. Para usar, termine a mensagem com um bloco por ferramenta, com JSON válido, e nada depois:\n' + ABRE + '{"nome":"nome_da_ferramenta","args":{}}' + FECHA +
+    ? '\n\n# Ferramentas do Hydra Node\nEstas são as suas únicas ferramentas; não use nenhuma outra. Para usar, termine a mensagem com um bloco por ferramenta, com JSON válido, e nada depois:\n' + ABRE + '{"nome":"nome_da_ferramenta","args":{}}' + FECHA +
       '\nO resultado chega na mensagem seguinte. Nunca invente um resultado. Se não precisar de ferramenta, só responda.\n' + JSON.stringify(ferramentas.map(f => ({ nome: f.nome, descricao: f.descricao, args: f.parametros || {} })))
     : '');
   return { sistema, pedido: 'A conversa até aqui, em JSON, da mais antiga para a mais nova:\n' + JSON.stringify(conversa) + '\n\nEscreva a sua próxima mensagem. Só o texto dela, sem JSON em volta.' };

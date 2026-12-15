@@ -1,6 +1,6 @@
-# Hidra · contrato do gráfico e das operações (protocolo v1 · SDK 1.3)
+# Hydra Node · contrato do gráfico e das operações (protocolo v1 · SDK 1.3)
 
-Este é o padrão que **todo agente da Hidra** segue para:
+Este é o padrão que **todo agente do Hydra Node** segue para:
 
 1. entregar candles a um gráfico, venham do MT5, da Binance, de um CSV ou de qualquer outra origem;
 2. marcar a entrada de uma operação e definir **stop loss** e **stop gain**;
@@ -168,7 +168,7 @@ const ctrl = HidraGrafico.controlarPosicao(canvas, {
 ultimoMapa = HidraGrafico.desenharPosicao(ctx, posicao, eixo, { retrato, previa: ctrl.previa(), foco: ctrl.foco() });
 ```
 
-O diferencial da Hidra continua na entrada: o **retrato do agente** marca onde ele entrou, e arrastar a partir dele cria os stops.
+O diferencial do Hydra Node continua na entrada: o **retrato do agente** marca onde ele entrou, e arrastar a partir dele cria os stops.
 
 **Retrato:** é a foto do rosto do avatar (.vrm) do agente. A base gera essa imagem sozinha quando o personagem carrega. Um agente também pode mandar a própria imagem em `agente.retrato`. Sem nenhum dos dois, aparece a inicial do agente na cor dele.
 

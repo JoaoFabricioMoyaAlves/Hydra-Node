@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). -->
+<!-- Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). -->
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="author" content="João Fabrício Moya Alves - Pacaembu, SP, Brasil"><meta name="copyright" content="© 2026 João Fabrício Moya Alves">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hidra — Mundo dos Agentes</title>
+<title>Hydra Node — Mundo dos Agentes</title>
 <link rel="icon" type="image/png" href="img/logo.png">
 <script src="tema.js"></script>
 <script src="idioma.js"></script>
@@ -12,7 +12,7 @@
 /* VOICE: lúdico e misterioso, um jogo à noite
    IDEA: tabuleiro de jogo de construção no escuro; cada agente acende uma ilha de luz
    PICTURE: o próprio mundo 3D em tela cheia, com personagens VRM
-   COLOUR and TYPE: preto total, cores do tema da Hidra (verde e vermelho do logo por padrão), uma cor por categoria; Cinzel + Manrope
+   COLOUR and TYPE: preto total, cores do tema do Hydra Node (verde e vermelho do logo por padrão), uma cor por categoria; Cinzel + Manrope
    LAYOUT: mundo em tela cheia, painéis finos nos cantos */
 :root{color-scheme:dark;--ink:#e8ecf2;--mut:#8f9aab;--hid:#12b97d;--hid-rgb:18,185,125;--sec:#e3241f;--pan:rgba(8,12,18,.8);--lin:rgba(var(--hid-rgb),.2)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -82,7 +82,7 @@ body[data-fundo=fantasia] #mundo::after{background:linear-gradient(rgba(2,2,10,.
 <div id="mundo"></div>
 <div class="carga" id="carga">Acendendo o mundo…</div>
 <header class="topo">
-  <div class="marca"><h1>Hidra</h1><p>Mundo dos agentes · protótipo</p></div>
+  <div class="marca"><h1>Hydra Node</h1><p>Mundo dos agentes · protótipo</p></div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="Modo"><button id="bExp" aria-pressed="true">Explorar</button><button id="bEd" aria-pressed="false">Editar</button></div>
     <button id="bInst" class="pri">+ Instalar agente</button>
@@ -112,7 +112,7 @@ import {Reflector} from 'three/addons/objects/Reflector.js';
 const $=s=>document.querySelector(s);
 const G=40,HALF=G/2,KEY=(()=>{try{return parent!==window&&parent.Hidra&&parent.Hidra.mundo?'hidra-mundo-n1':'hidra-mundo-v1';}catch(e){return 'hidra-mundo-v1';}})();
 const CAT={
- ceo:{nome:'Salão da Hidra',agente:'Diretor',cor:0x5fd6ff,css:'#5fd6ff',w:5,d:5},
+ ceo:{nome:'Salão do Hydra Node',agente:'Diretor',cor:0x5fd6ff,css:'#5fd6ff',w:5,d:5},
  trade:{nome:'Sala de Operações',agente:'Mobdick',cor:0x3ddc84,css:'#3ddc84',w:4,d:3},
  news:{nome:'Biblioteca',agente:'Arauto',cor:0xffc35c,css:'#ffc35c',w:3,d:4},
  cripto:{nome:'Laboratório Neon',agente:'Neon',cor:0xff4fd8,css:'#ff4fd8',w:3,d:3},
@@ -124,8 +124,8 @@ const P=(()=>{try{return parent!==window&&parent.Hidra&&parent.Hidra.mundo||null
 function lerAgentes(){if(!P)return;const l=P();Object.keys(CAT).forEach(k=>{if(!l.some(a=>a.k===k)&&!habs.some(h=>h.k===k))delete CAT[k];});
  l.forEach(a=>{const c=CAT[a.k]||(CAT[a.k]={w:3,d:3});porCasa(c,a.casa);c.nome=c.casa&&c.casa.nome||a.habitat||c.n0||'Habitat '+a.nome;c.agente=a.nome;c.css=a.cor;c.cor=parseInt(a.cor.slice(1),16);TAREFAS[a.k]=[a.tarefa];if(!ORDEM.includes(a.k))ORDEM.push(a.k);});}
 const ORDEM=Object.keys(CAT);
-/* os desenhos da própria Hidra: qualquer agente pode usar um deles */
-const BASES={padrao:['Cristal',3,3],ceo:['Salão da Hidra',5,5],trade:['Sala de Operações',4,3],news:['Biblioteca',3,4],cripto:['Laboratório Neon',3,3],pesq:['Observatório',3,3],risco:['Farol',3,3],macro:['Vulcão Macro',4,4]};
+/* os desenhos da própria Hydra Node: qualquer agente pode usar um deles */
+const BASES={padrao:['Cristal',3,3],ceo:['Salão do Hydra Node',5,5],trade:['Sala de Operações',4,3],news:['Biblioteca',3,4],cripto:['Laboratório Neon',3,3],pesq:['Observatório',3,3],risco:['Farol',3,3],macro:['Vulcão Macro',4,4]};
 const deBase=b=>({ref:'base.'+b,base:b,v:'base.'+b,nome:BASES[b][0],largura:BASES[b][1],profundidade:BASES[b][2]});
 function porCasa(c,casa){c.w0??=c.w;c.d0??=c.d;c.n0??=c.nome||'';if(casa&&casa.base)casa=BASES[casa.base]?deBase(casa.base):null;c.casa=casa||null;c.w=c.casa?c.casa.largura:c.w0;c.d=c.casa?c.casa.profundidade:c.d0;}
 const INICIAL=[{k:'ceo',gx:17,gz:17,rot:0},{k:'trade',gx:10,gz:18,rot:1},{k:'news',gx:24,gz:16,rot:3}];
@@ -267,10 +267,10 @@ function construir(g,c,h){const casa=c.casa,base='habitat/'+casa.ref+'/'+casa.v+
  lote.position.y=.22;
  const fora=()=>!h.foto&&!habs.includes(h);
  h.feito=Promise.all(casa.pecas.map(peca)).then(l=>{if(fora()){l.forEach(soltarCasa);return;}l.forEach(o=>lote.add(o));lote.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});},
-  err=>{console.warn('[Hidra] construção '+casa.ref,err);if(fora())return;if(h.foto)throw err;const x='Não consegui abrir a construção de '+c.agente+'. Ele usa a padrão da Hidra.';estado.textContent=x;registrar('Hidra',x,'#ff9a45');reserva=(BUILD[h.k]||BUILD.padrao)(g,c,h);});
+  err=>{console.warn('[Hydra Node] construção '+casa.ref,err);if(fora())return;if(h.foto)throw err;const x='Não consegui abrir a construção de '+c.agente+'. Ele usa a padrão do Hydra Node.';estado.textContent=x;registrar('Hydra Node',x,'#ff9a45');reserva=(BUILD[h.k]||BUILD.padrao)(g,c,h);});
  return(t,dt)=>{giros.forEach(([o,v])=>{o.rotation.y+=v*dt;});mixers.forEach(m=>m.update(dt));if(reserva)reserva(t,dt);};}
 
-/* quem desenha a construção de c: as peças da pasta, um desenho da Hidra ou, sem escolha, o de sempre */
+/* quem desenha a construção de c: as peças da pasta, um desenho do Hydra Node ou, sem escolha, o de sempre */
 const erguer=(g,c,h)=>(c.casa&&c.casa.pecas?construir:BUILD[c.casa?c.casa.base:h.k]||BUILD.padrao)(g,c,h);
 const habs=[],ags=[],tags=$('#tags');
 const dims=(h,r=h.rot)=>r%2?[h.d,h.w]:[h.w,h.d];
@@ -364,8 +364,8 @@ async function vestir(a,buf){a.carregando=true;
   estado.textContent='Personagem aplicado em '+CAT[a.k].agente+'.';registrar(CAT[a.k].agente,'ganhou um corpo VRM',CAT[a.k].css);}
  catch(e){estado.textContent=P?'Não consegui ler o personagem de '+CAT[a.k].agente+'. Ele aparece como holograma.':'Não foi possível ler um dos arquivos .vrm.';}
  finally{a.carregando=false;}}
-/* movimentos que vêm com a Hidra; sem eles, vale a animação própria logo abaixo */
-let mov=null,movs=[];import('./movimentos/movimentos.js').then(async m=>{movs=(await m.lerPacote()).filter(d=>d.tipo!=='gesto');mov=m;}).catch(e=>console.warn('sem os movimentos da Hidra',e));
+/* movimentos que vêm com o Hydra Node; sem eles, vale a animação própria logo abaixo */
+let mov=null,movs=[];import('./movimentos/movimentos.js').then(async m=>{movs=(await m.lerPacote()).filter(d=>d.tipo!=='gesto');mov=m;}).catch(e=>console.warn('sem os movimentos do Hydra Node',e));
 const VEL=.8;/* velocidade de quem tem corpo, em unidades do mundo por segundo */
 function clipeDoAgente(a,dt){const tipo=a.est==='andando'&&a.vel>0?'andar':a.est==='dentro'&&a.em!==a.h?'fala':'parado',e=a.clipe;
  if(!a.mx){a.mx=new THREE.AnimationMixer(a.vrm.scene);a.acs={};}
@@ -425,7 +425,7 @@ function limpar(){habs.forEach(h=>{S.remove(h.g);h.placa.remove();});ags.forEach
 function lugarLivre(h){const cx=HALF-(h.w>>1),cz=HALF-(h.d>>1);for(let f=1;f>=0;f--)for(let r=0;r<HALF;r++)for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;if(valido(h,cx+dx,cz+dz,0,f))return[cx+dx,cz+dz];}return null;}
 const bInst=$('#bInst');
 function atualizarInst(){if(P){bInst.disabled=false;bInst.textContent='+ Agentes';return;}const falta=ORDEM.find(k=>!temK(k));bInst.disabled=!falta;bInst.textContent=falta?'+ Instalar '+CAT[falta].agente:'Todos instalados';}
-function instalarK(k){if(!CAT[k]||temK(k))return;const c=CAT[k],l=lugarLivre({w:c.w,d:c.d});if(!l){registrar('Hidra','sem espaço livre no mapa','#8f9aab');return;}
+function instalarK(k){if(!CAT[k]||temK(k))return;const c=CAT[k],l=lugarLivre({w:c.w,d:c.d});if(!l){registrar('Hydra Node','sem espaço livre no mapa','#8f9aab');return;}
  const h=criarHab(k,l[0],l[1],0,performance.now());registrar(c.agente,'chegou · '+c.nome+' acendeu',c.css);cam.alvo.copy(h.g.position);salvar();atualizarInst();replanejar();
  if(parent!==window)parent.postMessage({hidra:'instalado',k},location.origin);}
 bInst.onclick=()=>{if(P){parent.postMessage({hidra:'verAgentes'},location.origin);return;}const k=ORDEM.find(k=>!temK(k));if(!k)return;if(parent!==window)parent.postMessage({hidra:'pedir',k},location.origin);else instalarK(k);};
@@ -437,7 +437,7 @@ function instaladosApp(){try{const s=JSON.parse(localStorage.getItem(APP)||'null
 function sincronizar(){if(P){sincronizarN();return;}instaladosApp().forEach(k=>{if(CAT[k]&&!temK(k))instalarK(k);});}
 addEventListener('storage',e=>{if(!P&&(e.key===APP||e.key===FILA)){filaPendente();sincronizar();}});
 if(parent!==window)document.body.classList.add('emb');
-$('#bReset').onclick=()=>{try{localStorage.removeItem(KEY);}catch(e){}cancelarColocar();fecharBalao();inv=[];salvarInv();desenharInv();limpar();itens.length=0;montar(INICIAL,true);registrar('Diretor','a Hidra acordou','#5fd6ff');cam.alvo.set(0,0,0);sincronizar();};
+$('#bReset').onclick=()=>{try{localStorage.removeItem(KEY);}catch(e){}cancelarColocar();fecharBalao();inv=[];salvarInv();desenharInv();limpar();itens.length=0;montar(INICIAL,true);registrar('Diretor','o Hydra Node acordou','#5fd6ff');cam.alvo.set(0,0,0);sincronizar();};
 
 let modo='explorar',sel=null,arr=null;
 const selM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:HidraTema.num(HidraTema.atual().pri),transparent:true,opacity:.22,depthWrite:false}));selM.rotation.x=-Math.PI/2;selM.position.y=.015;selM.visible=false;S.add(selM);
@@ -470,7 +470,7 @@ function tirar(h){if(balaoH===h)fecharBalao();if(sel===h){sel=null;marca();}cons
 function coletar(h){const c=CAT[h.k];fecharBalao();if(!tirar(h))return;
  inv.push(h.k);salvarInv();salvar();replanejar();atualizarInst();desenharInv();registrar(c.agente,c.nome+' foi para o inventário',c.css);}
 
-/* ---- Galeria: todas as construções que a Hidra conhece, para trocar a de um agente ---- */
+/* ---- Galeria: todas as construções que o Hydra Node conhece, para trocar a de um agente ---- */
 const gal=document.createElement('dialog');gal.className='galeria';gal.setAttribute('aria-labelledby','galT');document.body.append(gal);let galVez=0;
 gal.addEventListener('close',()=>{galVez++;gal.replaceChildren();});gal.addEventListener('click',e=>{if(e.target===gal)gal.close();});
 const no=(t,cl,tx)=>{const x=document.createElement(t);if(cl)x.className=cl;if(tx!=null)x.textContent=tx;return x;};
@@ -481,11 +481,11 @@ async function abrirGaleria(k){const c=CAT[k],vez=++galVez,tem=habs.find(h=>h.k=
  const cab=no('header'),h2=no('h2',null,'Alterar o habitat de '+c.agente),x=no('button',null,'Fechar'),corpo=no('div','gal-corpo'),pe=no('footer');h2.id='galT';x.type='button';x.onclick=()=>gal.close();cab.append(h2,x);
  gal.style.setProperty('--c',c.css);corpo.append(no('p','gal-nota','Lendo as pastas dos agentes…'));gal.replaceChildren(cab,corpo,pe);if(!gal.open)gal.showModal();
  let deles=[];try{if(P)deles=await parent.Hidra.habitats();}catch(e){pe.append(no('p','gal-nota','Não consegui ler as pastas dos agentes.'));}if(vez!==galVez)return;
- const fotos=[],grupo=(t,l)=>{if(!l.length)return;const g=no('div','gal-grade');corpo.append(no('h3',null,t),g);l.forEach(o=>{const b=no('button','gal-item'),q=no('span','gal-foto'),d=no('small',null,o.dono||'Hidra'),uso=o.v===atual;b.type='button';b.setAttribute('aria-pressed',String(uso));d.translate=false;
+ const fotos=[],grupo=(t,l)=>{if(!l.length)return;const g=no('div','gal-grade');corpo.append(no('h3',null,t),g);l.forEach(o=>{const b=no('button','gal-item'),q=no('span','gal-foto'),d=no('small',null,o.dono||'Hydra Node'),uso=o.v===atual;b.type='button';b.setAttribute('aria-pressed',String(uso));d.translate=false;
   b.append(q,no('b',null,o.nome||'Habitat '+o.dono),d);if(o.pasta){const p=no('small','gal-pasta',o.pasta);p.translate=false;b.append(p);}
   if(uso)q.append(no('i',null,'Em uso'));if(o.livre===false){b.disabled=true;q.append(no('em',null,'Aprove o agente para usar'));}else fotos.push([o,q]);
   b.onclick=()=>{if(uso){gal.close();return;}usarCasa(k,o);};g.append(b);});};
- corpo.replaceChildren();grupo('Das pastas dos agentes',deles.filter(o=>o.ref.startsWith('agente.')));grupo('Prontos, vêm com a Hidra',deles.filter(o=>o.ref.startsWith('pronto.')));grupo('Desenhos da Hidra',Object.keys(BASES).map(deBase));
+ corpo.replaceChildren();grupo('Das pastas dos agentes',deles.filter(o=>o.ref.startsWith('agente.')));grupo('Prontos, vêm com o Hydra Node',deles.filter(o=>o.ref.startsWith('pronto.')));grupo('Desenhos do Hydra Node',Object.keys(BASES).map(deBase));
  if(P){const b=no('button',null,'Abrir pasta');b.type='button';b.onclick=()=>parent.Hidra.abrirPasta(k).catch(()=>{});pe.append(no('p','gal-nota','Para criar a sua, ponha a construção na pasta habitat/ deste agente.'),b);}
  (corpo.querySelector('[aria-pressed=true]')||x).focus();fotografar(fotos,c,()=>vez===galVez);}
 async function usarCasa(k,o){try{if(P)await parent.Hidra.escolherHabitat(k,o.ref);else{const v=casasDemo();v[k]=o.base;localStorage.setItem(CASAS,JSON.stringify(v));porCasa(CAT[k],o);CAT[k].nome=o.nome;const h=habs.find(x=>x.k===k);if(h)reformar(h);}gal.close();}
@@ -577,7 +577,7 @@ const areaHabs=()=>{let a=[99,-99,99,-99];habs.forEach(h=>{const[w,d]=dims(h);a=
 const LUZ0={ceu:ceu.intensity,chao:ceu.groundColor.getHex(),lua:lua.intensity},CRIAM={};let ambId='salao',areaAtual='';
 function pintarMundo(){temaMundo(HidraTema.atual());const l=cenario&&cenario.luzes;ceu.intensity=l?l.ceu[2]:LUZ0.ceu;ceu.groundColor.set(l?l.ceu[1]:LUZ0.chao);lua.intensity=l?l.lua[1]:LUZ0.lua;if(l){ceu.color.set(l.ceu[0]);lua.color.set(l.lua[0]);}}
 async function ambiente(){const modo=HidraFundo.modo(),f=HidraFundo.LISTA.find(x=>x.id===HidraFundo.atual())||HidraFundo.LISTA[0],ch=f.modos?f.id+':'+modo:f.id;ambId=ch;let c=null;
- if(f.arquivo)try{const criar=CRIAM[f.id]||(CRIAM[f.id]=(await import(f.arquivo)).criarMundo);if(ambId!==ch)return;const livre=areaHabs();c=criar({aniso:ANISO,calmo,modo,livre});areaAtual=livre.join();}catch(e){console.warn('[Hidra] não consegui abrir o ambiente:',e);}
+ if(f.arquivo)try{const criar=CRIAM[f.id]||(CRIAM[f.id]=(await import(f.arquivo)).criarMundo);if(ambId!==ch)return;const livre=areaHabs();c=criar({aniso:ANISO,calmo,modo,livre});areaAtual=livre.join();}catch(e){console.warn('[Hydra Node] não consegui abrir o ambiente:',e);}
  if(ambId!==ch)return;if(cenario){S.remove(cenario.grupo);cenario.soltar();}cenario=c;if(c)S.add(c.grupo);chao.visible=!c;if(refl)refl.visible=QUAL[Q].refl&&!c;
  const n=c?c.nevoa:{cor:0,perto:24,longe:52};S.background.set(n.cor);S.fog.color.set(n.cor);S.fog.near=n.perto;S.fog.far=n.longe;document.body.dataset.fundo=c?f.id:'salao';pintarMundo();}
 pintarMundo();addEventListener('hidra:tema',pintarMundo);ambiente();addEventListener('hidra:fundo',ambiente);
@@ -585,7 +585,7 @@ pintarMundo();addEventListener('hidra:tema',pintarMundo);ambiente();addEventList
 setInterval(()=>{if(cenario&&modo!=='editar'&&!colocando&&areaHabs().join()!==areaAtual)ambiente();},500);
 let q0='media';try{q0=localStorage.getItem(KEY+'-q')||'media';}catch(e){}setQual(q0);
 if(P){lerAgentes();$('#lVrm').hidden=true;inv=inv.filter(k=>CAT[k]);document.querySelectorAll('.marca p').forEach(p=>{p.textContent='Mundo dos agentes';});document.querySelectorAll('.nota').forEach(p=>{if(/Agentes de exemplo/.test(HidraIdioma.original(p)))p.textContent='Para trocar um personagem, abra a ficha do agente na tela Agentes.';});}
-tam();montar(carregar(),true);desenharInv();setModo('explorar');registrar('Diretor','a Hidra acordou','#5fd6ff');filaPendente();sincronizar();$('#carga').remove();requestAnimationFrame(quadro);
+tam();montar(carregar(),true);desenharInv();setModo('explorar');registrar('Diretor','o Hydra Node acordou','#5fd6ff');filaPendente();sincronizar();$('#carga').remove();requestAnimationFrame(quadro);
 if(!P)fila.then(vrmLocais);
 </script>
 </body></html>

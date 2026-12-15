@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * Os poderes do Diretor neste computador: ver pastas, ler arquivos de texto e rodar comandos. Aqui só se faz; quem pergunta
@@ -16,7 +16,7 @@ function criarMaquina({ fechada, aberta, tempo = TEMPO } = {}) {
     if (typeof caminho !== 'string' || !path.isAbsolute(caminho)) throw new Error('Diga o caminho completo.');
     let r; try { r = fs.realpathSync.native(caminho); } catch { throw new Error('Não encontrei ' + caminho + '.'); }
     const certo = p => { try { return fs.realpathSync.native(p); } catch { return p; } };
-    if (fechada && dentroDe(certo(fechada), r) && !(aberta && dentroDe(certo(aberta), r))) throw new Error('A pasta de dados da Hidra (cofre e histórico) não pode ser lida pelo Diretor.');
+    if (fechada && dentroDe(certo(fechada), r) && !(aberta && dentroDe(certo(aberta), r))) throw new Error('A pasta de dados do Hydra Node (cofre e histórico) não pode ser lida pelo Diretor.');
     return r;
   }
   function verPasta(caminho) {

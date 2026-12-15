@@ -1,6 +1,6 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 /*
- * Hidra · ferramentas de desenho do gráfico (SDK 1.2)
+ * Hydra Node · ferramentas de desenho do gráfico (SDK 1.2)
  * ---------------------------------------------------------------------------
  * As ferramentas do menu "caixa de ferramentas": linhas, Fibonacci e Gann, formas,
  * padrões, previsão e medição, anotações. Seguem o modelo das plataformas de mercado

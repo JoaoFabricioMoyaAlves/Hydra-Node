@@ -1,8 +1,8 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * conexao.json: o documento que diz à base como ler um gráfico, uma carteira ou notícias, sem código. Aqui ficam a
- * conferência de cada pedido do documento e a leitura da resposta (JSON ou RSS) no formato padrão da Hidra.
+ * conferência de cada pedido do documento e a leitura da resposta (JSON ou RSS) no formato padrão do Hydra Node.
  * Nada aqui usa a rede: quem busca é rede.js, só nos domínios do documento, que o usuário vê antes de aprovar.
  *   {simbolo}  chaves simples: parâmetro que a base preenche       {{NOME}}  chaves duplas: variável do cofre
  */

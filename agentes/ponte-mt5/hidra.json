@@ -1,5 +1,5 @@
 {
-  "hidra": 1, "id": "mt5", "nome": "Ponte MT5", "versao": "0.1.0", "autor": "Projeto Hidra", "categoria": "financeiro", "cor": "#6fb7ff",
+  "hidra": 1, "id": "mt5", "nome": "Ponte MT5", "versao": "0.1.0", "autor": "Projeto Hydra Node", "categoria": "financeiro", "cor": "#6fb7ff",
   "funcao": "Cotações do seu MetaTrader 5",
   "descricao": "Entrega à base os candles do MetaTrader 5 aberto neste computador. Só chama funções de leitura: não pede senha e não envia ordens. Precisa do Python e do pacote MetaTrader5 instalados.",
   "execucao": { "tipo": "programa", "comando": "python", "entrada": "ponte.py" },

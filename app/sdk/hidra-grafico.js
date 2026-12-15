@@ -1,5 +1,5 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
-/*! Hidra · contrato do gráfico e das operações · v1.3.0 · licença MIT
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node · contrato do gráfico e das operações · v1.3.0 · licença MIT
  *
  * Base comum que todo agente usa para:
  *   1. entregar candles ao gráfico (contrato mínimo de dados + adaptadores de fonte);
@@ -168,7 +168,7 @@
         msDoTempo(tf);
         const bruto = await f.historico(simbolo, tf, Object.assign({ n: 300 }, opc));
         const r = normalizarCandles(bruto || [], { tf });
-        if (r.erros.length && typeof console !== 'undefined') console.warn('[Hidra] fonte ' + f.id + ' · ' + simbolo + ' ' + tf + ': ' + r.erros.length + ' candle(s) descartado(s)', r.erros.slice(0, 5));
+        if (r.erros.length && typeof console !== 'undefined') console.warn('[Hydra Node] fonte ' + f.id + ' · ' + simbolo + ' ' + tf + ': ' + r.erros.length + ' candle(s) descartado(s)', r.erros.slice(0, 5));
         return r.candles;
       },
       assinar: typeof f.assinar === 'function' ? function (simbolo, tf, aoCandle) {
@@ -374,7 +374,7 @@
   /* ---------------------------------------------------- 6. desenho padrão */
   /*
    * desenharPosicao(ctx, posicao, eixo, opc) desenha sobre um gráfico já desenhado, no padrão das plataformas
-   * de mercado (TradingView, MetaTrader 5, Profit), mais o diferencial da Hidra (o rosto do agente na entrada):
+   * de mercado (TradingView, MetaTrader 5, Profit), mais o diferencial do Hydra Node (o rosto do agente na entrada):
    *   - linha tracejada da entrada até a borda direita, com o RESULTADO ATUAL na etiqueta da ponta;
    *   - linhas tracejadas do stop gain (verde) e do stop loss (vermelha), com o VALOR que se ganha/perde na ponta;
    *   - faixas suaves de ganho e de perda entre a entrada e cada stop (como a ferramenta de posição do TradingView);

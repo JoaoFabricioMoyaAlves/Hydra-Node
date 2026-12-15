@@ -1,9 +1,9 @@
 # Autoria
 
-**Hidra** foi criada por **João Fabrício Moya Alves**, em **Pacaembu, SP, Brasil**, em **2026**.
+**Hydra Node** foi criado por **João Fabrício Moya Alves**, em **Pacaembu, SP, Brasil**, em **2026**.
 
 - Primeiro commit público: 10/12/2026, no repositório
-  [JoaoFabricioMoyaAlves/project-hidra-beta](https://github.com/JoaoFabricioMoyaAlves/project-hidra-beta).
+  [JoaoFabricioMoyaAlves/hydra-node](https://github.com/JoaoFabricioMoyaAlves/hydra-node).
 - O programa instalável oficial é publicado apenas nos Releases desse repositório e,
   quando assinado, traz o editor "João Fabrício Moya Alves" no certificado.
 
@@ -33,8 +33,8 @@ Kay Lousberg (KayKit), sob [CC0 1.0](https://creativecommons.org/publicdomain/ze
 
 ## Uso e cópias
 
-A Hidra é software livre sob a [licença MIT](LICENSE). Você pode usar, copiar, modificar
+O Hydra Node é software livre sob a [licença MIT](LICENSE). Você pode usar, copiar, modificar
 e distribuir, **desde que mantenha o aviso de copyright e a licença** em todas as cópias
 ou partes substanciais do software. Remover o aviso de autoria descumpre a licença.
 
-Forks e versões modificadas não são a Hidra oficial e não devem se apresentar como tal.
+Forks e versões modificadas não são o Hydra Node oficial e não devem se apresentar como tal.

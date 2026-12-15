@@ -1,7 +1,7 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
- * Núcleo da Hidra: junta cofre, filtro, banco, gateway, agentes, mesa simulada e Diretor.
+ * Núcleo do Hydra Node: junta cofre, filtro, banco, gateway, agentes, mesa simulada e Diretor.
  * Não depende do Electron: quem o hospeda entrega a pasta de dados, o "protetor" do cofre e os executores.
  */
 const path = require('node:path');
@@ -465,7 +465,7 @@ function criarNucleo({ pastaDados, pastasAgentes, pastaProntos, pastaModelos, li
   /** Ferramentas de conversa que a base dá a cada agente, conforme as pastas que ele tem. */
   function ferramentasDaBase(a) {
     const l = [], perm = a.manifesto.permissoes || {}, com = f => a.funcoes.includes(f), doc = { type: 'object', properties: {} };
-    if (com('grafico')) l.push({ nome: 'ver_grafico', descricao: 'Preço atual, tendência, IFR, ATR, suporte e resistência de um ativo que você acompanha, calculados pela Hidra sobre candles reais.',
+    if (com('grafico')) l.push({ nome: 'ver_grafico', descricao: 'Preço atual, tendência, IFR, ATR, suporte e resistência de um ativo que você acompanha, calculados pelo Hydra Node sobre candles reais.',
       parametros: { type: 'object', properties: { simbolo: { type: 'string', description: 'Um destes: ' + [...new Set([...(a.manifesto.graficos || []), ...(a.manifesto.ativos || []), ...graficos.filter(g => g.agente === a.id)].map(x => x.simbolo))].slice(0, 40).join(', ') }, tf: { type: 'string', enum: Object.keys(HG.TEMPOS) } }, required: ['simbolo'] },
       fazer: async p => {
         const g = [...(a.manifesto.graficos || []), ...graficos.filter(x => x.agente === a.id)].find(x => x.simbolo === p.simbolo), e = acharAtivo(p.simbolo, g && g.fonte, a.id);

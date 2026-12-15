@@ -1,5 +1,5 @@
-/* Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026.
-   Movimentos que vêm com a Hidra: lê a lista, abre cada .vrma e prepara o clipe para o personagem.
+/* Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026.
+   Movimentos que vêm com o Hydra Node: lê a lista, abre cada .vrma e prepara o clipe para o personagem.
    Usado pelo palco (index.html) e pelos Habitats (mundo.html). As fontes e licenças estão em LEIA-ME.md. */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -12,7 +12,7 @@ export async function abrirVrma(buf){
  if(!leitor){leitor=new GLTFLoader();leitor.register(p=>new VRMAnimationLoaderPlugin(p));}
  return (await leitor.parseAsync(buf,'')).userData.vrmAnimations?.[0]||null;}
 
-/* Lê o pacote da Hidra. Cada item de lista.json: {arq, tipo, laco, ini, fim, frente}
+/* Lê o pacote do Hydra Node. Cada item de lista.json: {arq, tipo, laco, ini, fim, frente}
    tipo: parado | fala | andar | gesto; laco = o fim encontra o começo; ini/fim = trecho em segundos;
    frente = gravação virada para outro lado, que precisa ser girada para a frente. Um arquivo com problema é pulado. */
 export async function lerPacote(){

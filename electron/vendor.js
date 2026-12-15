@@ -1,5 +1,5 @@
 /*
- * Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026.
+ * Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026.
  * Copia as bibliotecas 3D (three.js e VRM) para vendor/, que vai dentro do programa,
  * para o app funcionar sem internet. Roda antes de "npm start" e "npm run build".
  */

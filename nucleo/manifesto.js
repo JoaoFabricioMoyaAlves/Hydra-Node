@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /*
  * hidra.json (versão 1): o contrato entre um agente e a base. Aqui ele é conferido campo a campo; o que não é
@@ -102,7 +102,7 @@ function fatos(m, conexoes = {}, habitat = null) {
   const p = m.permissoes || {}, net = p.internet || [], cofre = p.cofre || [];
   const livre = m.execucao.tipo === 'programa', { carteira, noticias } = conexoes, minutos = d => 'a cada ' + d.aCada + ' min';
   return [
-    ['Isolamento', livre ? 'nenhum: roda como um programa comum do seu computador' : m.execucao.tipo === 'base' ? 'não tem código: a própria Hidra faz o que a pasta descreve' : 'sandbox: sem acesso a arquivos nem à internet direta', livre ? 1 : 0],
+    ['Isolamento', livre ? 'nenhum: roda como um programa comum do seu computador' : m.execucao.tipo === 'base' ? 'não tem código: o próprio Hydra Node faz o que a pasta descreve' : 'sandbox: sem acesso a arquivos nem à internet direta', livre ? 1 : 0],
     ['Internet', livre ? 'sem controle da base' + (net.length ? ' (declara: ' + net.join(', ') + ')' : '') : net.length ? net.join(', ') : 'não', livre ? 1 : 0],
     ['Cofre', cofre.length ? cofre.map(c => c.nome + ' → ' + c.dominio).join(', ') : 'não', cofre.length ? 1 : 0],
     ['Cotações', m.fonte ? 'fornece: ' + m.fonte.nome + (m.fonte.procura ? ' (e procura ativos)' : '') : p.mercado ? 'lê' : 'não', 0],

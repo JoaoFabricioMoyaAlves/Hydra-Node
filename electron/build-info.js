@@ -1,6 +1,6 @@
 /*
- * Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026.
- * Grava a data de geração da versão, mostrada em "Ajuda > Sobre a Hidra".
+ * Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026.
+ * Grava a data de geração da versão, mostrada em "Ajuda > Sobre o Hydra Node".
  */
 'use strict';
 const fs = require('node:fs');

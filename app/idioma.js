@@ -1,4 +1,4 @@
-/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
+/*! Hydra Node - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 /* Idioma da interface. O código é escrito em português e esta camada traduz o que aparece: textos, dicas e o que é desenhado
    nos gráficos. O dicionário de cada idioma fica em idiomas/<id>.js, com o texto em português como chave e {} no lugar do que
    muda ("Abrir gráfico {}"). O que não está no dicionário aparece em português. Nomes, conversas e notícias não passam por
