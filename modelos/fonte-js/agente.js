@@ -1,3 +1,4 @@
+/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /* Modelo de agente que fornece cotações. Guia: docs/criar-agente.md */
 const DIA = 864e5, SERIES = { USDBRL: 1, EURBRL: 21619 }; /* número de cada série no Banco Central */

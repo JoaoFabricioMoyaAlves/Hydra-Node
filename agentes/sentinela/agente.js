@@ -1,3 +1,4 @@
+/*! Hidra - criado por João Fabrício Moya Alves - Pacaembu, SP, Brasil - 2026. © 2026 João Fabrício Moya Alves. Licença MIT: mantenha este aviso (ver LICENSE e AUTORIA.md). */
 'use strict';
 /* Sentinela: regras fixas de risco sobre a mesa simulada. */
 const DONO = p => (p.agente === 'voce' ? 'Sua posição' : 'A posição de um agente');
