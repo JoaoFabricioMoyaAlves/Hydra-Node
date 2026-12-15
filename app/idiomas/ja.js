@@ -884,8 +884,8 @@
  "Agente do Hydra Node (.zip)": "Hydra Nodeエージェント（.zip）",
  "Atualizações só funcionam no programa instalado.": "更新はインストール版でのみ利用できます。",
  "Atualização pronta": "更新の準備完了",
- "O Hydra Node {} foi baixada.": "Hydra Node {} をダウンロードしました。",
- "Ela será instalada quando você fechar o programa. Quer reiniciar agora?": "プログラムを閉じるとインストールされます。今すぐ再起動しますか？",
+ "O Hydra Node {} foi baixado.": "Hydra Node {} をダウンロードしました。",
+ "Ele será instalado quando você fechar o programa. Quer reiniciar agora?": "プログラムを閉じるとインストールされます。今すぐ再起動しますか？",
  "Reiniciar agora": "今すぐ再起動",
  "Depois": "後で",
  "Você já está na versão mais recente do Hydra Node.": "Hydra Nodeは最新版です。",
@@ -1070,5 +1070,16 @@
  "Claro": "ライト",
  "Escuro": "ダーク",
  "Modo do cenário": "シーンのモード",
- "Software livre sob a licença MIT": "MITライセンスのフリーソフトウェア"
+ "Software livre sob a licença MIT": "MITライセンスのフリーソフトウェア",
+ "Atualizações": "アップデート",
+ "O Hydra Node procura versões novas ao abrir, baixa sem atrapalhar e instala sozinho quando você fecha o programa.": "Hydra Nodeは起動時に新しいバージョンを探し、裏でダウンロードして、プログラムを閉じたときに自動でインストールします。",
+ "Atualização automática": "自動アップデート",
+ "Procurar agora": "今すぐ確認",
+ "Reiniciar e atualizar": "再起動して更新",
+ "Versão {}": "バージョン {}",
+ "Procurando atualizações…": "アップデートを確認中…",
+ "Baixando a versão {}: {}%": "バージョン {} をダウンロード中：{}%",
+ "A versão {} está pronta e entra quando você fechar o programa.": "バージョン {} の準備ができました。プログラムを閉じるとインストールされます。",
+ "Você está na versão mais recente.": "最新バージョンです。",
+ "Atualização automática desligada.": "自動アップデートはオフです。"
 });

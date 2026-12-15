@@ -884,8 +884,8 @@
  "Agente do Hydra Node (.zip)": "Hidra-Agent (.zip)",
  "Atualizações só funcionam no programa instalado.": "Updates funktionieren nur im installierten Programm.",
  "Atualização pronta": "Update bereit",
- "O Hydra Node {} foi baixada.": "Hydra Node {} wurde heruntergeladen.",
- "Ela será instalada quando você fechar o programa. Quer reiniciar agora?": "Es wird beim Schließen des Programms installiert. Jetzt neu starten?",
+ "O Hydra Node {} foi baixado.": "Hydra Node {} wurde heruntergeladen.",
+ "Ele será instalado quando você fechar o programa. Quer reiniciar agora?": "Es wird beim Schließen des Programms installiert. Jetzt neu starten?",
  "Reiniciar agora": "Jetzt neu starten",
  "Depois": "Später",
  "Você já está na versão mais recente do Hydra Node.": "Du hast bereits die neueste Version von Hydra Node.",
@@ -1070,5 +1070,16 @@
  "Claro": "Hell",
  "Escuro": "Dunkel",
  "Modo do cenário": "Modus der Szene",
- "Software livre sob a licença MIT": "Freie Software unter der MIT-Lizenz"
+ "Software livre sob a licença MIT": "Freie Software unter der MIT-Lizenz",
+ "Atualizações": "Updates",
+ "O Hydra Node procura versões novas ao abrir, baixa sem atrapalhar e instala sozinho quando você fecha o programa.": "Hydra Node sucht beim Start nach neuen Versionen, lädt sie im Hintergrund herunter und installiert sie selbst, wenn du das Programm schließt.",
+ "Atualização automática": "Automatische Updates",
+ "Procurar agora": "Jetzt suchen",
+ "Reiniciar e atualizar": "Neu starten und aktualisieren",
+ "Versão {}": "Version {}",
+ "Procurando atualizações…": "Suche nach Updates…",
+ "Baixando a versão {}: {}%": "Version {} wird heruntergeladen: {}%",
+ "A versão {} está pronta e entra quando você fechar o programa.": "Version {} ist bereit und wird installiert, wenn du das Programm schließt.",
+ "Você está na versão mais recente.": "Du hast die neueste Version.",
+ "Atualização automática desligada.": "Automatische Updates sind aus."
 });

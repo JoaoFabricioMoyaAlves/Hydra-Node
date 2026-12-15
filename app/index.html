@@ -436,6 +436,9 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
       <label class="campo">Qualidade gráfica<select class="sel" id="qual"><option value="baixa">Leve</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
       <label class="toggle"><input type="checkbox" id="tLeve">Modo trading leve</label>
       <label class="campo">Modo espera do chat depois de<select class="sel" id="selEsp"><option value="10">10 segundos (para testar)</option><option value="60">1 minuto</option><option value="300">5 minutos</option><option value="0">Nunca</option></select></label></div>
+    <div class="card" id="cardAtu" hidden><h3>Atualizações</h3><p>O Hydra Node procura versões novas ao abrir, baixa sem atrapalhar e instala sozinho quando você fecha o programa.</p>
+      <label class="toggle"><input type="checkbox" id="tAtu" checked>Atualização automática</label>
+      <div class="linha-bt"><button class="bt" id="bAtu" type="button">Procurar agora</button><button class="bt" id="bAtuReini" type="button" hidden>Reiniciar e atualizar</button></div><p class="nota" id="atuInfo" aria-live="polite"></p></div>
     <div class="card"><h3>Limite de gasto por agente</h3><p>Ao chegar no limite do dia o agente pausa sozinho e o Diretor avisa.</p><div id="limites"></div></div>
     <p class="autoria">© 2026 João Fabrício Moya Alves · <span>Software livre sob a licença MIT</span></p>
   </div>
@@ -1424,9 +1427,15 @@ function eventoN(e){
  else if(e.canal==='graficos')graficosN(e.graficos);
  else if(e.canal==='diagnostico'){(NEST.diagnostico=NEST.diagnostico||{})[e.agente]=e.lista;if(tela==='agentes'&&ficha===e.agente){$('#ficha .diag')?.remove();diagN($('#ficha .ficha-esq'),ficha);}}
  else if(e.canal==='carteiras'){if(tela==='cart')renderCart();}
+ else if(e.canal==='atualizacao')atuN(e.atualizacao);
  else if(e.canal==='avisos'){AVISOS=e.avisos;listarAbertas();}
  else if(e.canal==='tarefa'){if(AG[e.agente])AG[e.agente].tarefa=e.texto;abrirMundo({hidra:'tarefa',k:e.agente,texto:e.texto,com:e.com});if(tela==='agentes'&&ficha===e.agente){const p=$('#ficha .tarefa');if(p&&ativo(ficha))p.textContent='Agora: '+e.texto;}}}
-function iniciarN(){const E=NEST;document.body.classList.add('nativo');restaurando=true;/* registros e ajustes da mesa ficam no núcleo */
+/* Atualizações: o cartão só aparece no programa instalado */
+function atuN(a){if(!a)return;$('#cardAtu').hidden=false;$('#tAtu').checked=!!a.ligada;$('#bAtuReini').hidden=a.estado!=='pronta';$('#bAtu').disabled=!a.instalado||a.estado==='procurando'||a.estado==='baixando';
+ const s=!a.instalado?'Atualizações só funcionam no programa instalado.':a.estado==='procurando'?'Procurando atualizações…':a.estado==='baixando'?'Baixando a versão '+a.nova+': '+a.progresso+'%':a.estado==='pronta'?'A versão '+a.nova+' está pronta e entra quando você fechar o programa.':a.estado==='em-dia'?'Você está na versão mais recente.':a.estado==='erro'?'Não foi possível procurar atualizações agora.':a.ligada?'':'Atualização automática desligada.';
+ $('#atuInfo').textContent='Versão '+a.versao+(s?' · '+s:'');}
+function ligarAtuN(){N.atualizacao().then(atuN).catch(()=>{});$('#tAtu').onchange=e=>N.definirAtualizacao(e.target.checked).then(atuN);$('#bAtu').onclick=()=>N.procurarAtualizacao().then(atuN);$('#bAtuReini').onclick=()=>N.reiniciarParaAtualizar();}
+function iniciarN(){ligarAtuN();const E=NEST;document.body.classList.add('nativo');restaurando=true;/* registros e ajustes da mesa ficam no núcleo */
  [NEWS,RANK,GRAFS].forEach(l=>{l.length=0;});Object.keys(ESPEC).forEach(k=>delete ESPEC[k]);
  NEWS.push(...E.registros.map(novoRegistro).sort((a,b)=>b.t-a.t));E.marcas.forEach(marcarN);montarRankN();rankN(E.ranking);
  window.Hidra.mundo=()=>Object.keys(FN).filter(k=>FN[k].aprovado&&AG[k]).map(k=>({k,nome:AG[k].nome,cor:AG[k].cor,habitat:FN[k].habitat&&FN[k].habitat.nome,casa:FN[k].casa,pacote:pacote(k),tarefa:FN[k].pausado?'pausado':AG[k].tarefa}));

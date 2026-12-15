@@ -884,8 +884,8 @@
  "Agente do Hydra Node (.zip)": "Агент Hydra Node (.zip)",
  "Atualizações só funcionam no programa instalado.": "Обновления работают только в установленной программе.",
  "Atualização pronta": "Обновление готово",
- "O Hydra Node {} foi baixada.": "Hydra Node {} загружена.",
- "Ela será instalada quando você fechar o programa. Quer reiniciar agora?": "Обновление установится при закрытии программы. Перезапустить сейчас?",
+ "O Hydra Node {} foi baixado.": "Hydra Node {} загружена.",
+ "Ele será instalado quando você fechar o programa. Quer reiniciar agora?": "Обновление установится при закрытии программы. Перезапустить сейчас?",
  "Reiniciar agora": "Перезапустить сейчас",
  "Depois": "Позже",
  "Você já está na versão mais recente do Hydra Node.": "У вас уже последняя версия Hydra Node.",
@@ -1070,5 +1070,16 @@
  "Claro": "Светлый",
  "Escuro": "Тёмный",
  "Modo do cenário": "Режим сцены",
- "Software livre sob a licença MIT": "Свободное ПО под лицензией MIT"
+ "Software livre sob a licença MIT": "Свободное ПО под лицензией MIT",
+ "Atualizações": "Обновления",
+ "O Hydra Node procura versões novas ao abrir, baixa sem atrapalhar e instala sozinho quando você fecha o programa.": "Hydra Node ищет новые версии при запуске, скачивает их в фоне и сам устанавливает, когда вы закрываете программу.",
+ "Atualização automática": "Автоматическое обновление",
+ "Procurar agora": "Проверить сейчас",
+ "Reiniciar e atualizar": "Перезапустить и обновить",
+ "Versão {}": "Версия {}",
+ "Procurando atualizações…": "Поиск обновлений…",
+ "Baixando a versão {}: {}%": "Загрузка версии {}: {}%",
+ "A versão {} está pronta e entra quando você fechar o programa.": "Версия {} готова и будет установлена, когда вы закроете программу.",
+ "Você está na versão mais recente.": "У вас последняя версия.",
+ "Atualização automática desligada.": "Автоматическое обновление выключено."
 });
