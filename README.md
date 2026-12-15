@@ -1,147 +1,150 @@
 <p align="center">
-  <img src="app/img/logo.png" width="128" alt="Logo do Hydra Node">
+  <img src="app/img/logo.png" width="128" alt="Hydra Node logo">
 </p>
 
 <h1 align="center">Hydra Node</h1>
 
 <p align="center">
-  <b>Plataforma open source de agentes de IA para trading, com um mundo 3D.</b><br>
-  Um Diretor coordena a equipe; a comunidade cria os agentes.
+  <b>Open source platform of AI agents for trading, with a 3D world.</b><br>
+  A Director runs the team; the community builds the agents.
 </p>
 
 <p align="center">
-  <a href="https://github.com/JoaoFabricioMoyaAlves/Hydra-Node/releases/latest"><img src="https://img.shields.io/github/v/release/JoaoFabricioMoyaAlves/Hydra-Node?label=vers%C3%A3o&color=10b981" alt="Versão"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/JoaoFabricioMoyaAlves/Hydra-Node?label=licen%C3%A7a&color=10b981" alt="Licença MIT"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white" alt="Windows 10 e 11">
-  <a href="https://discord.gg/9ccwjKj9k"><img src="https://img.shields.io/badge/Discord-comunidade-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://github.com/JoaoFabricioMoyaAlves/Hydra-Node/releases/latest"><img src="https://img.shields.io/github/v/release/JoaoFabricioMoyaAlves/Hydra-Node?label=version&color=10b981" alt="Version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/JoaoFabricioMoyaAlves/Hydra-Node?label=license&color=10b981" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white" alt="Windows 10 and 11">
+  <a href="https://discord.gg/9ccwjKj9k"><img src="https://img.shields.io/badge/Discord-community-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/JoaoFabricioMoyaAlves/Hydra-Node/releases/latest"><b>Baixar</b></a> ·
+  <a href="https://github.com/JoaoFabricioMoyaAlves/Hydra-Node/releases/latest"><b>Download</b></a> ·
   <a href="https://discord.gg/9ccwjKj9k"><b>Discord</b></a> ·
-  <a href="docs/criar-agente.md"><b>Criar um agente</b></a>
+  <a href="docs/criar-agente.md"><b>Build an agent</b></a> ·
+  <a href="README.pt-BR.md"><b>Português</b></a>
 </p>
 
 <p align="center">
-  <img src=".github/readme/diretor.webp" width="860" alt="O Diretor no palco, passando pelos cenários Salão do Hydra Node, Backrooms e Dark Fantasy claro e escuro">
+  <img src=".github/readme/diretor.webp" width="860" alt="The Director on stage, going through the Hydra Node Hall, Backrooms and Dark Fantasy light and dark backgrounds">
 </p>
 
-Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO), coordena agentes-plugin criados pela comunidade, todos usando a inteligência que você escolher (OpenRouter, um modelo no seu computador ou um agente como o Codex), sempre por meio da base. A interface é gamificada: cada agente tem um personagem 3D (VRM, do VRoid Studio, por exemplo).
+Hydra Node is an open source platform of AI agents. A central agent, the **Director** (CEO), coordinates plugin agents built by the community. They all use the AI you choose (OpenRouter, a model on your own computer, or an agent such as Codex), always through the core. The interface is gamified: each agent has a 3D character (VRM, made with VRoid Studio, for example).
 
-> Versão beta. As operações são sempre **simuladas**: não existe ordem real em corretora. Nada aqui é recomendação de investimento.
+> Beta version. Trades are always **simulated**: no real orders are sent to any broker. Nothing here is investment advice.
 
-## Baixar
+## Download
 
-1. Na página de [Releases](https://github.com/JoaoFabricioMoyaAlves/Hydra-Node/releases/latest), baixe o `Hydra-Node-Setup-<versão>.exe` (Windows 10 ou 11, 64 bits).
-2. Abra o instalador. O programa ainda não tem assinatura digital, então o Windows pode mostrar "O Windows protegeu o computador": clique em **Mais informações → Executar assim mesmo**.
-3. Depois de instalado, o Hydra Node se atualiza sozinho quando sai uma versão nova.
+1. On the [Releases](https://github.com/JoaoFabricioMoyaAlves/Hydra-Node/releases/latest) page, download `Hydra-Node-Setup-<version>.exe` (Windows 10 or 11, 64-bit).
+2. Run the installer. The program is not digitally signed yet, so Windows may show "Windows protected your PC": click **More info → Run anyway**.
+3. Once installed, Hydra Node updates itself when a new version comes out.
 
-Dúvidas, ideias e agentes da comunidade: [Discord do Hydra Node](https://discord.gg/9ccwjKj9k).
+Questions, ideas and community agents: [Hydra Node Discord](https://discord.gg/9ccwjKj9k).
 
-## Imagens
+## Screenshots
 
-| Mundo dos habitats | Gráficos operáveis |
+| Habitats world | Tradable charts |
 |---|---|
-| <img src=".github/readme/habitats.webp" alt="Mundo dos habitats girando, com a floresta e o castelo do Dark Fantasy"> | <img src=".github/readme/graficos.png" alt="Gráfico de BTCUSDT do agente Neon, com a boleta simulada"> |
-| **Agentes** | **NEWs / REG** |
-| <img src=".github/readme/agentes.png" alt="Tela de agentes com o Diretor e os agentes prontos ativos"> | <img src=".github/readme/noticias.png" alt="Registros publicados pelos agentes Lupa e Magma"> |
+| <img src=".github/readme/habitats.webp" alt="The habitats world turning, with the Dark Fantasy forest and castle"> | <img src=".github/readme/graficos.png" alt="BTCUSDT chart from the Neon agent, with the simulated order ticket"> |
+| **Agents** | **News / Log** |
+| <img src=".github/readme/agentes.png" alt="Agents screen with the Director and the ready-made agents active"> | <img src=".github/readme/noticias.png" alt="Records published by the Lupa and Magma agents"> |
 
-## O que já existe
+> The interface in these images is in Portuguese. In the app, choose English (or German, Russian, Japanese) under **Settings → Language**.
 
-- **Diretor**: conversa pelo modelo que você escolher, delega aos agentes e junta as respostas.
-- **Agentes**: você vê as permissões, decide, e só então o agente roda, num sandbox sem arquivos e sem internet direta. Se um arquivo dele mudar, o Hydra Node pede aprovação de novo.
-- **Cofre**: senhas e chaves coladas no chat viram variáveis. O valor fica criptografado no computador, protegido pela conta do Windows.
-- **Gráficos operáveis**: cotações reais, com suporte e resistência de cada agente, e a sua boleta simulada. Cada gráfico pertence a um agente de operação; **Adicionar gráfico** abre a conversa com o Diretor, que usa um que você já tem ou monta outro.
-- **Carteiras**: entradas, saídas, gain, loss e saldos de cada carteira. A conta simulada de cada agente aparece sozinha; uma carteira de verdade entra pela pasta `carteira/` de um agente, só para leitura.
-- **Gain Rank**: resultado medido pela base, já com custo. O pódio é da conta simulada, separado por moeda; backtests e agentes que operam o próprio preço, ou o de outro agente do mesmo autor, levam um selo e ficam de fora.
-- **NEWs / REG** e **Habitats**: o que cada agente está fazendo de verdade. Cada um pode ter a sua construção, feita por você, na pasta [`habitat/`](docs/criar-agente.md#habitat).
+## Features
 
-| Agente pronto | Faz | Fonte |
+- **Director**: talks through the model you choose, delegates to the agents and brings the answers together.
+- **Agents**: you see the permissions, decide, and only then the agent runs, in a sandbox with no file access and no direct internet. If one of its files changes, Hydra Node asks for approval again.
+- **Vault**: passwords and keys pasted in the chat become variables. The value stays encrypted on your computer, protected by your Windows account.
+- **Tradable charts**: real quotes, with each agent's support and resistance, and your own simulated order ticket. Each chart belongs to a trading agent; **Add chart** opens a chat with the Director, who uses one you already have or builds a new one.
+- **Wallets**: deposits, withdrawals, gains, losses and balances of each wallet. Each agent's simulated account shows up by itself; a real wallet comes in, read-only, through an agent's `carteira/` folder.
+- **Gain Rank**: results measured by the core, with costs included. The podium is for the simulated account, split by currency; backtests and agents that trade their own price feed, or the feed of another agent by the same author, get a badge and stay off the podium.
+- **News / Log** and **Habitats**: what each agent is really doing. Each agent can have its own building, made by you, in its [`habitat/`](docs/criar-agente.md#habitat) folder.
+
+| Ready-made agent | Does | Source |
 |---|---|---|
-| Neon | Bitcoin, Ethereum e Solana, e fornece os outros pares da Binance | Binance (pública) |
-| Arauto | notícias de economia | RSS do InfoMoney e da Agência Brasil |
-| Magma | Selic, IPCA, dólar e desemprego | Banco Central |
-| Lupa | backtests | cotações dos outros agentes |
-| Sentinela | alertas de risco da mesa simulada | a própria mesa |
-| Mobdick | B3 | Ponte MT5 |
-| Ponte MT5 | cotações do seu MetaTrader 5, só leitura (**ainda não testada** com um terminal real) | MetaTrader 5 + Python |
+| Neon | Bitcoin, Ethereum and Solana, and provides the other Binance pairs | Binance (public) |
+| Arauto | economy news | InfoMoney and Agência Brasil RSS |
+| Magma | Selic, IPCA, US dollar and unemployment (Brazil) | Central Bank of Brazil |
+| Lupa | backtests | other agents' quotes |
+| Sentinela | risk alerts for the simulated desk | the desk itself |
+| Mobdick | B3 (Brazilian stock exchange) | MT5 Bridge |
+| MT5 Bridge | quotes from your MetaTrader 5, read-only (**not yet tested** with a live terminal) | MetaTrader 5 + Python |
 
-## Começar
+## Getting started
 
-1. Abra o programa e ligue uma [inteligência](#inteligência) em **Configurações**. Cada agente tem um limite de gasto por dia.
-2. Converse com o Diretor. Conte uma ideia de agente, ou instale um dos prontos em **Agentes**: esses funcionam mesmo sem ela.
-3. Para a B3, instale a Ponte MT5 e o Mobdick em **Agentes**, instale o Python 3, rode `python -m pip install MetaTrader5`, abra o MetaTrader 5 e aprove os dois.
+1. Open the program and connect an [AI](#ai) under **Settings**. Each agent has a daily spending limit.
+2. Talk to the Director. Describe an agent idea, or install a ready-made one under **Agents**: those work even without an AI.
+3. For B3, install the MT5 Bridge and Mobdick under **Agents**, install Python 3, run `python -m pip install MetaTrader5`, open MetaTrader 5 and approve both.
 
-## Inteligência
+## AI
 
-Em **Configurações** você liga uma ou mais e escolhe o modelo padrão. Na ficha de cada agente dá para escolher outro.
+Under **Settings** you connect one or more and choose the default model. Each agent's page lets you pick a different one.
 
-| Opção | Precisa de | Custo | Para onde vai a conversa |
+| Option | Needs | Cost | Where the conversation goes |
 |---|---|---|---|
-| OpenRouter | uma [chave](https://openrouter.ai/keys) | por uso, com limite por agente | OpenRouter e o dono do modelo |
-| Ollama | o [Ollama](https://ollama.com) aberto e um modelo baixado | nenhum | não sai do computador, menos nos modelos marcados como "na nuvem" |
-| LM Studio ou outro servidor no formato OpenAI | o servidor ligado, neste computador ou na rede local | nenhum | não sai da sua rede |
-| Claude Code | o programa instalado e conectado com **chave de API** ou nuvem | por uso, com limite por agente | Anthropic |
-| Codex | o programa instalado e conectado | a cota do seu plano | OpenAI |
+| OpenRouter | a [key](https://openrouter.ai/keys) | pay per use, with a limit per agent | OpenRouter and the model's owner |
+| Ollama | [Ollama](https://ollama.com) running and a downloaded model | none | stays on your computer, except models marked as "cloud" |
+| LM Studio or another OpenAI-compatible server | the server running, on this computer or the local network | none | stays on your network |
+| Claude Code | the program installed and connected with an **API key** or cloud provider | pay per use, with a limit per agent | Anthropic |
+| Codex | the program installed and connected | your plan's quota | OpenAI |
 
-- Claude Code e Codex entram só para pensar. Rodam numa pasta vazia, com as ferramentas deles desligadas; se um deles tentar usar uma, o Hydra Node para na hora. Mexer no computador continua passando pela sua permissão. O Hydra Node não lê nem guarda o login deles.
-- A assinatura do Claude (Pro, Max) não serve aqui: a Anthropic [não permite](https://code.claude.com/docs/en/legal-and-compliance) que outro programa use esse acesso.
-- Modelos locais pequenos conversam bem, mas erram ao montar agentes. No LM Studio, carregue o modelo com pelo menos 32 mil de contexto; no Ollama o Hydra Node já pede isso.
-- A busca na internet embutida do Diretor só existe com a OpenRouter.
+- Claude Code and Codex are used only for thinking. They run in an empty folder with their tools turned off; if one of them tries to use a tool, Hydra Node stops it right away. Anything that touches your computer still needs your permission. Hydra Node does not read or store their login.
+- A Claude subscription (Pro, Max) does not work here: Anthropic [does not allow](https://code.claude.com/docs/en/legal-and-compliance) other programs to use that access.
+- Small local models chat well but make mistakes when building agents. In LM Studio, load the model with a context of at least 32K; with Ollama, Hydra Node already asks for it.
+- The Director's built-in web search is only available with OpenRouter.
 
-## Idiomas
+## Languages
 
-Em **Configurações → Idioma**: português, inglês, alemão, russo e japonês. A troca é na hora e vale também para a língua em que o Diretor e os agentes respondem. Na primeira vez o Hydra Node segue o idioma do sistema.
+Under **Settings → Language**: Portuguese, English, German, Russian and Japanese. The change is instant and also sets the language the Director and the agents answer in. On first run, Hydra Node follows the system language.
 
-- O código é escrito em português. `app/idioma.js` traduz o que aparece na tela, e cada `app/idiomas/<id>.js` é uma lista de "texto em português" → "tradução", com `{}` no lugar do que muda. O que não está na lista aparece em português.
-- As traduções foram feitas por IA e ainda não passaram por falantes nativos. Para corrigir uma, mude a linha dela. Para um idioma novo, copie um dos arquivos, traduza e inclua o idioma na `LISTA` de `app/idioma.js` e em `LINGUAS`, no `nucleo/diretor.js`. `npm test` confere se falta algum texto.
-- Continuam como vieram: notícias, conversas, textos de agentes que não são do Hydra Node e as respostas prontas da demonstração no navegador. Os números seguem o formato brasileiro (1.234,56) em todos os idiomas.
+- The code is written in Portuguese. `app/idioma.js` translates what shows on screen, and each `app/idiomas/<id>.js` is a list of "Portuguese text" → "translation", with `{}` where the text changes. Anything not on the list shows in Portuguese.
+- Translations were made with AI and have not been reviewed by native speakers yet. To fix one, edit its line. For a new language, copy one of the files, translate it and add the language to `LISTA` in `app/idioma.js` and to `LINGUAS` in `nucleo/diretor.js`. `npm test` checks for missing texts.
+- These stay as they came: news, conversations, texts from agents that are not part of Hydra Node, and the canned answers of the browser demo. Numbers use the Brazilian format (1.234,56) in every language.
 
-## Criar um agente
+## Build an agent
 
-Clique em **Criar agente** e converse com o Diretor. Ele entende a ideia, descobre as fontes e ferramentas, monta a pasta, testa e pede a sua aprovação. Cada agente, inclusive o Diretor, tem a sua pasta em `agentes/`. Para escrever uma à mão, veja [docs/criar-agente.md](docs/criar-agente.md) e os exemplos em [modelos/](modelos). Para instalar o agente de outra pessoa, use **Instalar .zip**; ele chega parado, esperando a sua aprovação. Para mexer na base, leia [CONTRIBUTING.md](CONTRIBUTING.md).
+Click **Create agent** and talk to the Director. It understands the idea, finds the sources and tools, builds the folder, tests it and asks for your approval. Every agent, including the Director, has its own folder in `agentes/`. To write one by hand, see [docs/criar-agente.md](docs/criar-agente.md) (in Portuguese) and the examples in [modelos/](modelos). To install someone else's agent, use **Install .zip**; it arrives stopped, waiting for your approval. To work on the core, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## SDK de gráficos
+## Charts SDK
 
-`app/sdk/hidra-grafico.js` define o contrato mínimo de candles e as funções base de posição (entrada, stop loss, stop gain), para qualquer agente operar qualquer gráfico que siga o contrato. Documentação em [`app/sdk/LEIA-ME.md`](app/sdk/LEIA-ME.md).
+`app/sdk/hidra-grafico.js` defines the minimum candle contract and the basic position functions (entry, stop loss, take profit), so any agent can trade any chart that follows the contract. Documentation in [`app/sdk/LEIA-ME.md`](app/sdk/LEIA-ME.md) (in Portuguese).
 
-## Demonstração no navegador (Windows)
+## Browser demo (Windows)
 
-Abre só a interface, com dados de exemplo e sem o núcleo.
+Opens only the interface, with sample data and without the core.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\serve.ps1 -Root app -Port 8766
 ```
 
-Abra http://localhost:8766. Para carregar um personagem automaticamente no teste, passe `-VrmDir <pasta com arquivos .vrm>`; ou escolha um `.vrm` pela própria interface (fica salvo só no navegador).
+Open http://localhost:8766. To load a character automatically for testing, pass `-VrmDir <folder with .vrm files>`, or pick a `.vrm` in the interface itself (it is saved only in the browser).
 
-O único `.vrm` deste repositório é o corpo do Diretor (`agentes/diretor/modelo3d/diretor.vrm`), que tem [termos próprios](AUTORIA.md#personagem-do-diretor). No programa, o personagem de um agente é o que você escolher na ficha dele; sem escolha, o que veio no pacote do agente; sem nenhum, um holograma.
+The only `.vrm` in this repository is the Director's body (`agentes/diretor/modelo3d/diretor.vrm`), which has [its own terms](AUTORIA.md#personagem-do-diretor). In the program, an agent's character is the one you choose on its page; if you don't choose, the one that came in the agent's package; if there is none, a hologram.
 
-## Programa para Windows (instalador)
+## Windows program (installer)
 
-O programa é feito com Electron e embute as bibliotecas 3D. Para gerar, use o Node.js 24 ou mais novo.
+The program is built with Electron and bundles the 3D libraries. To build it, use Node.js 24 or newer.
 
 ```powershell
 npm install
-npm test           # testes do núcleo
-npm start          # abre o programa a partir do código
-npm run build      # gera dist\Hydra-Node-Setup-<versão>.exe
+npm test           # core tests
+npm start          # opens the program from the source code
+npm run build      # builds dist\Hydra-Node-Setup-<version>.exe
 ```
 
-Atualização automática: o programa instalado procura versões novas nos Releases do GitHub deste repositório. Para publicar uma versão, aumente `version` no `package.json` e rode `npm run release` com a variável `GH_TOKEN` definida.
+Automatic updates: the installed program looks for new versions in this repository's GitHub Releases. To publish a version, bump `version` in `package.json` and run `npm run release` with the `GH_TOKEN` variable set.
 
-O primeiro `.vrm` da pasta aberta por **Ajuda > Abrir pasta de personagens** toma o lugar do personagem padrão do Diretor, se você não escolher outro na ficha dele. O dos agentes se escolhe na ficha de cada um.
+The first `.vrm` in the folder opened by **Help > Open characters folder (.vrm)** replaces the Director's default character, unless you choose another one on its page. Each agent's character is chosen on its own page.
 
-## Autoria
+## Author
 
-Criado por João Fabrício Moya Alves, em Pacaembu, SP, Brasil, em 2026. Veja [AUTORIA.md](AUTORIA.md).
+Created by João Fabrício Moya Alves, in Pacaembu, SP, Brazil, in 2026. See [AUTORIA.md](AUTORIA.md).
 
-## Regras de segurança do projeto
+## Security rules
 
-- O Diretor só lê pastas, abre arquivos ou roda comandos neste computador depois que você permite, num cartão que mostra o comando inteiro. A pasta do cofre nunca é lida.
-- A chave da LLM fica num único lugar e nunca é entregue aos agentes.
-- Senhas digitadas no chat viram variáveis no cofre local; chat, logs e modelo só veem o nome.
-- Nenhum agente roda antes da aprovação do usuário; mudar um arquivo dele pede aprovação de novo.
-- Agentes em JavaScript rodam isolados. Os do tipo "programa" (Python) não, e a tela de aprovação avisa.
-- O resultado do Gain Rank é calculado pela base. Na conta simulada, preço e hora também são dela. No backtest, os sinais vêm do agente e a base não tem como provar que ele não olhou o futuro: por isso o selo.
-- Uma posição simulada não some se a fonte ou o agente dela sair: continua na tela, com aviso, e você pode encerrá-la.
+- The Director only reads folders, opens files or runs commands on this computer after you allow it, on a card that shows the full command. The vault folder is never read.
+- The LLM key lives in a single place and is never given to the agents.
+- Passwords typed in the chat become variables in the local vault; chat, logs and model only see the name.
+- No agent runs before the user approves it; changing one of its files asks for approval again.
+- JavaScript agents run isolated. "Program" agents (Python) do not, and the approval screen says so.
+- Gain Rank results are computed by the core. In the simulated account, price and time come from the core too. In backtests, the signals come from the agent and the core cannot prove it did not look into the future: hence the badge.
+- A simulated position does not disappear if its source or agent leaves: it stays on screen, with a warning, and you can close it.
