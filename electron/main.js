@@ -50,6 +50,7 @@ const TIPOS = {
   '.svg': 'image/svg+xml',
   '.wasm': 'application/wasm',
   '.vrm': 'application/octet-stream',
+  '.mp3': 'audio/mpeg',
 };
 
 protocol.registerSchemesAsPrivileged([
@@ -298,7 +299,7 @@ function criarJanela() {
     title: 'Hydra Node',
     icon: path.join(APP_DIR, 'img', 'logo.png'),
     show: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'preload.js') },
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, autoplayPolicy: 'no-user-gesture-required', preload: path.join(__dirname, 'preload.js') }, /* a trilha sonora começa sem esperar um clique */
   });
   ligarPonte(janela);
   janela.on('closed', () => app.quit()); /* os agentes rodam em janelas invisíveis: sem isto o programa não fecharia */

@@ -6,6 +6,8 @@
 <link rel="icon" type="image/png" href="img/logo.png">
 <script src="tema.js"></script>
 <script src="idioma.js"></script>
+<script src="som/faixas.js"></script>
+<script src="som/trilha.js"></script>
 <meta name="claude:search" content="Protótipo visual do software Base do Projeto Hydra Node, uma plataforma open source de agentes de IA. Barra lateral com sete telas: chat com o agente Diretor (CEO) sobre um palco 3D com personagem VRM, modo espera em que o personagem anda pelo cenário, notícias e registros, gráficos operáveis, agentes com aprovação de confiança, mundo dos habitats, Gain Rank e configurações. Dados de exemplo.">
 <link href="fontes/fontes.css" rel="stylesheet">
 <style>
@@ -309,7 +311,13 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 .campo{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:14px;font-weight:600}
 .bolha p{overflow-wrap:anywhere}.nativo .bolha{max-height:46vh;overflow-y:auto}.nativo #tbRank th,.nativo #tbRank td{padding-left:10px;padding-right:10px}.nativo #tbRank td:nth-child(8){min-width:150px}.nativo #tbRank .tipo{white-space:normal}#tbRank.so-teste :is(th,td):nth-child(9){display:none}.erro-ag{color:#ffc35c}#tbNews a{color:inherit;text-decoration-color:var(--lin);text-underline-offset:3px}#tbNews a:hover{color:var(--hid)}
 #formSeg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#formSeg input{flex:1 1 140px;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--lin);background:var(--pan2);color:var(--ink);padding:0 12px}#formSeg .nota{flex-basis:100%;margin:0}
-#cardChave .campo{margin-top:12px}#cardChave .sel{max-width:100%}
+#cardChave .campo{margin-top:12px}
+/* trilha sonora: botão de mudo no canto e volume nas Configurações */
+.som-bt{position:fixed;right:22px;bottom:22px;z-index:26;width:44px;height:44px;border-radius:50%;border:1px solid var(--lin);background:var(--pan);color:var(--ink);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);transition:right .2s,color .15s,border-color .15s}
+.som-bt:hover,.som-bt:focus-visible{border-color:var(--hid);color:var(--hid)}
+.som-bt .x{display:none}.som-bt.mudo{color:var(--mut)}.som-bt.mudo .ondas{display:none}.som-bt.mudo .x{display:inline}
+body:has(#palco.mini) .som-bt{right:184px}
+.vol-linha{display:flex;gap:12px;align-items:center}.vol-linha input{flex:1;accent-color:var(--hid);min-height:44px}.vol-linha output{min-width:44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}#cardChave .sel{max-width:100%}
 .ia{border-top:1px solid var(--lin);margin-top:16px;padding-top:14px}.ia>b{font-size:15px}.ia>p:not(.nota){margin:4px 0 10px}
 .campo input[type=password],.ia .campo input{min-height:44px;border-radius:10px;border:1px solid var(--lin);background:var(--pan2);padding:0 12px}
 .campo input:disabled{opacity:.6}
@@ -432,6 +440,10 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
       <div class="linha-bt"><label class="bt">Escolher .vrm<input class="fVrm" type="file" accept=".vrm"></label><button class="bt" id="bEsq">Voltar ao padrão</button></div><p class="nota" id="vrmInfo"></p></div>
     <div class="card"><h3>Movimentos (mocap)</h3><p>O Hydra Node já vem com movimentos gravados de pessoas e animados por artistas. Você pode somar os seus: aceita .glb, .fbx (Mixamo) e .vrma. Eles ficam salvos só neste computador.</p>
       <div class="linha-bt"><label class="bt">Adicionar movimentos<input id="fMov" type="file" accept=".glb,.gltf,.fbx,.vrma" multiple></label><button class="bt" id="bMovEsq">Esquecer os meus</button></div><p class="nota" id="movInfo">Sem movimentos carregados: usando a animação própria do app.</p></div>
+    <div class="card"><h3>Áudio</h3><p>Trilha original do Hydra Node, gerada na hora com o clima do fundo escolhido: gotas de chuva e sons cósmicos no Salão, indie lento e cheio de eco nos Backrooms, coro e cravo no Dark Fantasy.</p>
+      <label class="toggle"><input type="checkbox" id="tSom">Música de fundo</label>
+      <label class="campo">Volume da música<span class="vol-linha"><input type="range" id="somVol" min="0" max="100" step="1"><output id="somVolTxt" for="somVol"></output></span></label>
+      <p class="nota" id="somInfo" aria-live="polite"></p></div>
     <div class="card"><h3>Desempenho</h3><p>O modo trading leve desliga os efeitos para não disputar a placa de vídeo com o MetaTrader.</p>
       <label class="campo">Qualidade gráfica<select class="sel" id="qual"><option value="baixa">Leve</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
       <label class="toggle"><input type="checkbox" id="tLeve">Modo trading leve</label>
@@ -1947,4 +1959,12 @@ async function vestirPadrao(){try{const r=await fetch('vrm/lista.json');if(r.ok)
 (async()=>{const salvo=await idbOp('readonly',s=>s.get('ceo'));if(!(salvo&&await vestir(salvo)))await vestirPadrao();})();
 </script>
 <script>setTimeout(()=>{const m=document.getElementById('palcoMsg');if(m)m.textContent='Não foi possível carregar o motor 3D. As telas funcionam mesmo assim.';},15000);</script>
+<button class="som-bt" id="somBt" type="button" aria-pressed="false" aria-label="Silenciar a música" title="Silenciar a música"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="ondas" d="M15.5 9a4 4 0 0 1 0 6M18.3 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<script>/* trilha sonora: botão do canto e cartão Áudio das Configurações */
+(function(){var S=window.HidraSom;if(!S)return;var bt=document.getElementById('somBt'),tg=document.getElementById('tSom'),vol=document.getElementById('somVol'),txt=document.getElementById('somVolTxt'),info=document.getElementById('somInfo');
+ function ui(){var m=S.mudo(),r=m?'Ligar a música':'Silenciar a música';bt.classList.toggle('mudo',m);bt.setAttribute('aria-pressed',m?'true':'false');bt.setAttribute('aria-label',r);bt.title=r;
+  tg.checked=!m;vol.value=Math.round(S.volume()*100);txt.textContent=vol.value+'%';info.textContent=m?'Música desligada.':S.faixa()?'Tocando agora: '+S.faixa():'';}
+ bt.onclick=function(){S.alternar();};tg.onchange=function(){S.definirMudo(!tg.checked);};
+ vol.oninput=function(){S.definirVolume(vol.value/100);if(S.mudo()&&+vol.value>0)S.definirMudo(false);};
+ addEventListener('hidra:som',ui);S.iniciar();ui();})();</script>
 </body></html>
