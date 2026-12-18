@@ -31,6 +31,12 @@ CMU Graphics Lab Motion Capture Database. Créditos e condições em [app/movime
 As construções em `agentes/*/habitat/` são do [Medieval Hexagon Pack](https://kaylousberg.itch.io/kaykit-medieval-hexagon), de
 Kay Lousberg (KayKit), sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Os modelos não foram alterados.
 
+## Trilha sonora
+
+As músicas da trilha são composições originais do Hydra Node, geradas pelo próprio programa (`app/som/`), e seguem a licença MIT.
+A exceção é a faixa gravada **Black Moon (remix)**, de **Teuzeedy**, usada com permissão do autor e fora da licença MIT.
+Detalhes em [app/som/licenciadas/CREDITOS.md](app/som/licenciadas/CREDITOS.md).
+
 ## Uso e cópias
 
 O Hydra Node é software livre sob a [licença MIT](LICENSE). Você pode usar, copiar, modificar
