@@ -1158,5 +1158,16 @@
  "Carregando o ouvido": "Spracherkennung wird geladen",
  "Microfone pronto.": "Mikrofon bereit.",
  "A leitura em voz alta só funciona com o programa em inglês.": "Vorlesen funktioniert nur, wenn das Programm auf Englisch ist.",
- "Tudo roda neste computador: nada do que você fala ou ouve sai dele. Na primeira vez, o programa baixa a voz (Kokoro, cerca de 330 MB) e o ouvido (Whisper, cerca de 130 MB). A leitura em voz alta fala em inglês, então funciona com o programa em inglês.": "Alles läuft auf diesem Computer: Nichts, was du sagst oder hörst, verlässt ihn. Beim ersten Mal lädt das Programm die Stimme (Kokoro, etwa 330 MB) und die Spracherkennung (Whisper, etwa 130 MB) herunter. Vorgelesen wird auf Englisch, daher funktioniert es mit dem Programm auf Englisch."
+ "Tudo roda neste computador: nada do que você fala ou ouve sai dele. Na primeira vez, o programa baixa a voz (Kokoro, cerca de 330 MB) e o ouvido (Whisper, cerca de 130 MB). A leitura em voz alta fala em inglês, então funciona com o programa em inglês.": "Alles läuft auf diesem Computer: Nichts, was du sagst oder hörst, verlässt ihn. Beim ersten Mal lädt das Programm die Stimme (Kokoro, etwa 330 MB) und die Spracherkennung (Whisper, etwa 130 MB) herunter. Vorgelesen wird auf Englisch, daher funktioniert es mit dem Programm auf Englisch.",
+ "Vídeo": "Video",
+ "Aparência": "Aussehen",
+ "Segurança": "Sicherheit",
+ "Música": "Musik",
+ "Inteligência": "Intelligenz",
+ "Leitura e microfone": "Vorlesen und Mikrofon",
+ "Resolução da janela": "Fensterauflösung",
+ "Livre (o tamanho que você deixar)": "Frei (die Größe, die du einstellst)",
+ "Maximizada": "Maximiert",
+ "Seções das Configurações": "Bereiche der Einstellungen",
+ "Resolução desconhecida.": "Unbekannte Auflösung."
 });

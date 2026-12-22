@@ -317,12 +317,22 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 .cart-t{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.cart-t h2{margin:0;font-size:19px}#cartDet{padding-bottom:200px}#cartDet :is(th,td).num{text-align:right}#cartDet h3{font-size:15px;margin:20px 0 8px}#cartDet .pos,#cartDet .neg,.cart-b .pos,.cart-b .neg{white-space:nowrap}
 .imp-a{color:var(--ok)}.imp-b{color:#ff7a86}.imp-a,.imp-b,.imp-n{display:block;font-size:12px;font-weight:700}.imp-n{color:var(--mut)}#tbNews .fonte{display:block;color:var(--mut);font-size:12.5px}
 /* configurações */
-.cfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start}
-.cfg h3{margin:0 0 4px;font-size:17px}.cfg .card>p{color:var(--mut);font-size:14px;margin:0 0 14px}
+/* Configurações: seções numa coluna só, como as opções de um jogo, com um índice ao lado */
+.cfg{display:grid;grid-template-columns:190px minmax(0,780px);gap:40px;align-items:start}
+.cfg-nav{position:sticky;top:0;display:flex;flex-direction:column;gap:2px;padding-top:4px}
+.cfg-nav a{display:block;padding:9px 14px;border-radius:9px;border-left:3px solid transparent;color:var(--mut);font-weight:700;font-size:14.5px;text-decoration:none}
+.cfg-nav a:hover{color:var(--ink);background:rgba(255,255,255,.04)}.cfg-nav a.ativo{color:var(--ink);border-left-color:var(--hid);background:rgba(255,255,255,.05)}.cfg-nav a[hidden]{display:none}
+.cfg-sec{padding:6px 0 30px;scroll-margin-top:12px}.cfg-sec[hidden]{display:none}.cfg-sec+.cfg-sec{border-top:1px solid var(--lin);padding-top:26px}
+.cfg-sec>h2{margin:0 0 16px;font-size:22px;letter-spacing:.01em}
+.cfg .grupo{display:flex;flex-direction:column;gap:12px}.cfg .grupo+.grupo{margin-top:26px}.cfg .grupo[hidden]{display:none}
+.cfg h3{margin:0;font-size:16px}.cfg .grupo>p:not(.nota):not(.alerta){color:var(--mut);font-size:14px;margin:0;max-width:64ch}
+.cfg .grupo .campo{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,360px);align-items:center;gap:8px 24px;margin:0}.cfg .grupo .campo[hidden]{display:none}
+.cfg .grupo .nota{margin:0}
+@media (max-width:900px){.cfg{grid-template-columns:1fr;gap:12px}.cfg-nav{position:static;flex-direction:row;flex-wrap:wrap}.cfg-nav a{border-left:0;padding:8px 12px}.cfg .grupo .campo{grid-template-columns:1fr}}
 .campo{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:14px;font-weight:600}
 .bolha p{overflow-wrap:anywhere}.nativo .bolha{max-height:46vh;overflow-y:auto}.nativo #tbRank th,.nativo #tbRank td{padding-left:10px;padding-right:10px}.nativo #tbRank td:nth-child(8){min-width:150px}.nativo #tbRank .tipo{white-space:normal}#tbRank.so-teste :is(th,td):nth-child(9){display:none}.erro-ag{color:#ffc35c}#tbNews a{color:inherit;text-decoration-color:var(--lin);text-underline-offset:3px}#tbNews a:hover{color:var(--hid)}
 #formSeg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#formSeg input{flex:1 1 140px;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--lin);background:var(--pan2);color:var(--ink);padding:0 12px}#formSeg .nota{flex-basis:100%;margin:0}
-#cardChave .campo{margin-top:12px}
+#cardChave .campo{margin-top:0}
 /* trilha sonora: botão de mudo no canto e volume nas Configurações */
 .som-bt{position:fixed;right:22px;bottom:22px;z-index:26;width:44px;height:44px;border-radius:50%;border:1px solid var(--lin);background:var(--pan);color:var(--ink);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);transition:right .2s,color .15s,border-color .15s}
 .som-bt:hover,.som-bt:focus-visible{border-color:var(--hid);color:var(--hid)}
@@ -444,47 +454,66 @@ html[lang^=en] .legenda .fala{display:none}
 <section id="t-cfg" class="tela pag" hidden>
   <header class="cab"><div><h1>Configurações</h1><p>A chave, o cofre e o jeito que o Hydra Node roda no seu computador</p></div></header>
   <div class="cfg">
-    <div class="card"><h3>Idioma</h3><p>Muda os textos do programa e a língua em que o Diretor e os agentes respondem. Notícias e conversas antigas ficam como estão.</p>
-      <div class="temas" id="idiomas" role="radiogroup" aria-label="Idioma do programa"></div></div>
-    <div class="card"><h3>Tela de fundo</h3><p>O lugar onde o Diretor e os agentes aparecem. Muda também o mundo dos habitats.</p>
-      <div class="fundos" id="fundos" role="radiogroup" aria-label="Tela de fundo"></div>
-      <div class="fundo-modos" id="fundoModos" role="radiogroup" aria-label="Modo do cenário" hidden></div></div>
-    <div class="card"><h3>Tema de cores</h3><p>Pinta os botões, as linhas e a luz do Salão do Hydra Node e do mundo dos habitats. Os outros fundos têm luz própria.</p>
-      <div class="temas" id="temas" role="radiogroup" aria-label="Tema de cores"></div>
-      <div class="tema-pers"><label class="cor"><input type="color" id="corPri">Cor principal</label><label class="cor"><input type="color" id="corSec">Cor de destaque</label></div></div>
-    <div class="card" id="cardChave"><h3>Inteligência (a chama)</h3><p>Na versão desktop você escolhe: OpenRouter, um modelo no seu computador (Ollama, LM Studio) ou o Claude Code e o Codex. Os agentes nunca recebem a chave: eles pedem as chamadas à base.</p>
-      <label class="campo">Chave da OpenRouter<input type="password" disabled placeholder="sk-or-… · disponível na versão desktop"></label>
-      <p class="nota">Neste protótipo não existe campo ativo: nenhuma chave é pedida, guardada ou enviada.</p></div>
-    <div class="card"><h3>Cofre de segredos</h3><p>Senhas coladas no chat viram variáveis. O valor fica criptografado no seu computador; chat, logs e modelo só veem o nome.</p>
-      <ul class="cofre" id="cofre"></ul></div>
-    <div class="card"><h3>Personagem do Diretor</h3><p>Qualquer .vrm do VRoid Studio. Fica salvo só neste navegador.</p>
-      <div class="linha-bt"><label class="bt">Escolher .vrm<input class="fVrm" type="file" accept=".vrm"></label><button class="bt" id="bEsq">Voltar ao padrão</button></div><p class="nota" id="vrmInfo"></p></div>
-    <div class="card"><h3>Movimentos (mocap)</h3><p>O Hydra Node já vem com movimentos gravados de pessoas e animados por artistas. Você pode somar os seus: aceita .glb, .fbx (Mixamo) e .vrma. Eles ficam salvos só neste computador.</p>
-      <div class="linha-bt"><label class="bt">Adicionar movimentos<input id="fMov" type="file" accept=".glb,.gltf,.fbx,.vrma" multiple></label><button class="bt" id="bMovEsq">Esquecer os meus</button></div><p class="nota" id="movInfo">Sem movimentos carregados: usando a animação própria do app.</p></div>
-    <div class="card"><h3>Áudio</h3><p>Trilha original do Hydra Node, gerada na hora com o clima do fundo escolhido: gotas de chuva e sons cósmicos no Salão, indie lento e cheio de eco nos Backrooms, coro e cravo no Dark Fantasy.</p>
-      <label class="toggle"><input type="checkbox" id="tSom">Música de fundo</label>
-      <label class="campo">Volume da música<span class="vol-linha"><input type="range" id="somVol" min="0" max="100" step="1"><output id="somVolTxt" for="somVol"></output></span></label>
-      <p class="nota" id="somInfo" aria-live="polite"></p>
-      <label class="toggle"><input type="checkbox" id="tVoz">Voz do Diretor</label>
-      <label class="campo">Qual voz<select class="sel" id="selVoz"><option value="nicole">Feminina (Nicole)</option><option value="michael">Masculina (Michael)</option></select></label>
-      <label class="campo">Volume da voz<span class="vol-linha"><input type="range" id="vozVol" min="0" max="100" step="1"><output id="vozVolTxt" for="vozVol"></output></span></label>
-      <div class="linha-bt"><button class="bt" id="bVoz" type="button">Ouvir uma fala</button></div>
-      <p class="nota">Falas curtas em inglês, com legenda no seu idioma. Vozes geradas com a Kokoro (Apache 2.0).</p>
-      <div id="iaVoz" hidden>
+    <nav class="cfg-nav" aria-label="Seções das Configurações">
+      <a href="#cfg-idioma">Idioma</a><a href="#cfg-video">Vídeo</a><a href="#cfg-aparencia">Aparência</a><a href="#cfg-audio">Áudio</a><a href="#cfg-ia">Inteligência</a><a href="#cfg-seguranca">Segurança</a><a href="#cardAtu" id="navAtu" hidden>Atualizações</a>
+    </nav>
+    <div class="cfg-corpo">
+    <section class="cfg-sec" id="cfg-idioma" aria-labelledby="cfgT1"><h2 id="cfgT1">Idioma</h2>
+      <div class="grupo"><p>Muda os textos do programa e a língua em que o Diretor e os agentes respondem. Notícias e conversas antigas ficam como estão.</p>
+        <div class="temas" id="idiomas" role="radiogroup" aria-label="Idioma do programa"></div></div></section>
+
+    <section class="cfg-sec" id="cfg-video" aria-labelledby="cfgT2"><h2 id="cfgT2">Vídeo</h2>
+      <div class="grupo">
+        <label class="campo" id="campoRes" hidden>Resolução da janela<select class="sel" id="selRes"><option value="livre">Livre (o tamanho que você deixar)</option><option value="1280x720">1280 × 720</option><option value="1600x900">1600 × 900</option><option value="1920x1080">1920 × 1080</option><option value="maximizada">Maximizada</option><option value="cheia">Tela cheia</option></select></label>
+        <label class="campo">Qualidade gráfica<select class="sel" id="qual"><option value="baixa">Leve</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
+        <label class="toggle"><input type="checkbox" id="tLeve">Modo trading leve</label>
+        <p class="nota">O modo trading leve desliga os efeitos para não disputar a placa de vídeo com o MetaTrader.</p>
+        <label class="campo">Modo espera do chat depois de<select class="sel" id="selEsp"><option value="10">10 segundos (para testar)</option><option value="60">1 minuto</option><option value="300">5 minutos</option><option value="0">Nunca</option></select></label></div></section>
+
+    <section class="cfg-sec" id="cfg-aparencia" aria-labelledby="cfgT3"><h2 id="cfgT3">Aparência</h2>
+      <div class="grupo"><h3>Tela de fundo</h3><p>O lugar onde o Diretor e os agentes aparecem. Muda também o mundo dos habitats.</p>
+        <div class="fundos" id="fundos" role="radiogroup" aria-label="Tela de fundo"></div>
+        <div class="fundo-modos" id="fundoModos" role="radiogroup" aria-label="Modo do cenário" hidden></div></div>
+      <div class="grupo"><h3>Tema de cores</h3><p>Pinta os botões, as linhas e a luz do Salão do Hydra Node e do mundo dos habitats. Os outros fundos têm luz própria.</p>
+        <div class="temas" id="temas" role="radiogroup" aria-label="Tema de cores"></div>
+        <div class="tema-pers"><label class="cor"><input type="color" id="corPri">Cor principal</label><label class="cor"><input type="color" id="corSec">Cor de destaque</label></div></div>
+      <div class="grupo"><h3>Personagem do Diretor</h3><p>Qualquer .vrm do VRoid Studio. Fica salvo só neste navegador.</p>
+        <div class="linha-bt"><label class="bt">Escolher .vrm<input class="fVrm" type="file" accept=".vrm"></label><button class="bt" id="bEsq">Voltar ao padrão</button></div><p class="nota" id="vrmInfo"></p></div>
+      <div class="grupo"><h3>Movimentos (mocap)</h3><p>O Hydra Node já vem com movimentos gravados de pessoas e animados por artistas. Você pode somar os seus: aceita .glb, .fbx (Mixamo) e .vrma. Eles ficam salvos só neste computador.</p>
+        <div class="linha-bt"><label class="bt">Adicionar movimentos<input id="fMov" type="file" accept=".glb,.gltf,.fbx,.vrma" multiple></label><button class="bt" id="bMovEsq">Esquecer os meus</button></div><p class="nota" id="movInfo">Sem movimentos carregados: usando a animação própria do app.</p></div></section>
+
+    <section class="cfg-sec" id="cfg-audio" aria-labelledby="cfgT4"><h2 id="cfgT4">Áudio</h2>
+      <div class="grupo"><h3>Música</h3><p>Trilha original do Hydra Node, gerada na hora com o clima do fundo escolhido: gotas de chuva e sons cósmicos no Salão, indie lento e cheio de eco nos Backrooms, coro e cravo no Dark Fantasy.</p>
+        <label class="toggle"><input type="checkbox" id="tSom">Música de fundo</label>
+        <label class="campo">Volume da música<span class="vol-linha"><input type="range" id="somVol" min="0" max="100" step="1"><output id="somVolTxt" for="somVol"></output></span></label>
+        <p class="nota" id="somInfo" aria-live="polite"></p></div>
+      <div class="grupo"><h3>Voz do Diretor</h3><p>Falas curtas em inglês, com legenda no seu idioma. Vozes geradas com a Kokoro (Apache 2.0).</p>
+        <label class="toggle"><input type="checkbox" id="tVoz">Voz do Diretor</label>
+        <label class="campo">Qual voz<select class="sel" id="selVoz"><option value="nicole">Feminina (Nicole)</option><option value="michael">Masculina (Michael)</option></select></label>
+        <label class="campo">Volume da voz<span class="vol-linha"><input type="range" id="vozVol" min="0" max="100" step="1"><output id="vozVolTxt" for="vozVol"></output></span></label>
+        <div class="linha-bt"><button class="bt" id="bVoz" type="button">Ouvir uma fala</button></div></div>
+      <div class="grupo" id="iaVoz" hidden><h3>Leitura e microfone</h3><p>Tudo roda neste computador: nada do que você fala ou ouve sai dele. Na primeira vez, o programa baixa a voz (Kokoro, cerca de 330 MB) e o ouvido (Whisper, cerca de 130 MB). A leitura em voz alta fala em inglês, então funciona com o programa em inglês.</p>
         <label class="toggle"><input type="checkbox" id="tLer">Ler as respostas do Diretor em voz alta</label>
         <label class="toggle"><input type="checkbox" id="tMic">Falar com o Diretor pelo microfone</label>
-        <p class="nota" id="iaVozInfo" aria-live="polite"></p>
-        <p class="nota">Tudo roda neste computador: nada do que você fala ou ouve sai dele. Na primeira vez, o programa baixa a voz (Kokoro, cerca de 330 MB) e o ouvido (Whisper, cerca de 130 MB). A leitura em voz alta fala em inglês, então funciona com o programa em inglês.</p>
-      </div></div>
-    <div class="card"><h3>Desempenho</h3><p>O modo trading leve desliga os efeitos para não disputar a placa de vídeo com o MetaTrader.</p>
-      <label class="campo">Qualidade gráfica<select class="sel" id="qual"><option value="baixa">Leve</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
-      <label class="toggle"><input type="checkbox" id="tLeve">Modo trading leve</label>
-      <label class="campo">Modo espera do chat depois de<select class="sel" id="selEsp"><option value="10">10 segundos (para testar)</option><option value="60">1 minuto</option><option value="300">5 minutos</option><option value="0">Nunca</option></select></label></div>
-    <div class="card" id="cardAtu" hidden><h3>Atualizações</h3><p>O Hydra Node procura versões novas ao abrir, baixa sem atrapalhar e instala sozinho quando você fecha o programa.</p>
-      <label class="toggle"><input type="checkbox" id="tAtu" checked>Atualização automática</label>
-      <div class="linha-bt"><button class="bt" id="bAtu" type="button">Procurar agora</button><button class="bt" id="bAtuReini" type="button" hidden>Reiniciar e atualizar</button></div><p class="nota" id="atuInfo" aria-live="polite"></p></div>
-    <div class="card"><h3>Limite de gasto por agente</h3><p>Ao chegar no limite do dia o agente pausa sozinho e o Diretor avisa.</p><div id="limites"></div></div>
+        <p class="nota" id="iaVozInfo" aria-live="polite"></p></div></section>
+
+    <section class="cfg-sec" id="cfg-ia" aria-labelledby="cfgT5"><h2 id="cfgT5">Inteligência (a chama)</h2>
+      <div class="grupo" id="cardChave"><p>Na versão desktop você escolhe: OpenRouter, um modelo no seu computador (Ollama, LM Studio) ou o Claude Code e o Codex. Os agentes nunca recebem a chave: eles pedem as chamadas à base.</p>
+        <label class="campo">Chave da OpenRouter<input type="password" disabled placeholder="sk-or-… · disponível na versão desktop"></label>
+        <p class="nota">Neste protótipo não existe campo ativo: nenhuma chave é pedida, guardada ou enviada.</p></div>
+      <div class="grupo"><h3>Limite de gasto por agente</h3><p>Ao chegar no limite do dia o agente pausa sozinho e o Diretor avisa.</p><div id="limites"></div></div></section>
+
+    <section class="cfg-sec" id="cfg-seguranca" aria-labelledby="cfgT6"><h2 id="cfgT6">Segurança</h2>
+      <div class="grupo"><h3>Cofre de segredos</h3><p>Senhas coladas no chat viram variáveis. O valor fica criptografado no seu computador; chat, logs e modelo só veem o nome.</p>
+        <ul class="cofre" id="cofre"></ul></div></section>
+
+    <section class="cfg-sec" id="cardAtu" aria-labelledby="cfgT7" hidden><h2 id="cfgT7">Atualizações</h2>
+      <div class="grupo"><p>O Hydra Node procura versões novas ao abrir, baixa sem atrapalhar e instala sozinho quando você fecha o programa.</p>
+        <label class="toggle"><input type="checkbox" id="tAtu" checked>Atualização automática</label>
+        <div class="linha-bt"><button class="bt" id="bAtu" type="button">Procurar agora</button><button class="bt" id="bAtuReini" type="button" hidden>Reiniciar e atualizar</button></div><p class="nota" id="atuInfo" aria-live="polite"></p></div></section>
+
     <p class="autoria">© 2026 João Fabrício Moya Alves · <span>Software livre sob a licença MIT</span></p>
+    </div>
   </div>
 </section>
 </main>
@@ -1461,7 +1490,7 @@ function cfgN(){const c=$('#cardChave'),inp=el('input'),sv=el('button','bt pri',
  if(NEST.temChave){const ap=el('button','bt','Apagar chave');ap.onclick=async()=>{if(!ap.dataset.ok){ap.dataset.ok='1';ap.textContent='Clique de novo para apagar';return;}await N.apagarChave();recarrega();};bts.append(ap);}
  const md=el('label','campo','Modelo padrão dos agentes'),sel=el('select','sel');opcoesModelo(sel,NEST.modelo,NEST.temChave?'Automático (a OpenRouter escolhe)':'Nenhum');sel.onchange=()=>N.definirModelo(sel.value).then(recarrega).catch(e=>{info.textContent=e.message;});md.append(sel);
  const or=el('div','ia');or.append(el('b',null,'OpenRouter'),el('p',null,'Centenas de modelos na nuvem, com uma chave só. A chave nunca vai para os agentes: eles pedem as chamadas à base.'),lb,bts,info);
- c.replaceChildren(el('h3',null,'Inteligência (a chama)'),el('p',null,'O que o Diretor e os agentes usam para pensar. Ligue uma ou mais e escolha o modelo.'),md,...(NEST.temIa?[]:[el('p','alerta','O Diretor ainda não tem com o que pensar. Ligue uma das opções abaixo.')]),or,...NEST.ias.map(x=>iaN(x,recarrega)));
+ c.replaceChildren(el('p',null,'O que o Diretor e os agentes usam para pensar. Ligue uma ou mais e escolha o modelo.'),md,...(NEST.temIa?[]:[el('p','alerta','O Diretor ainda não tem com o que pensar. Ligue uma das opções abaixo.')]),or,...NEST.ias.map(x=>iaN(x,recarrega)));
  $('#cofre').replaceChildren(...(NEST.cofre.length?NEST.cofre.map(n=>{const l=el('li'),b=el('button','bt mini-bt','Apagar');l.append(el('span','var',n),b);b.setAttribute('aria-label','Apagar '+n);b.onclick=async()=>{if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Confirmar';return;}await N.apagarSegredo(n);recarrega();};return l;}):[el('li',null,'Vazio.')]));
  if($('#formSeg'))return;
  const fs=el('form'),a=el('input'),v=el('input'),b=el('button','bt','Guardar'),s=el('p','nota');fs.id='formSeg';a.placeholder='NOME_DA_VARIAVEL';a.setAttribute('aria-label','Nome da variável');v.type='password';v.placeholder='valor';v.autocomplete='off';v.setAttribute('aria-label','Valor');s.setAttribute('role','status');
@@ -1494,7 +1523,16 @@ function eventoN(e){
  else if(e.canal==='avisos'){AVISOS=e.avisos;listarAbertas();}
  else if(e.canal==='tarefa'){if(AG[e.agente])AG[e.agente].tarefa=e.texto;abrirMundo({hidra:'tarefa',k:e.agente,texto:e.texto,com:e.com});if(tela==='agentes'&&ficha===e.agente){const p=$('#ficha .tarefa');if(p&&ativo(ficha))p.textContent='Agora: '+e.texto;}}}
 /* Atualizações: o cartão só aparece no programa instalado */
-function atuN(a){if(!a)return;$('#cardAtu').hidden=false;$('#tAtu').checked=!!a.ligada;$('#bAtuReini').hidden=a.estado!=='pronta';$('#bAtu').disabled=!a.instalado||a.estado==='procurando'||a.estado==='baixando';
+/* Configurações: o índice ao lado leva até a seção e acende a que está na tela */
+(function(){const nav=$('.cfg-nav'),links=[...nav.querySelectorAll('a')],ativa=id=>links.forEach(a=>a.classList.toggle('ativo',a.getAttribute('href')==='#'+id));
+ links.forEach(a=>a.onclick=e=>{e.preventDefault();const s=document.getElementById(a.getAttribute('href').slice(1));if(s){s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});ativa(s.id);s.querySelector('h2').setAttribute('tabindex','-1');s.querySelector('h2').focus({preventScroll:true});}});
+ /* acende a última seção cujo título já passou do alto da tela; no fim da página, a última */
+ const secs=[...document.querySelectorAll('.cfg-sec')],tc=$('#t-cfg');let pedido=0;
+ const espiar=()=>{pedido=0;if(tc.hidden)return;const vis=secs.filter(s=>!s.hidden),topo=tc.getBoundingClientRect().top+160,sc=document.scrollingElement;let cur=vis[0];
+  for(const s of vis)if(s.getBoundingClientRect().top<=topo)cur=s;const ult=vis[vis.length-1];if(ult&&ult.getBoundingClientRect().bottom<=innerHeight+4)cur=ult;if(cur)ativa(cur.id);};
+ addEventListener('scroll',()=>{if(!pedido)pedido=requestAnimationFrame(espiar);},{capture:true,passive:true});ativa('cfg-idioma');
+ if(N&&N.janela){const s=$('#selRes');$('#campoRes').hidden=false;N.janela().then(v=>{s.value=v;}).catch(()=>{});s.onchange=()=>N.definirJanela(s.value).catch(()=>{});}})();
+function atuN(a){if(!a)return;$('#cardAtu').hidden=false;$('#navAtu').hidden=false;$('#tAtu').checked=!!a.ligada;$('#bAtuReini').hidden=a.estado!=='pronta';$('#bAtu').disabled=!a.instalado||a.estado==='procurando'||a.estado==='baixando';
  const s=!a.instalado?'Atualizações só funcionam no programa instalado.':a.estado==='procurando'?'Procurando atualizações…':a.estado==='baixando'?'Baixando a versão '+a.nova+': '+a.progresso+'%':a.estado==='pronta'?'A versão '+a.nova+' está pronta e entra quando você fechar o programa.':a.estado==='em-dia'?'Você está na versão mais recente.':a.estado==='erro'?'Não foi possível procurar atualizações agora.':a.ligada?'':'Atualização automática desligada.';
  $('#atuInfo').textContent='Versão '+a.versao+(s?' · '+s:'');}
 function ligarAtuN(){N.atualizacao().then(atuN).catch(()=>{});$('#tAtu').onchange=e=>N.definirAtualizacao(e.target.checked).then(atuN);$('#bAtu').onclick=()=>N.procurarAtualizacao().then(atuN);$('#bAtuReini').onclick=()=>N.reiniciarParaAtualizar();}

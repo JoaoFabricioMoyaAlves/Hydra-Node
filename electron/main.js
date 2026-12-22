@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const { app, BrowserWindow, Menu, dialog, shell, protocol, net, safeStorage, utilityProcess } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell, protocol, net, safeStorage, utilityProcess, screen } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
@@ -141,6 +141,8 @@ const CHAMADAS = {
   atualizacao: () => infoAtualizacao(), procurarAtualizacao: () => { procurarAtualizacoes(principal); return infoAtualizacao(); }, reiniciarParaAtualizar: () => reiniciarParaAtualizar(),
   definirAtualizacao: (ligada) => { gravarPrefs({ atualizarSozinho: ligada === true }); mudarAtualizacao({}); if (ligada === true) procurarAtualizacoes(principal); return infoAtualizacao(); },
   ...VOZ,
+  janela: () => lerPrefs().janela || 'livre',
+  definirJanela: (m) => { const v = String(m || ''); if (!TAMANHOS.includes(v)) throw new Error('Resolução desconhecida.'); gravarPrefs({ janela: v }); aplicarJanela(principal, v); return v; },
   carteiras: () => nucleo.carteiras(), atualizarFuncoes: async (id) => { await nucleo.atualizarFuncoes(String(id)); return true; },
 };
 /* só a página principal do programa pode chamar o núcleo */
@@ -149,7 +151,7 @@ function ligarPonte(janela) {
   wc.ipc.on('hidra:inicial', (e) => { e.returnValue = confere(e) ? nucleo.estado() : null; });
   for (const [nome, fn] of Object.entries(CHAMADAS)) wc.ipc.handle('hidra:' + nome, async (e, ...a) => {
     if (!confere(e)) return { erro: 'Pedido recusado.' };
-    try { const v = await fn(...a); return { valor: v === undefined ? null : v }; } catch (x) { return { erro: nucleo.filtro.limpar(String((x && x.message) || x)) }; }
+    try { const v = await fn(...a); return { valor: v === undefined ? null : v }; } catch (x) { const t = String((x && x.message) || x); return { erro: nucleo ? nucleo.filtro.limpar(t) : t }; }
   });
 }
 
@@ -317,6 +319,19 @@ function avisarPronta(janela) {
 }
 function reiniciarParaAtualizar() { if (ATUALIZA.estado === 'pronta' && atualizador) atualizador.quitAndInstall(true, true); return true; }
 
+/* Resolução da janela, escolhida nas Configurações e lembrada para a próxima vez */
+const TAMANHOS = ['livre', '1280x720', '1600x900', '1920x1080', 'maximizada', 'cheia'];
+function aplicarJanela(j, modo) {
+  if (!j || j.isDestroyed() || !TAMANHOS.includes(modo)) return;
+  if (modo !== 'cheia' && j.isFullScreen()) j.setFullScreen(false);
+  if (modo === 'cheia') { j.setFullScreen(true); return; }
+  if (modo === 'maximizada') { j.maximize(); return; }
+  if (modo === 'livre') return;
+  if (j.isMaximized()) j.unmaximize();
+  const [w, h] = modo.split('x').map(Number), area = screen.getDisplayMatching(j.getBounds()).workAreaSize;
+  j.setSize(Math.min(w, area.width), Math.min(h, area.height)); j.center();
+}
+
 function criarJanela() {
   const janela = new BrowserWindow({
     width: 1400,
@@ -331,7 +346,7 @@ function criarJanela() {
   });
   ligarPonte(janela);
   janela.on('closed', () => app.quit()); /* os agentes rodam em janelas invisíveis: sem isto o programa não fecharia */
-  janela.once('ready-to-show', () => janela.show());
+  janela.once('ready-to-show', () => { aplicarJanela(janela, lerPrefs().janela || 'livre'); janela.show(); });
 
   /* Links externos abrem no navegador do usuário, nunca dentro do programa. */
   janela.webContents.setWindowOpenHandler(({ url }) => {

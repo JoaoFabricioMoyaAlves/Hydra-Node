@@ -1158,5 +1158,16 @@
  "Carregando o ouvido": "Распознавание речи загружается",
  "Microfone pronto.": "Микрофон готов.",
  "A leitura em voz alta só funciona com o programa em inglês.": "Чтение вслух работает, только когда программа на английском.",
- "Tudo roda neste computador: nada do que você fala ou ouve sai dele. Na primeira vez, o programa baixa a voz (Kokoro, cerca de 330 MB) e o ouvido (Whisper, cerca de 130 MB). A leitura em voz alta fala em inglês, então funciona com o programa em inglês.": "Всё работает на этом компьютере: ничего из того, что вы говорите или слышите, не покидает его. В первый раз программа загрузит голос (Kokoro, около 330 МБ) и распознавание речи (Whisper, около 130 МБ). Чтение вслух идёт на английском, поэтому работает, когда программа на английском."
+ "Tudo roda neste computador: nada do que você fala ou ouve sai dele. Na primeira vez, o programa baixa a voz (Kokoro, cerca de 330 MB) e o ouvido (Whisper, cerca de 130 MB). A leitura em voz alta fala em inglês, então funciona com o programa em inglês.": "Всё работает на этом компьютере: ничего из того, что вы говорите или слышите, не покидает его. В первый раз программа загрузит голос (Kokoro, около 330 МБ) и распознавание речи (Whisper, около 130 МБ). Чтение вслух идёт на английском, поэтому работает, когда программа на английском.",
+ "Vídeo": "Видео",
+ "Aparência": "Внешний вид",
+ "Segurança": "Безопасность",
+ "Música": "Музыка",
+ "Inteligência": "Интеллект",
+ "Leitura e microfone": "Чтение вслух и микрофон",
+ "Resolução da janela": "Разрешение окна",
+ "Livre (o tamanho que você deixar)": "Свободно (какой размер вы оставите)",
+ "Maximizada": "Развёрнуто",
+ "Seções das Configurações": "Разделы настроек",
+ "Resolução desconhecida.": "Неизвестное разрешение."
 });

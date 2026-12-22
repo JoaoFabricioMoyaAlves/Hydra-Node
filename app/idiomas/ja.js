@@ -1158,5 +1158,16 @@
  "Carregando o ouvido": "音声認識を読み込み中",
  "Microfone pronto.": "マイクの準備ができました。",
  "A leitura em voz alta só funciona com o programa em inglês.": "読み上げはアプリが英語のときだけ使えます。",
- "Tudo roda neste computador: nada do que você fala ou ouve sai dele. Na primeira vez, o programa baixa a voz (Kokoro, cerca de 330 MB) e o ouvido (Whisper, cerca de 130 MB). A leitura em voz alta fala em inglês, então funciona com o programa em inglês.": "すべてこのコンピューター上で動きます。話した内容も聞いた内容も外に出ません。初回は音声（Kokoro、約330MB）と音声認識（Whisper、約130MB）をダウンロードします。読み上げは英語なので、アプリが英語のときに使えます。"
+ "Tudo roda neste computador: nada do que você fala ou ouve sai dele. Na primeira vez, o programa baixa a voz (Kokoro, cerca de 330 MB) e o ouvido (Whisper, cerca de 130 MB). A leitura em voz alta fala em inglês, então funciona com o programa em inglês.": "すべてこのコンピューター上で動きます。話した内容も聞いた内容も外に出ません。初回は音声（Kokoro、約330MB）と音声認識（Whisper、約130MB）をダウンロードします。読み上げは英語なので、アプリが英語のときに使えます。",
+ "Vídeo": "映像",
+ "Aparência": "外観",
+ "Segurança": "セキュリティ",
+ "Música": "音楽",
+ "Inteligência": "AI",
+ "Leitura e microfone": "読み上げとマイク",
+ "Resolução da janela": "ウィンドウの解像度",
+ "Livre (o tamanho que você deixar)": "自由（あなたが決めたサイズ）",
+ "Maximizada": "最大化",
+ "Seções das Configurações": "設定のセクション",
+ "Resolução desconhecida.": "不明な解像度です。"
 });

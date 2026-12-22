@@ -1158,5 +1158,16 @@
  "Carregando o ouvido": "Loading speech recognition",
  "Microfone pronto.": "Microphone ready.",
  "A leitura em voz alta só funciona com o programa em inglês.": "Reading aloud only works with the app in English.",
- "Tudo roda neste computador: nada do que você fala ou ouve sai dele. Na primeira vez, o programa baixa a voz (Kokoro, cerca de 330 MB) e o ouvido (Whisper, cerca de 130 MB). A leitura em voz alta fala em inglês, então funciona com o programa em inglês.": "Everything runs on this computer: nothing you say or hear leaves it. The first time, the app downloads the voice (Kokoro, about 330 MB) and speech recognition (Whisper, about 130 MB). Reading aloud speaks English, so it works with the app in English."
+ "Tudo roda neste computador: nada do que você fala ou ouve sai dele. Na primeira vez, o programa baixa a voz (Kokoro, cerca de 330 MB) e o ouvido (Whisper, cerca de 130 MB). A leitura em voz alta fala em inglês, então funciona com o programa em inglês.": "Everything runs on this computer: nothing you say or hear leaves it. The first time, the app downloads the voice (Kokoro, about 330 MB) and speech recognition (Whisper, about 130 MB). Reading aloud speaks English, so it works with the app in English.",
+ "Vídeo": "Video",
+ "Aparência": "Appearance",
+ "Segurança": "Security",
+ "Música": "Music",
+ "Inteligência": "Intelligence",
+ "Leitura e microfone": "Read aloud and microphone",
+ "Resolução da janela": "Window resolution",
+ "Livre (o tamanho que você deixar)": "Free (whatever size you leave it)",
+ "Maximizada": "Maximized",
+ "Seções das Configurações": "Settings sections",
+ "Resolução desconhecida.": "Unknown resolution."
 });
