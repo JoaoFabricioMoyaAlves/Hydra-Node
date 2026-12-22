@@ -1525,12 +1525,12 @@ function eventoN(e){
 /* Atualizações: o cartão só aparece no programa instalado */
 /* Configurações: o índice ao lado leva até a seção e acende a que está na tela */
 (function(){const nav=$('.cfg-nav'),links=[...nav.querySelectorAll('a')],ativa=id=>links.forEach(a=>a.classList.toggle('ativo',a.getAttribute('href')==='#'+id));
- links.forEach(a=>a.onclick=e=>{e.preventDefault();const s=document.getElementById(a.getAttribute('href').slice(1));if(s){s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});ativa(s.id);s.querySelector('h2').setAttribute('tabindex','-1');s.querySelector('h2').focus({preventScroll:true});}});
+ links.forEach(a=>a.onclick=e=>{e.preventDefault();const s=document.getElementById(a.getAttribute('href').slice(1));if(s){s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});ativa(s.id);trava=s.id;clearTimeout(soltar);soltar=setTimeout(()=>{trava=null;},1800);s.querySelector('h2').setAttribute('tabindex','-1');s.querySelector('h2').focus({preventScroll:true});}});
  /* acende a última seção cujo título já passou do alto da tela; no fim da página, a última */
- const secs=[...document.querySelectorAll('.cfg-sec')],tc=$('#t-cfg');let pedido=0;
- const espiar=()=>{pedido=0;if(tc.hidden)return;const vis=secs.filter(s=>!s.hidden),topo=tc.getBoundingClientRect().top+160,sc=document.scrollingElement;let cur=vis[0];
+ const secs=[...document.querySelectorAll('.cfg-sec')],tc=$('#t-cfg');let pedido=0,trava=null,soltar=0;/* trava: a seção clicada fica acesa até a rolagem suave acabar */
+ const espiar=()=>{pedido=0;if(tc.hidden)return;if(trava){ativa(trava);return;}const vis=secs.filter(s=>!s.hidden),topo=tc.getBoundingClientRect().top+160,sc=document.scrollingElement;let cur=vis[0];
   for(const s of vis)if(s.getBoundingClientRect().top<=topo)cur=s;const ult=vis[vis.length-1];if(ult&&ult.getBoundingClientRect().bottom<=innerHeight+4)cur=ult;if(cur)ativa(cur.id);};
- addEventListener('scroll',()=>{if(!pedido)pedido=requestAnimationFrame(espiar);},{capture:true,passive:true});ativa('cfg-idioma');
+ addEventListener('scroll',()=>{if(!pedido)pedido=requestAnimationFrame(espiar);},{capture:true,passive:true});addEventListener('scrollend',()=>{if(trava){trava=null;clearTimeout(soltar);}},{capture:true});addEventListener('wheel',()=>{trava=null;},{capture:true,passive:true});ativa('cfg-idioma');
  if(N&&N.janela){const s=$('#selRes');$('#campoRes').hidden=false;N.janela().then(v=>{s.value=v;}).catch(()=>{});s.onchange=()=>N.definirJanela(s.value).catch(()=>{});}})();
 function atuN(a){if(!a)return;$('#cardAtu').hidden=false;$('#navAtu').hidden=false;$('#tAtu').checked=!!a.ligada;$('#bAtuReini').hidden=a.estado!=='pronta';$('#bAtu').disabled=!a.instalado||a.estado==='procurando'||a.estado==='baixando';
  const s=!a.instalado?'Atualizações só funcionam no programa instalado.':a.estado==='procurando'?'Procurando atualizações…':a.estado==='baixando'?'Baixando a versão '+a.nova+': '+a.progresso+'%':a.estado==='pronta'?'A versão '+a.nova+' está pronta e entra quando você fechar o programa.':a.estado==='em-dia'?'Você está na versão mais recente.':a.estado==='erro'?'Não foi possível procurar atualizações agora.':a.ligada?'':'Atualização automática desligada.';
