@@ -1,0 +1,6 @@
+{
+ "voz": "am_michael",
+ "velocidade": 0.95,
+ "tom": 0.0,
+ "modelo": "hexgrad/Kokoro-82M (Apache 2.0)"
+}

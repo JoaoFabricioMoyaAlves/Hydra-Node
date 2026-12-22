@@ -175,7 +175,7 @@
   var vol=.4,mudo=false;
   try{var v=parseFloat(localStorage.getItem(KV));if(v>=0&&v<=1)vol=v;mudo=localStorage.getItem(KM)==='1';}catch(e){}
   var ctx=null,mestre=null,motor=null,fundoAtual=null,modoAtual=null,timer=0,atual=null;
-  var ganho=function(){return mudo?0:vol*vol*1.6;};
+  var duck=1,ganho=function(){return mudo?0:vol*vol*1.6*duck;};
   /* compressor no fim: segura os picos quando o volume está alto */
   function saidaDe(c){var comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=8;comp.attack.value=.005;comp.release.value=.25;comp.connect(c.destination);var g=c.createGain();g.connect(comp);return g;}
   function avisar(){dispatchEvent(new CustomEvent('hidra:som',{detail:{volume:vol,mudo:mudo,faixa:atual&&atual.nome}}));}
@@ -214,6 +214,8 @@
     definirMudo:function(m){mudo=!!m;try{localStorage.setItem(KM,mudo?'1':'0');}catch(e){}
       if(ctx){if(mudo){aplicarGanho();setTimeout(function(){if(mudo)ctx.suspend();},300);}else{ctx.resume().then(aplicarGanho);}}avisar();},
     alternar:function(){this.definirMudo(!mudo);},
+    /* a música abaixa enquanto o Diretor fala */
+    abaixar:function(s){duck=s?.4:1;if(!ctx)return;var t=ctx.currentTime;mestre.gain.cancelScheduledValues(t);mestre.gain.setValueAtTime(mestre.gain.value,t);mestre.gain.linearRampToValueAtTime(ganho(),t+(s?.3:1.2));},
     /* para os testes: toca uma faixa num AudioContext offline e devolve o áudio */
     renderizar:function(fundo,i,seg,sem){var p=playlistDe(fundo),tr0=p.faixas[i];if(tr0.arquivo&&!(AUDIOS[tr0.arquivo]&&AUDIOS[tr0.arquivo].buffer)){var self=this;return carregar(tr0.arquivo).then(function(){return self.renderizar(fundo,i,seg,sem);});}
       var oc=new OfflineAudioContext(2,Math.ceil(44100*seg),44100),g=saidaDe(oc);g.gain.value=.4*.4*1.6;

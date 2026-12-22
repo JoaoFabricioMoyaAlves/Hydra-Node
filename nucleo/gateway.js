@@ -5,7 +5,7 @@
  * aqui a base confere o limite de gasto do dia, limpa segredos do texto, faz a chamada e anota o custo.
  * O modelo pode ser da OpenRouter ou de outra inteligência que o usuário ligou (ias.js).
  */
-const { paraOpenAI, lerOpenAI } = require('./protocolo.js');
+const { paraOpenAI, lerOpenAI, temImagem } = require('./protocolo.js');
 const CHAVE = 'OPENROUTER_API_KEY';
 const ENDERECO = 'https://openrouter.ai/api/v1';
 const RESERVA = 0.02; /* US$ reservados por chamada em andamento, para várias ao mesmo tempo não furarem o limite */
@@ -29,11 +29,21 @@ function criarGateway({ cofre, filtro, banco, ias, limiteDe, buscar = fetch, end
    */
   async function completar(o) {
     if (ias.ler(o.modelo)) return porOutraIa(o);
+    if (temImagem(o.mensagens)) await conferirVisao(o.modelo);
     if (!o.busca || semBusca.has(o.modelo)) return chamar({ ...o, busca: false });
     try { return await chamar(o); }
     catch (e) { if (!['http_400', 'http_404', 'http_422'].includes(e.codigo)) throw e; const r = await chamar({ ...o, busca: false }); semBusca.add(o.modelo); return r; }
   }
-  const limpas = mensagens => mensagens.map(m => (m.role === 'tool' ? { ...m, content: filtro.limparDados(m.content) } : filtro.limparTudo(m)));
+  /* a imagem vai como veio: o filtro de segredos é para texto, e trocar um pedaço do base64 estragaria a imagem */
+  const limpas = mensagens => mensagens.map(m => (m.role === 'tool' ? { ...m, content: filtro.limparDados(m.content) }
+    : Array.isArray(m.content) ? { ...m, content: m.content.map(p => (p.type === 'text' ? { ...p, text: filtro.limpar(p.text) } : p)) } : filtro.limparTudo(m)));
+  /** Imagem só para modelo que enxerga. Sem a lista da OpenRouter, deixa a chamada seguir: ela mesma recusa se não der. */
+  async function conferirVisao(modelo) {
+    if (!modelo || modelo === 'openrouter/auto') return;
+    let l; try { l = await daOpenRouter(); } catch { return; }
+    const m = l.find(x => x.id === modelo);
+    if (m && !m.imagem) throw new ErroGateway('sem_visao', 'O modelo ' + m.nome + ' não enxerga imagens. Escolha um modelo marcado com 🖼 em Configurações, ou mande só o texto.');
+  }
   function reservar(agente) {
     const limite = limiteDe(agente), emUso = reservado.get(agente) || 0;
     if (banco.gastoHoje(agente) + emUso + RESERVA > limite) throw new ErroGateway('limite', 'Limite de gasto de hoje atingido (US$ ' + limite.toFixed(2).replace('.', ',') + ').');
@@ -92,7 +102,7 @@ function criarGateway({ cofre, filtro, banco, ias, limiteDe, buscar = fetch, end
     if (!r.ok) throw await explicar(r);
     const j = await r.json();
     modelos = (j.data || []).filter(m => (m.supported_parameters || []).includes('tools'))
-      .map(m => ({ id: String(m.id), nome: String(m.name || m.id), entrada: Number(m.pricing && m.pricing.prompt) * 1e6, saida: Number(m.pricing && m.pricing.completion) * 1e6 }))
+      .map(m => ({ id: String(m.id), nome: String(m.name || m.id), entrada: Number(m.pricing && m.pricing.prompt) * 1e6, saida: Number(m.pricing && m.pricing.completion) * 1e6, imagem: ((m.architecture && m.architecture.input_modalities) || []).includes('image') }))
       .sort((a, b) => a.nome.localeCompare(b.nome));
     modelosEm = Date.now(); return modelos;
   }

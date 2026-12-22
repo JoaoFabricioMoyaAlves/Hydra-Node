@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const { app, BrowserWindow, Menu, dialog, shell, protocol, net, safeStorage } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell, protocol, net, safeStorage, utilityProcess } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
@@ -51,6 +51,7 @@ const TIPOS = {
   '.wasm': 'application/wasm',
   '.vrm': 'application/octet-stream',
   '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
 };
 
 protocol.registerSchemesAsPrivileged([
@@ -91,10 +92,36 @@ function ligarNucleo() {
   });
   nucleo.iniciar().catch((e) => console.error('núcleo:', e.message));
 }
+/* ---- voz e ouvido do Diretor (Kokoro e Whisper), num processo à parte: ver ia-local.js ---- */
+let iaLocal = null, iaN = 0; const iaEspera = new Map();
+const pastaIa = () => path.join(app.getPath('userData'), 'modelos-ia');
+const LINGUA_OUVIDO = { pt: 'portuguese', en: 'english', de: 'german', ru: 'russian', ja: 'japanese' };
+function ia() {
+  if (iaLocal) return iaLocal;
+  fs.mkdirSync(pastaIa(), { recursive: true });
+  const p = iaLocal = utilityProcess.fork(path.join(__dirname, 'ia-local.js'), [], { serviceName: 'Hydra Node - voz' });
+  p.on('message', (m) => {
+    if (m.tipo === 'progresso') { if (principal && !principal.isDestroyed()) principal.webContents.send('hidra:evento', { canal: 'voz', qual: m.qual, pct: m.pct, mb: m.mb }); return; }
+    const e = iaEspera.get(m.id); if (!e) return; iaEspera.delete(m.id); if (m.erro) e.rej(new Error(m.erro)); else e.res(m.valor);
+  });
+  p.on('exit', () => { if (iaLocal === p) iaLocal = null; for (const e of iaEspera.values()) e.rej(new Error('A voz parou. Tente de novo.')); iaEspera.clear(); });
+  return p;
+}
+const pedirIa = (tipo, d) => new Promise((res, rej) => { const id = ++iaN; iaEspera.set(id, { res, rej }); ia().postMessage({ ...d, id, tipo, pasta: pastaIa() }); });
+const VOZ = {
+  vozEstado: () => ({ fala: fs.existsSync(path.join(pastaIa(), 'pronto-fala')), ouvido: fs.existsSync(path.join(pastaIa(), 'pronto-ouvido')) }),
+  vozPreparar: (q) => { if (q !== 'fala' && q !== 'ouvido') throw new Error('Modelo desconhecido.'); return pedirIa('preparar', { qual: q }); },
+  vozFalar: (t, voz, vel, vez) => pedirIa('falar', { texto: String(t || '').slice(0, 600), voz: String(voz || ''), velocidade: Number(vel) || 1, vez: Number(vez) || 0 }),
+  vozCalar: (vez) => { if (iaLocal) iaLocal.postMessage({ tipo: 'calar', vez: Number(vez) || 0 }); return true; },
+  vozOuvir: (a, lingua) => { if (!(a instanceof Float32Array)) throw new Error('Não consegui ouvir.'); return pedirIa('ouvir', { audio: a, lingua: LINGUA_OUVIDO[String(lingua || '').slice(0, 2)] || null }); },
+  /* desligou as duas opções: o processo sai e devolve a memória */
+  vozDesligar: () => { if (iaLocal) iaLocal.kill(); return true; },
+};
+
 /* da interface só passam textos, e só os campos esperados. Caminho nunca: quem escolhe é o seletor do sistema, aberto aqui */
 const textos = (o, ...campos) => Object.fromEntries(campos.filter((c) => o && typeof o === 'object' && typeof o[c] === 'string').map((c) => [c, o[c].slice(0, 200)]));
 const CHAMADAS = {
-  estado: () => nucleo.estado(), conversa: (c) => nucleo.conversa(c), conversar: (c, t) => nucleo.conversar(String(c), t), cancelar: (c) => nucleo.cancelar(String(c)), opinar: (id) => nucleo.opinar(String(id)),
+  estado: () => nucleo.estado(), conversa: (c) => nucleo.conversa(c), conversar: (c, t, im) => nucleo.conversar(String(c), t, im), cancelar: (c) => nucleo.cancelar(String(c)), opinar: (id) => nucleo.opinar(String(id)),
   definirChave: (v) => nucleo.definirChave(v), apagarChave: () => nucleo.apagarChave(), apagarSegredo: (n) => nucleo.apagarSegredo(n), guardarSegredo: (n, v) => nucleo.guardarSegredo(n, v),
   modelos: () => nucleo.modelos(), definirModelo: (m) => nucleo.definirModelo(m && String(m)),
   definirIdioma: (id) => { nucleo.definirIdioma(String(id)); if (idioma.atual() !== id) { idioma.usar(String(id)); montarMenu(principal); } return true; },
@@ -113,6 +140,7 @@ const CHAMADAS = {
   removerAgente: (id) => nucleo.removerAgente(String(id)),
   atualizacao: () => infoAtualizacao(), procurarAtualizacao: () => { procurarAtualizacoes(principal); return infoAtualizacao(); }, reiniciarParaAtualizar: () => reiniciarParaAtualizar(),
   definirAtualizacao: (ligada) => { gravarPrefs({ atualizarSozinho: ligada === true }); mudarAtualizacao({}); if (ligada === true) procurarAtualizacoes(principal); return infoAtualizacao(); },
+  ...VOZ,
   carteiras: () => nucleo.carteiras(), atualizarFuncoes: async (id) => { await nucleo.atualizarFuncoes(String(id)); return true; },
 };
 /* só a página principal do programa pode chamar o núcleo */

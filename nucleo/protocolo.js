@@ -6,6 +6,11 @@
  *  - texto: para quem não aceita as ferramentas do Hydra Node (Claude Code, Codex e modelos locais simples). O catálogo vai
  *    escrito nas instruções, e o modelo pede uma ferramenta num bloco <usar>{"nome":…,"args":…}</usar>.
  */
+/* Uma mensagem pode ter imagens: o conteúdo vira uma lista no formato OpenAI, com partes de texto e de imagem (data URL). */
+const textoDe = c => (Array.isArray(c) ? c.filter(p => p && p.type === 'text').map(p => p.text).join('\n') : c || '');
+const imagensDe = c => (Array.isArray(c) ? c.filter(p => p && p.type === 'image_url' && p.image_url).map(p => String(p.image_url.url)) : []);
+const temImagem = ms => ms.some(m => imagensDe(m.content).length > 0);
+const comImagens = (texto, imagens) => (imagens.length ? [{ type: 'text', text: texto }, ...imagens.map(url => ({ type: 'image_url', image_url: { url } }))] : texto);
 const paraOpenAI = fs => fs.map(f => ({ type: 'function', function: { name: f.nome, description: f.descricao, parameters: f.parametros || { type: 'object', properties: {} } } }));
 
 /** Lê as linhas de uma resposta conforme chegam. */
@@ -33,18 +38,19 @@ async function lerOpenAI(corpo, r, { aoTexto, erro }) {
 const ABRE = '<usar>', FECHA = '</usar>';
 /** As instruções e a conversa em texto. A conversa vai em JSON: nada que esteja dentro de uma mensagem se passa por outra. */
 function emTexto(mensagens, ferramentas) {
-  const nomes = new Map(), conversa = [];
+  const nomes = new Map(), conversa = [], imagens = [];
   for (const m of mensagens) {
     if (m.role === 'system') continue;
     for (const c of m.tool_calls || []) nomes.set(c.id, c.function.name);
+    imagens.push(...imagensDe(m.content));
     if (m.role === 'tool') conversa.push({ de: 'ferramenta', nome: nomes.get(m.tool_call_id) || '', resultado: m.content });
-    else conversa.push({ de: m.role === 'assistant' ? 'você' : 'usuário', texto: (m.content || '') + (m.tool_calls || []).map(c => '\n' + ABRE + '{"nome":' + JSON.stringify(c.function.name) + ',"args":' + c.function.arguments + '}' + FECHA).join('') });
+    else conversa.push({ de: m.role === 'assistant' ? 'você' : 'usuário', texto: textoDe(m.content) + (m.tool_calls || []).map(c => '\n' + ABRE + '{"nome":' + JSON.stringify(c.function.name) + ',"args":' + c.function.arguments + '}' + FECHA).join('') });
   }
   const sistema = mensagens.filter(m => m.role === 'system').map(m => m.content).join('\n\n') + (ferramentas && ferramentas.length
     ? '\n\n# Ferramentas do Hydra Node\nEstas são as suas únicas ferramentas; não use nenhuma outra. Para usar, termine a mensagem com um bloco por ferramenta, com JSON válido, e nada depois:\n' + ABRE + '{"nome":"nome_da_ferramenta","args":{}}' + FECHA +
       '\nO resultado chega na mensagem seguinte. Nunca invente um resultado. Se não precisar de ferramenta, só responda.\n' + JSON.stringify(ferramentas.map(f => ({ nome: f.nome, descricao: f.descricao, args: f.parametros || {} })))
     : '');
-  return { sistema, pedido: 'A conversa até aqui, em JSON, da mais antiga para a mais nova:\n' + JSON.stringify(conversa) + '\n\nEscreva a sua próxima mensagem. Só o texto dela, sem JSON em volta.' };
+  return { sistema, pedido: 'A conversa até aqui, em JSON, da mais antiga para a mais nova:\n' + JSON.stringify(conversa) + '\n\nEscreva a sua próxima mensagem. Só o texto dela, sem JSON em volta.', imagens };
 }
 /** Separa, enquanto o texto chega, o que é para o usuário do que é pedido de ferramenta. */
 function separar(aoTexto) {
@@ -66,4 +72,4 @@ function separar(aoTexto) {
     },
   };
 }
-module.exports = { paraOpenAI, porLinha, lerOpenAI, emTexto, separar };
+module.exports = { textoDe, imagensDe, temImagem, comImagens, paraOpenAI, porLinha, lerOpenAI, emTexto, separar };

@@ -25,6 +25,7 @@
     "@pixiv/three-vrm": "3.4.0",
     "@pixiv/three-vrm-animation": "3.4.0",
     "electron-updater": "^6.8.11",
+    "kokoro-js": "1.2.1",
     "three": "0.169.0"
   },
   "devDependencies": {
@@ -54,10 +55,21 @@
       "!app/**/*.vrma",
       "app/movimentos/**/*.vrma",
       "!app/**/*.fbx",
-      "!app/**/*.glb"
+      "!app/**/*.glb",
+      "!node_modules/onnxruntime-web/**",
+      "!node_modules/onnxruntime-node/bin/napi-v3/linux/**",
+      "!node_modules/onnxruntime-node/bin/napi-v3/darwin/**",
+      "!node_modules/@huggingface/transformers/{src,types}/**",
+      "!node_modules/@huggingface/transformers/dist/!(transformers.node.mjs|transformers.node.cjs)",
+      "!node_modules/kokoro-js/dist/kokoro.web.js",
+      "!node_modules/kokoro-js/voices/!(af_nicole|am_michael).bin",
+      "!node_modules/**/*.map"
     ],
     "asarUnpack": [
-      "agentes/**/*"
+      "agentes/**/*",
+      "node_modules/onnxruntime-node/**",
+      "node_modules/sharp/**",
+      "node_modules/@img/**"
     ],
     "win": {
       "target": [
