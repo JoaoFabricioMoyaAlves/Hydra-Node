@@ -10,6 +10,8 @@ const { lerPasta, PASTA_DIRETOR, CORPO_DIRETOR } = require('./agentes.js'), { le
 const TELAS = ['graf', 'news', 'agentes', 'rank', 'hab', 'cfg', 'cart'];
 /* montar um agente leva muitos passos e arquivos longos; o limite de gasto do dia continua valendo em cada um */
 const FOLEGO_CEO = { passos: 40, maximo: 12000, espera: 300e3, busca: true };
+const MAX_IMAGENS = 4, IMAGEM = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/;
+const { comImagens } = require('./protocolo.js');
 const PASSOS = 6, TAM_RESULTADO = 12000, SKILLS_INTEIRAS = 12000, SKILLS_CEO = 16000;
 
 /* a língua que o usuário escolheu em Configurações vale para o Diretor, para os agentes e para os textos dos agentes que ele monta */
@@ -21,7 +23,7 @@ const REGRAS = 'Responda de forma curta e direta, em texto simples (sem markdown
   'As operações do Hydra Node são simuladas e nada aqui é recomendação de investimento.';
 
 function criarDiretor({ gateway, banco, filtro, agentes, emitir, posicoes, ranking, ferramentasDaBase = () => [], pastaUsuario, instalador, funcoes, rede, maquina, procurarAtivos, adicionarGrafico, graficosDe = () => [], diagnosticoDe = () => [], faltam = () => [], mudou = () => {} }) {
-  const emCurso = new Map();
+  const emCurso = new Map(), fotos = new Map(); /* conversa → últimas imagens mandadas, só na memória */
   const regras = () => { const l = LINGUAS[banco.ajuste('idioma')] || LINGUAS.pt; return 'Responda sempre em ' + l + ', mesmo que as instruções e os dados estejam em outra língua. ' + REGRAS; };
 
   /* ---------- pedidos ao usuário, dentro da conversa: {especie: agente | credenciais | maquina}. O Diretor espera a resposta ---------- */
@@ -132,18 +134,31 @@ function criarDiretor({ gateway, banco, filtro, agentes, emitir, posicoes, ranki
       } });
   }
 
+  /** Até 4 imagens por mensagem, cada uma uma data URL de PNG, JPG, WEBP ou GIF com até uns 5 MB. */
+  function conferirImagens(l) {
+    if (l == null) return [];
+    if (!Array.isArray(l)) throw new Error('Não consegui ler as imagens.');
+    if (l.length > MAX_IMAGENS) throw new Error('Mande até ' + MAX_IMAGENS + ' imagens por mensagem.');
+    return l.map(x => { const s = String(x || ''); if (s.length > 7e6 || !IMAGEM.test(s)) throw new Error('Essa imagem não serve. Use PNG, JPG, WEBP ou GIF de até 5 MB.'); return s; });
+  }
+
   /** O usuário mandou uma mensagem. Devolve já o texto sem segredos; a resposta chega por eventos do canal "chat". */
-  function conversar(conversa, textoBruto) {
+  function conversar(conversa, textoBruto, imagensBrutas) {
     if (conversa !== 'ceo') agentes.pega(conversa);
+    const imagens = conferirImagens(imagensBrutas);
     const { texto, nomes } = filtro.extrair(String(textoBruto || '').slice(0, 20000));
-    if (!texto.trim()) throw new Error('A mensagem está vazia.');
+    if (!texto.trim() && !imagens.length) throw new Error('A mensagem está vazia.');
     if (emCurso.has(conversa)) throw new Error('Espere a resposta anterior terminar.');
-    banco.mensagem(conversa, 'user', texto);
+    /* a imagem não vai para o banco: fica só na memória, presa à mensagem, e volta junto nas próximas perguntas da conversa */
+    const guardado = banco.mensagem(conversa, 'user', [texto.trim(), imagens.length ? '[' + (imagens.length > 1 ? imagens.length + ' imagens anexadas' : '1 imagem anexada') + ']' : ''].filter(Boolean).join('\n'));
+    if (imagens.length) fotos.set(conversa, { texto: guardado, imagens });
     const ctl = new AbortController(); emCurso.set(conversa, ctl);
     (async () => {
       let acao = null, total = '';
       try {
-        const historico = banco.conversa(conversa, 24).map(m => ({ role: m.papel, content: m.texto }));
+        const historico = banco.conversa(conversa, 24).map(m => ({ role: m.papel, content: m.texto })), f = fotos.get(conversa);
+        const i = f ? historico.findLastIndex(m => m.role === 'user' && m.content === f.texto) : -1;
+        if (i >= 0) historico[i] = { role: 'user', content: comImagens(f.texto, f.imagens) };
         while (historico.length && historico[0].role !== 'user') historico.shift();
         const fluxo = filtro.criarFluxo(t => emitir({ canal: 'chat', conversa, tipo: 'texto', texto: t })), aoTexto = t => { total += t; fluxo.mandar(t); };
         const r = conversa === 'ceo' ? await rodarCeo(historico, aoTexto, ctl.signal, t => { acao = t; }) : await rodarAgente(conversa, historico, aoTexto, ctl.signal);

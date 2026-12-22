@@ -8,6 +8,8 @@
 <script src="idioma.js"></script>
 <script src="som/faixas.js"></script>
 <script src="som/trilha.js"></script>
+<script src="som/falas.js"></script>
+<script src="som/voz.js"></script>
 <meta name="claude:search" content="Protótipo visual do software Base do Projeto Hydra Node, uma plataforma open source de agentes de IA. Barra lateral com sete telas: chat com o agente Diretor (CEO) sobre um palco 3D com personagem VRM, modo espera em que o personagem anda pelo cenário, notícias e registros, gráficos operáveis, agentes com aprovação de confiança, mundo dos habitats, Gain Rank e configurações. Dados de exemplo.">
 <link href="fontes/fontes.css" rel="stylesheet">
 <style>
@@ -101,6 +103,15 @@ body.conv-ag #semVrm{display:none!important}
 .busca input{flex:1;min-height:52px;border:0;background:none;color:#0b1016;font-size:15.5px;font-weight:600;outline:none}
 .busca input::placeholder{color:#5a6574}
 .busca button{width:44px;height:44px;border-radius:10px;border:0;background:#0b1016;color:var(--hid);display:grid;place-items:center}
+.busca .clipe{width:36px;height:36px;flex:none;background:none;color:#1b2430;border-radius:8px}.busca .clipe:hover,.busca .clipe:focus-visible{background:rgba(0,0,0,.09)}.busca .clipe[hidden]{display:none}
+.anexos{display:flex;gap:8px;flex-wrap:wrap;align-self:flex-start}.anexos[hidden]{display:none}
+.anexo{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.25);box-shadow:0 6px 18px rgba(0,0,0,.45);background:#0b1016}.anexo img{width:100%;height:100%;object-fit:cover;display:block}
+.anexo button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:15px;line-height:22px;padding:0}
+.bolha .imgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.bolha .imgs img{max-width:150px;max-height:110px;border-radius:8px;object-fit:cover;display:block}
+#t-ceo.soltar .busca{outline:3px dashed var(--hid);outline-offset:3px}
+.busca .mic.gravando{background:#d33a3a;color:#fff;animation:gravando 1.2s ease-in-out infinite}.busca .mic.ouvindo{opacity:.5;cursor:progress}
+@keyframes gravando{50%{box-shadow:0 0 0 6px rgba(211,58,58,.25)}}
+@media (prefers-reduced-motion:reduce){.busca .mic.gravando{animation:none}}
 .busca:focus-within{box-shadow:0 0 0 2px var(--hid),0 10px 34px rgba(0,0,0,.5)}
 .sem-vrm{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);width:min(380px,calc(100% - 40px));text-align:center;background:var(--pan);border:1px solid var(--lin);border-radius:16px;padding:22px;backdrop-filter:blur(8px)}
 .sem-vrm h2{font:700 20px Cinzel,serif;margin-bottom:8px}.sem-vrm p{color:var(--mut);font-size:14px;margin:0 0 16px}
@@ -317,6 +328,13 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 .som-bt:hover,.som-bt:focus-visible{border-color:var(--hid);color:var(--hid)}
 .som-bt .x{display:none}.som-bt.mudo{color:var(--mut)}.som-bt.mudo .ondas{display:none}.som-bt.mudo .x{display:inline}
 body:has(#palco.mini) .som-bt{right:184px}
+/* legenda das falas do Diretor: o que ela fala (inglês) em cima, tradução embaixo */
+.legenda{position:fixed;left:calc(var(--lw) + (100vw - var(--lw))/2);bottom:200px;transform:translate(-50%,8px);z-index:27;max-width:min(560px,80vw);padding:10px 18px;border-radius:14px;background:rgba(5,8,10,.78);border:1px solid rgba(var(--hid-rgb),.45);backdrop-filter:blur(8px);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
+.legenda.vis{opacity:1;transform:translate(-50%,0)}.legenda[hidden]{display:none}
+.legenda .fala{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}.legenda .tr{display:block;font-size:16px;font-weight:700;color:var(--ink);text-shadow:0 1px 8px #000}
+body:has(#palco.mini) .legenda{left:auto;right:22px;bottom:228px;transform:translateY(8px);max-width:300px;text-align:right}body:has(#palco.mini) .legenda.vis{transform:none}
+html[lang^=en] .legenda .fala{display:none}
+@media (prefers-reduced-motion:reduce){.legenda{transition:none}}
 .vol-linha{display:flex;gap:12px;align-items:center}.vol-linha input{flex:1;accent-color:var(--hid);min-height:44px}.vol-linha output{min-width:44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}#cardChave .sel{max-width:100%}
 .ia{border-top:1px solid var(--lin);margin-top:16px;padding-top:14px}.ia>b{font-size:15px}.ia>p:not(.nota){margin:4px 0 10px}
 .campo input[type=password],.ia .campo input{min-height:44px;border-radius:10px;border:1px solid var(--lin);background:var(--pan2);padding:0 12px}
@@ -372,7 +390,10 @@ body:has(#palco.mini) .som-bt{right:184px}
   <div class="sem-vrm" id="semVrm" hidden><h2>Dê um corpo ao Diretor</h2><p>Escolha um personagem .vrm (do VRoid Studio, por exemplo). Ele abre e fica salvo só neste navegador.</p><label class="bt pri">Escolher .vrm<input class="fVrm" type="file" accept=".vrm"></label></div>
   <div class="rodape">
     <div class="sug" id="sug"></div>
+    <div class="anexos" id="anexos" hidden></div>
     <form class="busca" id="fChat" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <button type="button" class="clipe" id="bAnexo" aria-label="Anexar imagem" title="Anexar imagem (ou cole com Ctrl+V)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l8.6-8.6a3.7 3.7 0 015.2 5.2l-8.6 8.6a1.8 1.8 0 01-2.6-2.6l8-8"/></svg></button><input type="file" id="fAnexo" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+      <button type="button" class="clipe mic" id="bMic" aria-label="Falar pelo microfone" title="Falar pelo microfone (clique de novo para enviar)" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></button>
       <input id="iChat" placeholder="Fale com o Diretor ou peça uma tela…" aria-label="Mensagem para o Diretor" maxlength="400">
       <button aria-label="Enviar mensagem"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form>
   </div>
@@ -443,7 +464,18 @@ body:has(#palco.mini) .som-bt{right:184px}
     <div class="card"><h3>Áudio</h3><p>Trilha original do Hydra Node, gerada na hora com o clima do fundo escolhido: gotas de chuva e sons cósmicos no Salão, indie lento e cheio de eco nos Backrooms, coro e cravo no Dark Fantasy.</p>
       <label class="toggle"><input type="checkbox" id="tSom">Música de fundo</label>
       <label class="campo">Volume da música<span class="vol-linha"><input type="range" id="somVol" min="0" max="100" step="1"><output id="somVolTxt" for="somVol"></output></span></label>
-      <p class="nota" id="somInfo" aria-live="polite"></p></div>
+      <p class="nota" id="somInfo" aria-live="polite"></p>
+      <label class="toggle"><input type="checkbox" id="tVoz">Voz do Diretor</label>
+      <label class="campo">Qual voz<select class="sel" id="selVoz"><option value="nicole">Feminina (Nicole)</option><option value="michael">Masculina (Michael)</option></select></label>
+      <label class="campo">Volume da voz<span class="vol-linha"><input type="range" id="vozVol" min="0" max="100" step="1"><output id="vozVolTxt" for="vozVol"></output></span></label>
+      <div class="linha-bt"><button class="bt" id="bVoz" type="button">Ouvir uma fala</button></div>
+      <p class="nota">Falas curtas em inglês, com legenda no seu idioma. Vozes geradas com a Kokoro (Apache 2.0).</p>
+      <div id="iaVoz" hidden>
+        <label class="toggle"><input type="checkbox" id="tLer">Ler as respostas do Diretor em voz alta</label>
+        <label class="toggle"><input type="checkbox" id="tMic">Falar com o Diretor pelo microfone</label>
+        <p class="nota" id="iaVozInfo" aria-live="polite"></p>
+        <p class="nota">Tudo roda neste computador: nada do que você fala ou ouve sai dele. Na primeira vez, o programa baixa a voz (Kokoro, cerca de 330 MB) e o ouvido (Whisper, cerca de 130 MB). A leitura em voz alta fala em inglês, então funciona com o programa em inglês.</p>
+      </div></div>
     <div class="card"><h3>Desempenho</h3><p>O modo trading leve desliga os efeitos para não disputar a placa de vídeo com o MetaTrader.</p>
       <label class="campo">Qualidade gráfica<select class="sel" id="qual"><option value="baixa">Leve</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
       <label class="toggle"><input type="checkbox" id="tLeve">Modo trading leve</label>
@@ -531,10 +563,11 @@ addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.da
 /* uma conversa por agente: 'ceo' = Diretor; as outras abrem pelo botão Conversar da ficha */
 const CONV={ceo:[]},cofre=[];let conversa='ceo',msgs=CONV.ceo,ceoEst='pronto',fila=Promise.resolve(),digitandoAte=0;
 const EST={pronto:'pronto',ouvindo:'ouvindo…',pensando:'pensando…',falando:'falando'};
-function estado(v){ceoEst=v;$('#ceoEst').textContent=EST[v];$('#miniEst').textContent=EST[v];emit('estado',{v});}
+function estado(v){ceoEst=v;$('#ceoEst').textContent=EST[v];$('#miniEst').textContent=EST[v];emit('estado',{v});dispatchEvent(new CustomEvent('hidra:estado',{detail:{v,quem:conversa}}));}
 const ACAO={cart:'Abrir Carteiras',graf:'Abrir Gráficos',news:'Abrir NEWs / REG',agentes:'Abrir Agentes',rank:'Abrir Gain Rank',hab:'Abrir Habitats',cfg:'Abrir Configurações'};
 function comVars(p,txt){txt.split(/(\{\{[A-Z_0-9]+\}\})/).forEach(parte=>{const m=parte.match(/^\{\{([A-Z_0-9]+)\}\}$/);if(m)p.append(el('span','var',m[1]));else parte.split(/\*\*([^*\n]+)\*\*/).forEach((t,i)=>p.append(i%2?el('strong',null,t):t));});}
 function bolha(m){const a=el('article','bolha '+m.de);if(m.de==='ceo')a.append(semT(el('b',null,AG[m.quem||'ceo'].nome),m.quem||'ceo'));const p=el('p');if(!m.app)semT(p);a.append(p);m.p=p;m.a=a;
+ if(m.imgs&&m.imgs.length){const d=el('div','imgs');m.imgs.forEach(u=>{const im=el('img');im.src=u;im.alt='Imagem anexada';d.append(im);});a.append(d);}
  if(m.pedido){pedidoN(m,a);return a;}if(m.de==='eu'||m.pronto)comVars(p,m.txt);if(m.acao&&m.pronto)botaoAcao(m);return a;}
 function botaoAcao(m){if(m.a.querySelector('.ir'))return;const b=el('button','ir',ACAO[m.acao]+' →');b.onclick=()=>ir(m.acao);m.a.append(b);}
 function desenharCols(){for(const [de,col] of [['ceo',$('#colCeo')],['eu',$('#colEu')]]){const ult=msgs.filter(m=>m.de===de).slice(-2);col.replaceChildren(...ult.map((m,i)=>{const a=m.a||bolha(m);a.classList.toggle('velha',i<ult.length-1);return a;}));}}
@@ -565,7 +598,7 @@ function responder(txt,nomes){const t=txt.toLowerCase();
  if(/chave|openrouter|config|modelo|llm|gasto|limite/.test(t))return falar('Em Configurações você escolhe a inteligência: a OpenRouter, um modelo no seu computador ou o Claude Code e o Codex. Os agentes nunca recebem a chave: eles me pedem as chamadas, e cada um tem um limite de gasto por dia.','cfg');
  if(/quem [ée] voc|o que voc[eê] faz|ajuda|help|como funciona/.test(t))return falar('Sou o Diretor, o agente CEO da base. Leio os agentes novos e pergunto se você confia neles, divido as tarefas e junto as respostas. Tente: "quem está na equipe?", "abrir o gráfico do WIN" ou "@Mobdick como está o WIN?".');
  return falar('Anotado. Neste protótipo eu respondo com frases prontas; na versão real sua mensagem passa pelo filtro de segredos e vai para o modelo que você escolher.');}
-function enviar(txt){txt=txt.trim();if(!txt)return;if(espera)sairEspera(false);if(N){enviarN(txt);return;}const {out,nomes}=filtrar(txt);msgs.push({de:'eu',txt:out});desenharCols();ultimo=performance.now();if(conversa==='ceo')responder(out,nomes);else responderAgente(conversa,out,nomes);}
+function enviar(txt){txt=txt.trim();if(!txt&&!(N&&ANEXOS.length))return;if(espera)sairEspera(false);if(N){enviarN(txt);return;}const {out,nomes}=filtrar(txt);msgs.push({de:'eu',txt:out});desenharCols();ultimo=performance.now();if(conversa==='ceo')responder(out,nomes);else responderAgente(conversa,out,nomes);}
 /* conversa direta com um agente: mesma tela do Diretor, com o agente no palco e o histórico só dele */
 const minusc=s=>s[0].toLowerCase()+s.slice(1);const limpa=s=>s.replace(/^[^:]+: (.)/,(x,c)=>c.toUpperCase());
 function responderAgente(k,txt,nomes){const t=txt.toLowerCase(),a=AG[k];
@@ -1327,19 +1360,37 @@ const deBanco=(l,k)=>l.map(m=>m.papel==='user'?{de:'eu',txt:m.texto}:{de:'ceo',q
 function avisoN(k,txt,acao){const m={de:'ceo',quem:k,txt,acao,pronto:true,app:true};const L=CONV[k],u=L[L.length-1];if(u&&u.de==='ceo'&&u.txt===txt)L.pop();L.push(m);if(conversa===k){desenharCols();estado('pronto');}}
 async function enviarN(txt){const k=conversa,L=CONV[k],ped=L.find(m=>m.pedido);
  /* há um cartão esperando: escrever é responder a ele com outras palavras */
- if(k==='ceo'&&ped){try{const r=await N.responder(ped.pedido.id,{sim:false,comentario:txt});L.push({de:'eu',txt:r.texto});desenharCols();}catch(e){$('#iChat').value=txt;}return;}
+ if(k==='ceo'&&ped){if(!txt)return;try{const r=await N.responder(ped.pedido.id,{sim:false,comentario:txt});L.push({de:'eu',txt:r.texto});desenharCols();}catch(e){$('#iChat').value=txt;}return;}
  if(PEND[k]){$('#iChat').value=txt;setTimeout(()=>{$('#iChat').value=txt;});return;}
+ const imgs=ANEXOS;ANEXOS=[];desenharAnexos();
  PEND[k]={espera:true};estado('pensando');$('#bParar').hidden=false;ultimo=performance.now();
- try{const r=await N.conversar(k,txt),i=PEND[k]&&PEND[k].de?L.indexOf(PEND[k]):L.length;L.splice(i,0,{de:'eu',txt:r.texto});if(conversa===k)desenharCols();
+ try{const r=await N.conversar(k,txt,imgs),i=PEND[k]&&PEND[k].de?L.indexOf(PEND[k]):L.length;L.splice(i,0,{de:'eu',txt:r.texto,imgs});if(conversa===k)desenharCols();
   if(r.nomes.length)NEST=await N.estado();}
- catch(e){delete PEND[k];$('#bParar').hidden=true;avisoN(k,e.message);$('#iChat').value=txt;}}
+ catch(e){delete PEND[k];$('#bParar').hidden=true;avisoN(k,e.message);$('#iChat').value=txt;ANEXOS=imgs;desenharAnexos();}}
+/* ---- imagens no chat: clipe, Ctrl+V ou arrastar. Ficam menores antes de ir (até 1568 px), para pesar menos na conversa ---- */
+let ANEXOS=[];
+function desenharAnexos(){const c=$('#anexos');c.replaceChildren(...ANEXOS.map((u,i)=>{const d=el('div','anexo'),im=el('img'),x=el('button',null,'×');im.src=u;im.alt='Imagem anexada';x.type='button';x.setAttribute('aria-label','Remover imagem');x.onclick=()=>{ANEXOS.splice(i,1);desenharAnexos();$('#iChat').focus();};d.append(im,x);return d;}));c.hidden=!ANEXOS.length;}
+function reduzir(f){return new Promise((ok,no)=>{const ruim=()=>no(new Error('Essa imagem não serve. Use PNG, JPG, WEBP ou GIF de até 5 MB.'));if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)||f.size>40e6)return ruim();
+ const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);ruim();};
+ im.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,1568/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const g=c.getContext('2d');
+  g.drawImage(im,0,0,c.width,c.height);let d=c.toDataURL('image/png');if(d.length>3e6){g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.9);}ok(d);};im.src=u;});}
+async function anexar(l){for(const f of l){if(ANEXOS.length>=4){avisoN(conversa,'Mande até 4 imagens por mensagem.');break;}try{ANEXOS.push(await reduzir(f));}catch(e){avisoN(conversa,e.message);}}desenharAnexos();$('#iChat').focus();}
+if(N){$('#bAnexo').hidden=false;
+ $('#bAnexo').onclick=()=>$('#fAnexo').click();$('#fAnexo').onchange=e=>{anexar([...e.target.files]);e.target.value='';};
+ $('#iChat').addEventListener('paste',e=>{const l=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile()).filter(Boolean);if(l.length){e.preventDefault();anexar(l);}});
+ const tc=$('#t-ceo'),temArq=e=>[...(e.dataTransfer&&e.dataTransfer.types||[])].includes('Files');
+ tc.addEventListener('dragover',e=>{if(!temArq(e))return;e.preventDefault();tc.classList.add('soltar');});tc.addEventListener('dragleave',e=>{if(!tc.contains(e.relatedTarget))tc.classList.remove('soltar');});
+ /* microfone (som/voz.js): o que a pessoa falou vira uma mensagem; avisos dele aparecem como fala do Diretor */
+ addEventListener('hidra:ouvido',e=>{if(tela!=='ceo')ir('ceo');enviar(e.detail.texto);});
+ addEventListener('hidra:aviso',e=>avisoN(conversa,e.detail.texto));
+ tc.addEventListener('drop',e=>{if(!temArq(e))return;e.preventDefault();tc.classList.remove('soltar');anexar([...e.dataTransfer.files].filter(f=>/^image\//.test(f.type)));});}
 function chatN(e){const k=e.conversa,L=CONV[k]||(CONV[k]=[]);let m=PEND[k];
  if(e.tipo==='pedido'){porPedidoN(e.pedido);return;}
  if(e.tipo==='pedido-fim'){const i=L.findIndex(x=>x.pedido&&x.pedido.id===e.id);if(i>=0)L.splice(i,1);if(conversa===k)desenharCols();badges();return;}
  if(!m||!m.de){m=PEND[k]={de:'ceo',quem:k,txt:'',pronto:false};L.push(m);bolha(m);if(conversa===k)desenharCols();}
  if(e.tipo==='passo'){let s=m.a.querySelector('.passo');if(!s){s=el('small','passo');m.a.append(s);}s.textContent=e.texto+'…';if(conversa===k&&ceoEst!=='pensando')estado('pensando');ultimo=performance.now();return;}
- if(e.tipo==='texto'){m.a.querySelector('.passo')?.remove();m.txt+=e.texto;m.p.textContent=m.txt.trimStart();if(conversa===k&&ceoEst!=='falando')estado('falando');return;}
- const erro=e.tipo==='erro';m.txt=erro?((e.parcial||'').trim()+'\n'+T(e.texto)).trim():e.texto;m.acao=erro?(['sem_chave','limite','http_401','http_402'].includes(e.codigo)?'cfg':null):e.acao;
+ if(e.tipo==='texto'){dispatchEvent(new CustomEvent('hidra:resposta',{detail:{conversa:k,texto:e.texto}}));m.a.querySelector('.passo')?.remove();m.txt+=e.texto;m.p.textContent=m.txt.trimStart();if(conversa===k&&ceoEst!=='falando')estado('falando');return;}
+ const erro=e.tipo==='erro';if(!erro)dispatchEvent(new CustomEvent('hidra:resposta',{detail:{conversa:k,fim:true}}));m.txt=erro?((e.parcial||'').trim()+'\n'+T(e.texto)).trim():e.texto;m.acao=erro?(['sem_chave','limite','http_401','http_402'].includes(e.codigo)?'cfg':null):e.acao;
  m.a.querySelector('.passo')?.remove();m.p.textContent='';comVars(m.p,m.txt);m.pronto=true;if(m.acao)botaoAcao(m);delete PEND[k];if(conversa===k){$('#bParar').hidden=true;estado('pronto');ultimo=performance.now();}
  N.estado().then(x=>{NEST=x;aplicarFichas(x.agentes,x.ceo);prontosN();});}
 /* ---- cartões do Diretor na conversa: aprovar um agente, preencher credenciais, permitir algo no computador ---- */
@@ -1365,7 +1416,7 @@ async function abrirConversaN(k){$('#bParar').hidden=!PEND[k];const L=CONV[k]||(
  if(conversa===k)desenharCols();}
 
 /* ---- modelos de IA: os da OpenRouter e os de cada inteligência ligada, em grupos ---- */
-function opcoesModelo(sel,valor,padrao){const op=(v,n)=>{const o=el('option',null,n);o.value=v;return o;},por=l=>{const gs=new Map();l.forEach(m=>{const g=m.grupo||'OpenRouter';if(!gs.has(g))gs.set(g,el('optgroup'));gs.get(g).label=g;gs.get(g).append(op(m.id,m.nome));});sel.replaceChildren(op('',padrao),...gs.values());if(valor&&!l.some(m=>m.id===valor))sel.append(op(valor,valor));sel.value=valor||'';};
+function opcoesModelo(sel,valor,padrao){const op=(v,n)=>{const o=el('option',null,n);o.value=v;return o;},por=l=>{const gs=new Map();l.forEach(m=>{const g=m.grupo||'OpenRouter';if(!gs.has(g))gs.set(g,el('optgroup'));gs.get(g).label=g;gs.get(g).append(op(m.id,m.nome+(m.imagem?'  🖼':'')));});sel.replaceChildren(op('',padrao),...gs.values());if(valor&&!l.some(m=>m.id===valor))sel.append(op(valor,valor));sel.value=valor||'';};
  por([]);if(!NMOD){NMOD=N.modelos();NMOD.catch(()=>{NMOD=null;});}NMOD.then(por).catch(()=>{});}
 
 /* ---- aprovação: fatos do manifesto à esquerda, opinião do Diretor à direita ---- */
@@ -1959,12 +2010,30 @@ async function vestirPadrao(){try{const r=await fetch('vrm/lista.json');if(r.ok)
 (async()=>{const salvo=await idbOp('readonly',s=>s.get('ceo'));if(!(salvo&&await vestir(salvo)))await vestirPadrao();})();
 </script>
 <script>setTimeout(()=>{const m=document.getElementById('palcoMsg');if(m)m.textContent='Não foi possível carregar o motor 3D. As telas funcionam mesmo assim.';},15000);</script>
-<button class="som-bt" id="somBt" type="button" aria-pressed="false" aria-label="Silenciar a música" title="Silenciar a música"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="ondas" d="M15.5 9a4 4 0 0 1 0 6M18.3 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<div class="legenda" id="legenda" hidden aria-live="polite"><span class="fala" lang="en"></span><span class="tr"></span></div>
+<button class="som-bt" id="somBt" type="button" aria-pressed="false" aria-label="Silenciar o som" title="Silenciar o som"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="ondas" d="M15.5 9a4 4 0 0 1 0 6M18.3 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <script>/* trilha sonora: botão do canto e cartão Áudio das Configurações */
 (function(){var S=window.HidraSom;if(!S)return;var bt=document.getElementById('somBt'),tg=document.getElementById('tSom'),vol=document.getElementById('somVol'),txt=document.getElementById('somVolTxt'),info=document.getElementById('somInfo');
- function ui(){var m=S.mudo(),r=m?'Ligar a música':'Silenciar a música';bt.classList.toggle('mudo',m);bt.setAttribute('aria-pressed',m?'true':'false');bt.setAttribute('aria-label',r);bt.title=r;
+ function ui(){var m=S.mudo(),r=m?'Ligar o som':'Silenciar o som';bt.classList.toggle('mudo',m);bt.setAttribute('aria-pressed',m?'true':'false');bt.setAttribute('aria-label',r);bt.title=r;
   tg.checked=!m;vol.value=Math.round(S.volume()*100);txt.textContent=vol.value+'%';info.textContent=m?'Música desligada.':S.faixa()?'Tocando agora: '+S.faixa():'';}
- bt.onclick=function(){S.alternar();};tg.onchange=function(){S.definirMudo(!tg.checked);};
+ bt.onclick=function(){S.alternar();if(S.mudo()&&window.HidraVoz)HidraVoz.calarTudo();};
+ var V=window.HidraVoz,tv=document.getElementById('tVoz'),vv=document.getElementById('vozVol'),vt=document.getElementById('vozVolTxt');
+ if(V){var uiv=function(){tv.checked=V.ligada();vv.value=Math.round(V.volume()*100);vt.textContent=vv.value+'%';};uiv();
+  tv.onchange=function(){V.definirLigada(tv.checked);};var sv=document.getElementById('selVoz');sv.value=V.qual();sv.onchange=function(){V.definirQual(sv.value);V.falar('pronto',true);};vv.oninput=function(){V.definirVolume(vv.value/100);vt.textContent=vv.value+'%';};
+  /* leitura em voz alta e microfone */
+  if(V.temIa){var bx=document.getElementById('iaVoz'),tl=document.getElementById('tLer'),tm=document.getElementById('tMic'),inf=document.getElementById('iaVozInfo'),bm=document.getElementById('bMic');bx.hidden=false;
+   var sp=function(t){var s=document.createElement('span');s.textContent=t;return s;};
+   var uia=function(){var I=V.ia(),l=[];tl.checked=V.ler();tm.checked=V.mic();bm.hidden=!V.mic();
+    [['fala','Baixando a voz','Carregando a voz','Voz pronta.',V.ler()],['ouvido','Baixando o ouvido','Carregando o ouvido','Microfone pronto.',V.mic()]].forEach(function(x){var s=I[x[0]];if(!x[4])return;
+     if(s.erro)l.push([sp(s.erro)]);else if(s.pct!=null)l.push(s.mb?[sp(x[1]),sp(': '+s.pct+'% de '+s.mb+' MB')]:[sp(x[2]),sp('…')]);else if(s.pronto)l.push([sp(x[3])]);});
+    if(V.ler()&&!V.emIngles())l.push([sp('A leitura em voz alta só funciona com o programa em inglês.')]);
+    inf.replaceChildren();l.forEach(function(p,i){if(i)inf.append(document.createElement('br'));p.forEach(function(s){inf.append(s);});});};
+   tl.onchange=function(){V.definirLer(tl.checked);};tm.onchange=function(){V.definirMic(tm.checked);};
+   bm.onclick=function(){V.gravar();};
+   addEventListener('hidra:voz-ia',uia);uia();
+   addEventListener('hidra:mic',function(e){var d=e.detail,g=d.estado==='gravando';bm.classList.toggle('gravando',g);bm.classList.toggle('ouvindo',d.estado==='ouvindo');bm.setAttribute('aria-pressed',g?'true':'false');
+    var r=g?'Parar e enviar':'Falar pelo microfone';bm.setAttribute('aria-label',r);bm.title=r;if(d.msg)dispatchEvent(new CustomEvent('hidra:aviso',{detail:{texto:d.msg}}));});}
+  document.getElementById('bVoz').onclick=function(){if(S.mudo())S.definirMudo(false);if(!V.ligada()){V.definirLigada(true);uiv();}V.falar(Math.random()<.5?'pensando':'pronto',true);};}tg.onchange=function(){S.definirMudo(!tg.checked);};
  vol.oninput=function(){S.definirVolume(vol.value/100);if(S.mudo()&&+vol.value>0)S.definirMudo(false);};
  addEventListener('hidra:som',ui);S.iniciar();ui();})();</script>
 </body></html>

@@ -124,3 +124,33 @@ test('acha o programa instalado pelo npm e roda pelo Node', { skip: process.plat
   assert.equal((await rodarPrograma(a, ['x&y'], { aoLer: x => l.push(x) })).codigo, 0); assert.deepEqual(l, ['ok x&y']);
   assert.equal(acharPrograma({ comando: 'nao-existe', pacote: 'nada' }, { PATH: p }, p), null);
 });
+
+/* imagens anexadas no chat */
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+test('imagem: vai para a OpenRouter como parte da mensagem, intacta, e volta junto na pergunta seguinte', async () => {
+  const m = montar();
+  try {
+    await m.n.iniciar(); await m.n.definirChave('sk-or-v1-' + 'a'.repeat(40)); m.n.banco.ajuste('modelo', 'openrouter/auto');
+    const r = m.n.conversar('ceo', 'olha este gráfico', [PNG]); assert.equal(r.texto, 'olha este gráfico'); await fim(m);
+    const corpo = () => JSON.parse(m.pedidos.filter(p => p.url.endsWith('/chat/completions')).at(-1).corpo), u = corpo().messages.at(-1);
+    assert.deepEqual(u.content, [{ type: 'text', text: 'olha este gráfico\n[1 imagem anexada]' }, { type: 'image_url', image_url: { url: PNG } }]);
+    m.eventos.length = 0; m.n.conversar('ceo', 'agora crie o agente'); await fim(m);
+    const ms = corpo().messages; assert.equal(ms.at(-1).content, 'agora crie o agente'); assert.ok(ms.some(x => Array.isArray(x.content) && x.content[1].image_url.url === PNG));
+    assert.ok(!JSON.stringify(m.n.banco.conversa('ceo')).includes('base64'), 'a imagem não vai para o banco');
+    m.eventos.length = 0; assert.doesNotThrow(() => m.n.conversar('ceo', '', [PNG])); await fim(m);
+    assert.throws(() => m.n.conversar('ceo', 'x', ['data:text/html;base64,PGI+']), /não serve/);
+    assert.throws(() => m.n.conversar('ceo', 'x', [PNG, PNG, PNG, PNG, PNG]), /até 4/);
+  } finally { m.fim(); }
+});
+test('imagem: o Ollama recebe em base64 à parte, e modelo sem visão avisa em vez de falhar calado', async () => {
+  const o = ollama([{ content: 'Vi um topo duplo.' }], ['completion', 'tools', 'vision']), m = montar({ rede: o.rede });
+  try {
+    await m.n.ligarIa('ollama', ''); m.n.conversar('ceo', 'o que tem aqui?', [PNG]); assert.equal((await fim(m)).texto, 'Vi um topo duplo.');
+    const u = o.pedidos[0].messages.at(-1); assert.equal(u.content, 'o que tem aqui?\n[1 imagem anexada]'); assert.deepEqual(u.images, [PNG.split(',')[1]]);
+  } finally { m.fim(); }
+  const s = ollama([], ['completion', 'tools']), n = montar({ rede: s.rede });
+  try {
+    await n.n.ligarIa('ollama', ''); n.n.conversar('ceo', 'e aqui?', [PNG]); const e = await fim(n);
+    assert.equal(e.tipo, 'erro'); assert.equal(e.codigo, 'sem_visao'); assert.match(e.texto, /não enxerga imagens/); assert.equal(s.pedidos.length, 0);
+  } finally { n.fim(); }
+});

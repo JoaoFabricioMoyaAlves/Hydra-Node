@@ -10,7 +10,7 @@
  */
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { acharPrograma, rodarPrograma } = require('./programas.js');
-const { paraOpenAI, porLinha, lerOpenAI, emTexto, separar } = require('./protocolo.js');
+const { paraOpenAI, porLinha, lerOpenAI, emTexto, separar, textoDe, imagensDe, temImagem, comImagens } = require('./protocolo.js');
 
 const CONTEXTO = 32768; /* fichas: o Ollama, sozinho, usa 4 mil em placas comuns e corta as instruções sem avisar */
 const TIPOS = {
@@ -53,15 +53,16 @@ function criarIas({ banco, buscar = fetch, achar = acharPrograma, rodar = rodarP
   async function fichaOllama(modelo) {
     if (fichas.has(modelo)) return fichas.get(modelo);
     const j = await (await http('ollama', '/api/show', { model: modelo })).json(), info = j.model_info || {}, c = Object.keys(info).find(k => k.endsWith('.context_length'));
-    const f = { conversa: !j.capabilities || j.capabilities.includes('completion'), ferramentas: !j.capabilities || j.capabilities.includes('tools'), contexto: Math.min(CONTEXTO, Number(info[c]) || CONTEXTO) };
+    const f = { conversa: !j.capabilities || j.capabilities.includes('completion'), ferramentas: !j.capabilities || j.capabilities.includes('tools'), contexto: Math.min(CONTEXTO, Number(info[c]) || CONTEXTO), visao: !j.capabilities || j.capabilities.includes('vision') };
     fichas.set(modelo, f); return f;
   }
   async function pelaApi(id, modelo, o) {
     const r = { texto: '', chamadas: [], uso: null, fichas: 0 }, erro = m => falha('modelo', 'O modelo parou com erro: ' + m.slice(0, 200)), tempo = Math.max(o.espera, 600e3); /* o modelo pode levar minutos para carregar */
     const temF = !!(o.ferramentas && o.ferramentas.length), f = id === 'ollama' ? await fichaOllama(modelo) : null;
+    if (f && !f.visao && temImagem(o.mensagens)) throw falha('sem_visao', 'O modelo ' + modelo + ' não enxerga imagens. No Ollama, use um modelo com visão (como qwen2.5vl, gemma3 ou llava) ou mande só o texto.');
     const sep = temF && (semFerramentas.has(id + modelo) || (f && !f.ferramentas)) ? separar(o.aoTexto) : null;
     const aoTexto = sep ? sep.mandar : o.aoTexto, tools = temF && !sep ? { tools: paraOpenAI(o.ferramentas) } : {};
-    let msgs = o.mensagens; if (sep) { const t = emTexto(msgs, o.ferramentas); msgs = [{ role: 'system', content: t.sistema }, { role: 'user', content: t.pedido }]; }
+    let msgs = o.mensagens; if (sep) { const t = emTexto(msgs, o.ferramentas); msgs = [{ role: 'system', content: t.sistema }, { role: 'user', content: comImagens(t.pedido, t.imagens) }]; }
     if (id === 'local') {
       await lerOpenAI((await http(id, '/chat/completions', { model: modelo, messages: msgs, stream: true, stream_options: { include_usage: true }, max_tokens: o.maximo, ...tools }, { sinal: o.sinal, tempo })).body, r, { aoTexto, erro });
       r.fichas = r.uso ? Number(r.uso.total_tokens) || 0 : 0;
@@ -70,7 +71,8 @@ function criarIas({ banco, buscar = fetch, achar = acharPrograma, rodar = rodarP
       const nomes = new Map(), conv = msgs.map(m => {
         for (const c of m.tool_calls || []) nomes.set(c.id, c.function.name);
         if (m.role === 'tool') return { role: 'tool', tool_name: nomes.get(m.tool_call_id), content: m.content };
-        return { role: m.role, content: m.content || '', ...(m.tool_calls ? { tool_calls: m.tool_calls.map(c => { let a = {}; try { a = JSON.parse(c.function.arguments); } catch {} return { function: { name: c.function.name, arguments: a } }; }) } : {}) };
+        const imgs = imagensDe(m.content); /* o Ollama quer as imagens à parte, em base64 puro */
+        return { role: m.role, content: textoDe(m.content), ...(imgs.length ? { images: imgs.map(u => u.slice(u.indexOf(',') + 1)) } : {}), ...(m.tool_calls ? { tool_calls: m.tool_calls.map(c => { let a = {}; try { a = JSON.parse(c.function.arguments); } catch {} return { function: { name: c.function.name, arguments: a } }; }) } : {}) };
       });
       const resp = await http(id, '/api/chat', { model: modelo, messages: conv, stream: true, options: { num_ctx: f.contexto, num_predict: o.maximo }, ...tools }, { sinal: o.sinal, tempo });
       await porLinha(resp.body, l => {
@@ -162,6 +164,7 @@ function criarIas({ banco, buscar = fetch, achar = acharPrograma, rodar = rodarP
   /** @returns {Promise<{texto, chamadas, usd, fichas}>} */
   async function chamar(m, o) {
     const { id, modelo } = ler(m); if (!ligada(id)) throw falha('desligada', 'O ' + TIPOS[id].nome + ' está desligado. Ligue em Configurações ou escolha outro modelo.');
+    if (TIPOS[id].comando && temImagem(o.mensagens)) throw falha('sem_visao', 'O ' + TIPOS[id].nome + ' ligado aqui não recebe imagens. Para mandar imagens, escolha outro modelo, ou mande só o texto.');
     return naVez(id, o.sinal, async () => {
       if (TIPOS[id].comando) return peloPrograma(id, modelo, o);
       try { return await pelaApi(id, modelo, o); }
