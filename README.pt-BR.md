@@ -29,7 +29,7 @@
 
 Plataforma open source de agentes de IA. Um agente central, o **Diretor** (CEO), coordena agentes-plugin criados pela comunidade, todos usando a inteligência que você escolher (OpenRouter, um modelo no seu computador ou um agente como o Codex), sempre por meio da base. A interface é gamificada: cada agente tem um personagem 3D (VRM, do VRoid Studio, por exemplo).
 
-> Versão beta. As operações são sempre **simuladas**: não existe ordem real em corretora. Nada aqui é recomendação de investimento.
+> As operações são sempre **simuladas**: não existe ordem real em corretora. Nada aqui é recomendação de investimento.
 
 ## Baixar
 
@@ -55,6 +55,9 @@ Dúvidas, ideias e agentes da comunidade: [Discord do Hydra Node](https://discor
 - **Gráficos operáveis**: cotações reais, com suporte e resistência de cada agente, e a sua boleta simulada. Cada gráfico pertence a um agente de operação; **Adicionar gráfico** abre a conversa com o Diretor, que usa um que você já tem ou monta outro.
 - **Carteiras**: entradas, saídas, gain, loss e saldos de cada carteira. A conta simulada de cada agente aparece sozinha; uma carteira de verdade entra pela pasta `carteira/` de um agente, só para leitura.
 - **Gain Rank**: resultado medido pela base, já com custo. O pódio é da conta simulada, separado por moeda; backtests e agentes que operam o próprio preço, ou o de outro agente do mesmo autor, levam um selo e ficam de fora.
+- **Imagens no chat**: anexe um gráfico ou uma captura de tela para explicar uma estratégia (precisa de um modelo que aceite imagens; a lista marca quais).
+- **Voz**: o Diretor tem falas gravadas, pode ler as respostas em voz alta (com o app em inglês) e ouve você pelo microfone. A leitura e o microfone vêm desligados e rodam no seu computador; cada um baixa o próprio modelo uma vez, quando você liga (cerca de 330 MB e 130 MB).
+- **Trilha sonora**: música calma para cada fundo, com botão de mudo e volume em **Configurações → Áudio**.
 - **NEWs / REG** e **Habitats**: o que cada agente está fazendo de verdade. Cada um pode ter a sua construção, feita por você, na pasta [`habitat/`](docs/criar-agente.md#habitat).
 
 | Agente pronto | Faz | Fonte |
@@ -131,7 +134,7 @@ npm run build      # gera dist\Hydra-Node-Setup-<versão>.exe
 
 Atualização automática: o programa instalado procura versões novas nos Releases do GitHub deste repositório. Para publicar uma versão, aumente `version` no `package.json` e rode `npm run release` com a variável `GH_TOKEN` definida.
 
-O primeiro `.vrm` da pasta aberta por **Ajuda > Abrir pasta de personagens** toma o lugar do personagem padrão do Diretor, se você não escolher outro na ficha dele. O dos agentes se escolhe na ficha de cada um.
+O personagem de cada agente, inclusive o do Diretor, se escolhe na ficha dele, em **Agentes**. **Trocar personagem**, no chat, faz o mesmo.
 
 ## Autoria
 

@@ -29,7 +29,7 @@
 
 Hydra Node is an open source platform of AI agents. A central agent, the **Director** (CEO), coordinates plugin agents built by the community. They all use the AI you choose (OpenRouter, a model on your own computer, or an agent such as Codex), always through the core. The interface is gamified: each agent has a 3D character (VRM, made with VRoid Studio, for example).
 
-> Beta version. Trades are always **simulated**: no real orders are sent to any broker. Nothing here is investment advice.
+> Trades are always **simulated**: no real orders are sent to any broker. Nothing here is investment advice.
 
 ## Download
 
@@ -57,6 +57,9 @@ Questions, ideas and community agents: [Hydra Node Discord](https://discord.gg/9
 - **Tradable charts**: real quotes, with each agent's support and resistance, and your own simulated order ticket. Each chart belongs to a trading agent; **Add chart** opens a chat with the Director, who uses one you already have or builds a new one.
 - **Wallets**: deposits, withdrawals, gains, losses and balances of each wallet. Each agent's simulated account shows up by itself; a real wallet comes in, read-only, through an agent's `carteira/` folder.
 - **Gain Rank**: results measured by the core, with costs included. The podium is for the simulated account, split by currency; backtests and agents that trade their own price feed, or the feed of another agent by the same author, get a badge and stay off the podium.
+- **Images in the chat**: attach a chart or a screenshot to explain a strategy (needs a model that accepts images; the list marks them).
+- **Voice**: the Director has recorded lines, can read answers aloud (app in English) and hears you through the microphone. Reading aloud and the microphone are off by default and run on your computer; each downloads its model once, when you turn it on (about 330 MB and 130 MB).
+- **Soundtrack**: calm music for each background, with a mute button and volume under **Settings → Audio**.
 - **News / Log** and **Habitats**: what each agent is really doing. Each agent can have its own building, made by you, in its [`habitat/`](docs/criar-agente.md#habitat) folder.
 
 | Ready-made agent | Does | Source |
@@ -133,7 +136,7 @@ npm run build      # builds dist\Hydra-Node-Setup-<version>.exe
 
 Automatic updates: the installed program looks for new versions in this repository's GitHub Releases. To publish a version, bump `version` in `package.json` and run `npm run release` with the `GH_TOKEN` variable set.
 
-The first `.vrm` in the folder opened by **Help > Open characters folder (.vrm)** replaces the Director's default character, unless you choose another one on its page. Each agent's character is chosen on its own page.
+Each agent's character, including the Director's, is chosen on its own page under **Agents**. **Change character**, in the chat, does the same.
 
 ## Author
 
