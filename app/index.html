@@ -21,6 +21,10 @@
 :root{color-scheme:dark;--ink:#e8ecf2;--mut:#98a2ad;--hid:#12b97d;--hid-rgb:18,185,125;--sec:#e3241f;--sec-rgb:227,36,31;--bg:#050607;--pan:rgba(11,13,15,.86);--pan2:#0d1012;--lin:rgba(var(--hid-rgb),.18);--lw:76px;--ok:#3ddc84;--mal:#ff5a6a}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
+/* topo da janela (programa instalado): transparente, arrasta a janela; --jan é a altura dos botões do Windows, 0 no navegador e em tela cheia */
+:root{--jan:env(titlebar-area-height,0px)}
+.janela-topo{position:fixed;left:0;right:0;top:0;height:var(--jan);-webkit-app-region:drag;pointer-events:none}
+button,a,input,select,textarea,label,dialog{-webkit-app-region:no-drag}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
 body.aberto{--lw:216px}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
@@ -44,7 +48,8 @@ h1,h2{margin:0}
 main{position:fixed;left:var(--lw);top:0;right:0;bottom:0;transition:left .2s;z-index:2}
 body[data-tela=ceo] main{pointer-events:none}body[data-tela=ceo] main>#t-ceo>*{pointer-events:auto}
 .tela{position:absolute;inset:0;overflow:auto;padding:28px clamp(16px,3vw,40px) 40px}
-.pag{padding-bottom:200px;background:radial-gradient(1200px 600px at 70% -10%,rgba(var(--hid-rgb),.08),transparent 60%),var(--bg)}
+.pag{padding-bottom:200px;top:var(--jan)}
+body:not([data-tela=ceo]):not([data-tela=hab]):not(.det):not(.ficha) main{background:radial-gradient(1200px 600px at 70% -10%,rgba(var(--hid-rgb),.08),transparent 60%),var(--bg)}
 .cab{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
 .cab h1{font:700 30px/1.1 Cinzel,serif;letter-spacing:.03em}
 .cab p{margin:6px 0 0;color:var(--mut);font-size:14px}
@@ -73,7 +78,7 @@ body[data-fundo=fantasia] #palco::after{background:linear-gradient(rgba(2,2,10,.
 /* chat do CEO */
 #t-ceo{padding:0;overflow:hidden;pointer-events:none;z-index:2}
 #t-ceo>*{pointer-events:auto}
-.ceo-topo{position:absolute;top:22px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+.ceo-topo{position:absolute;top:calc(22px + var(--jan));left:28px;right:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
 .ceo-topo>*{pointer-events:auto}
 .ceo-topo h1{font:700 30px/1 Cinzel,serif;color:var(--ink);text-shadow:0 2px 16px #000}
 .ceo-topo p{margin:6px 0 0;color:var(--mut);font-size:13px;text-shadow:0 1px 8px #000}
@@ -115,7 +120,7 @@ body.conv-ag #semVrm{display:none!important}
 .busca:focus-within{box-shadow:0 0 0 2px var(--hid),0 10px 34px rgba(0,0,0,.5)}
 .sem-vrm{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);width:min(380px,calc(100% - 40px));text-align:center;background:var(--pan);border:1px solid var(--lin);border-radius:16px;padding:22px;backdrop-filter:blur(8px)}
 .sem-vrm h2{font:700 20px Cinzel,serif;margin-bottom:8px}.sem-vrm p{color:var(--mut);font-size:14px;margin:0 0 16px}
-.espera-info{position:absolute;top:26px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .8s}
+.espera-info{position:absolute;top:calc(26px + var(--jan));left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .8s}
 .espera-info .rel{font:700 44px/1 Cinzel,serif;letter-spacing:.06em;color:var(--ink);text-shadow:0 0 24px rgba(var(--hid-rgb),.45)}
 .espera-info p{margin:8px 0 0;color:var(--mut);font-size:13px;text-shadow:0 1px 8px #000}
 .ceo-topo,.col,.sug{transition:opacity .6s}
@@ -146,12 +151,12 @@ table.tab{width:100%;border-collapse:collapse;font-size:14px}
 .gtop b{font-size:17px}.gtop small{color:var(--mut);font-weight:600}
 .preco{font-variant-numeric:tabular-nums;font-weight:800}
 /* gráfico aberto: tudo é o gráfico; o agente que opera fica ao fundo; os controles flutuam sem fundo */
-body.det[data-tela=graf] #t-graf{background:none;padding:0;overflow:hidden}
+body.det[data-tela=graf] #t-graf{top:0;background:none;padding:0;overflow:hidden}
 body.det[data-tela=graf] #t-graf>.cab,body.det[data-tela=graf] #t-graf>.abertas,body.det[data-tela=graf] #t-graf>.abertas+.nota{display:none}
 .det{position:absolute;inset:0;overflow:hidden}
 .det::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(2,4,8,.93) 0%,rgba(2,4,8,.8) 38%,rgba(2,4,8,.42) 62%,rgba(2,4,8,.5) 88%,rgba(2,4,8,.82) 100%)}
 #cvDet{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
-.det-topo{position:absolute;top:12px;left:16px;right:96px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;pointer-events:none;text-shadow:0 1px 8px #000}
+.det-topo{position:absolute;top:calc(12px + var(--jan));left:16px;right:96px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;pointer-events:none;text-shadow:0 1px 8px #000}
 .det-topo>*{pointer-events:auto}
 .voltar{background:none;border:0;color:var(--mut);font-weight:700;font-size:14px;min-height:40px;padding:0 6px}.voltar:hover{color:var(--ink)}
 .det-topo .tit{font-size:15px;font-weight:800}
@@ -245,16 +250,16 @@ body.det[data-tela=graf] #t-graf>.cab,body.det[data-tela=graf] #t-graf>.abertas,
 .pilula.pausa{background:rgba(255,255,255,.12);color:#c9d2de}.pilula.esp{background:rgba(255,195,92,.2);color:#ffc35c}
 .agc.pend .agc-img,.agc.pend .agc-sem{filter:grayscale(.85) brightness(.6)}
 /* ficha do agente: ele aparece no palco 3D, como na tela de espera; os textos flutuam à esquerda */
-body.ficha[data-tela=agentes] #t-agentes{background:none;padding:0;overflow:hidden}
+body.ficha[data-tela=agentes] #t-agentes{top:0;background:none;padding:0;overflow:hidden}
 .ficha{position:absolute;inset:0;overflow:hidden}
 .ficha::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(2,4,8,.9) 0%,rgba(2,4,8,.72) 34%,rgba(2,4,8,.1) 60%,rgba(2,4,8,0) 100%)}
-.ficha-esq{position:absolute;left:clamp(18px,3.4vw,48px);top:22px;bottom:22px;width:min(470px,52%);overflow:auto;padding-right:8px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.ficha-esq{position:absolute;left:clamp(18px,3.4vw,48px);top:22px;bottom:22px;width:min(470px,52%);margin-top:var(--jan);overflow:auto;scrollbar-width:none;padding-right:8px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .ficha-nome{margin:10px 0 2px;font:700 clamp(36px,4.6vw,58px)/1.05 Cinzel,serif;color:#fff}
 .ficha-por{margin:0 0 16px;color:#c9d2de;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .ficha-desc{font-size:15.5px;line-height:1.6;color:#e3e8ef;margin:0 0 14px}
 .ficha .gasto{color:#b9c3d0}
 .ficha .pers{border-top-color:rgba(255,255,255,.12);color:#b9c3d0}
-.ficha-dir{position:absolute;right:clamp(18px,3vw,40px);top:22px;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.ficha-dir{margin-top:var(--jan);position:absolute;right:clamp(18px,3vw,40px);top:22px;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 .ficha-tipo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:14px;color:#fff;text-shadow:0 1px 8px #000}
 .ficha-tipo i{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;background:rgba(240,246,252,.92);color:#0a1119}
 .ficha-tipo i svg{width:32px;height:32px}
@@ -374,6 +379,7 @@ html[lang^=en] .legenda .fala{display:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/","@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.4.0/lib/three-vrm.module.min.js","@pixiv/three-vrm-animation":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm-animation@3.4.0/lib/three-vrm-animation.module.min.js"}}</script>
 </head><body data-tela="ceo">
+<div class="janela-topo" aria-hidden="true"></div>
 <nav class="lado" aria-label="Telas do Hydra Node">
   <button class="logo" id="bLogo" type="button" aria-label="Modo de espera" title="Modo de espera"><img src="img/logo.png" alt="" width="48" height="48"><span aria-hidden="true">HYDRA NODE</span></button>
   <button class="nav" data-t="ceo" aria-current="page" title="Diretor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 21c0-4.4 3.4-7.4 7.5-7.4s7.5 3 7.5 7.4"/><path d="M9.5 17.5h5v3h-5z"/></svg><span>Diretor</span></button>
@@ -570,7 +576,7 @@ function ir(t,manterConversa){if(!TELAS.includes(t))return;if(t==='ceo'&&!manter
  TELAS.forEach(x=>{$('#t-'+x).hidden=x!==t;});$$('.nav').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(t==='news'){naoLidas=0;badges();renderNews();}
  if(t==='graf')renderGrade();if(t==='agentes')renderAgentes();if(t==='rank')renderRank();if(t==='cart')renderCart();if(t==='cfg')renderCfg();
- if(t==='hab'&&!$('#t-hab iframe')){const f=el('iframe');f.title='Mundo dos habitats';f.src='mundo.html';$('#t-hab').append(f);}
+ if(t==='hab'&&!$('#t-hab iframe')){const f=el('iframe');f.title='Mundo dos habitats';f.src='mundo.html';f.onload=()=>{const jt=$('.janela-topo'),por=()=>f.contentDocument&&f.contentDocument.documentElement.style.setProperty('--jan',jt.offsetHeight+'px');por();new ResizeObserver(por).observe(jt);};$('#t-hab').append(f);}
  atualizarPalco();emit('tela',{t});ultimo=performance.now();if(t==='ceo')setTimeout(()=>$('#iChat').focus({preventScroll:true}),50);}
 $$('.nav').forEach(b=>b.onclick=()=>ir(b.dataset.t));
 /* o palco 3D fica cheio no chat, atrás do gráfico aberto e na ficha do agente; pequeno no canto nas outras telas */

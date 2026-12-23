@@ -262,7 +262,9 @@ function montarMenu(janela) {
       ],
     },
   ];
+  /* o menu não aparece: fica só pelos atalhos (F11, Ctrl+R, zoom) */
   Menu.setApplicationMenu(Menu.buildFromTemplate(modelo));
+  if (janela && !janela.isDestroyed()) janela.setMenuBarVisibility(false);
 }
 
 /* ---------- Atualizações ----------
@@ -342,6 +344,8 @@ function criarJanela() {
     title: 'Hydra Node',
     icon: path.join(APP_DIR, 'img', 'logo.png'),
     show: false,
+    /* sem a barra do Windows: o fundo do app vai até a borda, e só os botões da janela ficam por cima */
+    titleBarStyle: 'hidden', titleBarOverlay: { color: 'rgba(0,0,0,0)', symbolColor: '#e8ecf2', height: 34 },
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, autoplayPolicy: 'no-user-gesture-required', preload: path.join(__dirname, 'preload.js') }, /* a trilha sonora começa sem esperar um clique */
   });
   ligarPonte(janela);
